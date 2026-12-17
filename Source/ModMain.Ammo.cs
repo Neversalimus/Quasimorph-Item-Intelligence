@@ -1476,7 +1476,8 @@ namespace ItemIntelligence
                 return;
             }
 
-            BrowserLines.Add(BrowserLine.Note(Ui("ui.no_weapon_ammo_relationships")));
+            if (_ammoWarmupComplete)
+                BrowserLines.Add(BrowserLine.Note(Ui("ui.no_weapon_ammo_relationships")));
         }
 
 

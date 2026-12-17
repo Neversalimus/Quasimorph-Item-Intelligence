@@ -3,6 +3,7 @@ namespace MGSC
     public enum ModHookType { DungeonStarted }
     public sealed class HookAttribute : Attribute { public HookAttribute(ModHookType hook) { } }
     public interface IModContext { }
+    public static class Data { public static object Items; }
 }
 namespace UnityEngine
 {
@@ -32,6 +33,9 @@ namespace ItemIntelligence
         private static int checks, indexBuilds, driverStarts, openCalls;
         private static string openedItem;
         private static bool dataReady;
+        private static int shellBuilds, shieldChecks;
+        private static void PrepareHiddenBrowserShell() { shellBuilds++; }
+        private static void RunCompatibilityShieldRuntime() { shieldChecks++; }
         private static void Check(bool condition, string message) { checks++; if (!condition) throw new Exception(message); }
         private static void EnsureInspectorDriver() { driverStarts++; }
         private static void EnsureRuntimeIndexesReady()
@@ -46,6 +50,7 @@ namespace ItemIntelligence
         private static void OpenInspector(string itemId, float start, float resolveMs) { openCalls++; openedItem = itemId; }
         private static void ResetEntry()
         {
+            Data.Items = null; shellBuilds = shieldChecks = 0;
             _browserGameplayActive = _indexesBuilt = _inspectorOpen = _itemPointerScope = false;
             EnableItemIntelligence = InspectorEnabled = _compatCore = _compatInputGuard = _compatSearchCatalog = dataReady = true;
             _priceBlockFrame = _inspectorHotkeyCaptureFrame = -1000; _inspectorHotkeyCaptureHasTarget = false;
@@ -76,6 +81,19 @@ namespace ItemIntelligence
             _lastHoveredItemId = "removed_mod_item"; OpenInspectorFromHotkey();
             Check(openedItem == "", "stale item target falls back to catalog");
 
+            ResetEntry(); Data.Items = new object(); BrowserDungeonStarted(null);
+            Check(shieldChecks == 1 && indexBuilds == 1 && shellBuilds == 1 && openCalls == 0,
+                "mission resume prepares checked indexes and hidden shell before gameplay");
+            BrowserDungeonStarted(null);
+            Check(indexBuilds == 1 && shellBuilds == 1 && shieldChecks == 1, "floor changes reuse ready indexes");
+            InspectorKeyCode = Input.Pressed = KeyCode.F7;
+            Check(!ShouldBootstrapInspectorFromHotkey() && ShouldCaptureInspectorHotkeyOpeningFrame(), "warm resume respects custom hotkey");
+            OpenInspectorFromHotkey();
+            Check(indexBuilds == 1 && openCalls == 1 && openedItem == "", "warm F7 needs no index scan");
+            ResetEntry(); Data.Items = new object(); InspectorEnabled = false; BrowserDungeonStarted(null);
+            Check(indexBuilds == 0 && shellBuilds == 0 && shieldChecks == 0, "disabled inspector avoids eager load");
+            ResetEntry(); Data.Items = new object(); _compatCore = false; BrowserDungeonStarted(null);
+            Check(indexBuilds == 0 && shellBuilds == 0 && shieldChecks == 0, "blocked core avoids eager load");
             ResetEntry(); BrowserDungeonStarted(null); InspectorKeyCode = Input.Pressed = KeyCode.F7;
             Check(driverStarts == 1 && _browserGameplayActive, "mission resume establishes gameplay without SpaceStarted");
             Check(ShouldBootstrapInspectorFromHotkey() && ShouldCaptureInspectorHotkeyOpeningFrame(), "custom F7 works on first mission press");

@@ -14,6 +14,15 @@ namespace ItemIntelligence
             if (context != null) _modContext = context;
             _browserGameplayActive = true;
             EnsureInspectorDriver();
+            // Loading a mission save skips SpaceStarted. At DungeonStarted the save
+            // has populated Data and the game has not yet faded into gameplay.
+            // Carry existing indexes across floors and retain lazy F2 for late data.
+            if (_indexesBuilt || !EnableItemIntelligence || !InspectorEnabled ||
+                !_compatCore || !_compatInputGuard || Data.Items == null) return;
+            RunCompatibilityShieldRuntime();
+            if (!_compatCore) return;
+            EnsureRuntimeIndexesReady();
+            if (_indexesBuilt) PrepareHiddenBrowserShell();
         }
 
         private static bool ShouldBootstrapInspectorFromHotkey()
