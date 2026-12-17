@@ -94,7 +94,7 @@ namespace ItemIntelligence
             _modderSpawnWarningText.enableAutoSizing = true;
             _modderSpawnWarningText.fontSizeMin = 10.5f;
             _modderSpawnWarningText.fontSizeMax = 11.5f;
-            _modderSpawnWarningText.enableWordWrapping = true;
+            SetBrowserWordWrappingIfChanged(_modderSpawnWarningText, true);
             _modderSpawnWarningText.overflowMode = TextOverflowModes.Ellipsis;
 
             GameObject buttonRoot = new GameObject("SpawnOneButton");
@@ -143,7 +143,7 @@ namespace ItemIntelligence
             _modderSpawnButtonText.enableAutoSizing = true;
             _modderSpawnButtonText.fontSizeMin = 10.5f;
             _modderSpawnButtonText.fontSizeMax = 13.5f;
-            _modderSpawnButtonText.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(_modderSpawnButtonText, false);
 
             GameObject status = CreateBrowserText("Status", _modderSpawnPanelRoot.transform,
                 new Vector2(12f, -144f), new Vector2(208f, 34f), 11.5f,
@@ -153,7 +153,7 @@ namespace ItemIntelligence
             _modderSpawnStatusText.enableAutoSizing = true;
             _modderSpawnStatusText.fontSizeMin = 10.5f;
             _modderSpawnStatusText.fontSizeMax = 11.5f;
-            _modderSpawnStatusText.enableWordWrapping = true;
+            SetBrowserWordWrappingIfChanged(_modderSpawnStatusText, true);
             _modderSpawnStatusText.overflowMode = TextOverflowModes.Ellipsis;
         }
 

@@ -21,7 +21,7 @@ namespace ItemIntelligence
     /// </summary>
     public static partial class ModMain
     {
-        public const string Version = "1.7.43.5";
+        public const string Version = "1.8.0.0";
         // Ordinary Item Intelligence remains a read-only knowledge browser. The only
         // save-affecting exception is one explicit item-spawn click inside MCM Modder Mode;
         // economy, story variables and faction progression are never mutated.
@@ -55,7 +55,7 @@ namespace ItemIntelligence
         {
             if (context != null) _modContext = context;
             EnsureConfigLoaded();
-            Debug.Log("[ItemIntelligence] ACTIVE VERSION " + Version + " (StableRelease17435).");
+            Debug.Log("[ItemIntelligence] ACTIVE VERSION " + Version + " (Quasimorph11Stable).");
             Debug.Log("[ItemIntelligence] Logging mode: " + (VerboseLogging ? "VERBOSE" : "NORMAL") +
                 (VerboseLogging ? "." : " (enable Verbose logging in MCM for detailed diagnostics)."));
             RunCompatibilityShieldStatic();
@@ -136,6 +136,28 @@ namespace ItemIntelligence
             TryRegisterMcm();
             EnsureHarmonyPatched();
             EnsureInspectorDriver();
+            PrepareHiddenBrowserShell();
+        }
+
+        // Create the inactive common row pool during the space loading transition.
+        // Leave catalog, tooltip, faction, recipe and search widgets demand-driven.
+        private static void PrepareHiddenBrowserShell()
+        {
+            if (_inspectorRoot != null || _inspectorOpen || !_indexesBuilt || _applicationQuitting) return;
+            try
+            {
+                float started = Time.realtimeSinceStartup;
+                EnsureCatalogPreferencesLoaded();
+                EnsureInspectorPanel();
+                VerboseLog("[ItemIntelligence] Hidden browser shell " +
+                    ((Time.realtimeSinceStartup - started) * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + "ms.");
+            }
+            catch (Exception ex)
+            {
+                if (_inspectorRoot != null) UnityEngine.Object.Destroy(_inspectorRoot);
+                _inspectorRoot = null;
+                LogRuntimeBoundaryWarningOnce("browser.prepare", "Deferred browser panel creation to F2.", ex);
+            }
         }
 
         internal static void PrepareForApplicationQuitSafe()
@@ -517,18 +539,7 @@ namespace ItemIntelligence
 
             Dictionary<string, EnemyChanceAccumulator> accumulators =
                 new Dictionary<string, EnemyChanceAccumulator>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, EnemyChanceAccumulator> ammoAccumulators =
-                new Dictionary<string, EnemyChanceAccumulator>(StringComparer.OrdinalIgnoreCase);
-
-            double ammoPositiveChance = 0.0;
-            if (ammoMax >= ammoMin && ammoMax >= 0)
-            {
-                int totalAmmoValues = ammoMax - ammoMin + 1;
-                int positiveValues = ammoMax - Math.Max(1, ammoMin) + 1;
-                if (positiveValues < 0) positiveValues = 0;
-                if (totalAmmoValues > 0)
-                    ammoPositiveChance = (double)positiveValues / totalAmmoValues;
-            }
+            NpcAmmoPool ammoPool = new NpcAmmoPool(ammoMin, ammoMax);
 
             for (int c = 0; c < contexts.Count; c++)
             {
@@ -560,8 +571,6 @@ namespace ItemIntelligence
 
                 if (!TryResolveStrictlyPositiveItemDropTotal(
                     eligibleWeights, "enemy.slot." + mobClassId + "." + kind, out total)) continue;
-                Dictionary<string, double> ammoThisContext =
-                    new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
                 for (int i = 0; i < candidates.Count; i++)
                 {
@@ -572,35 +581,18 @@ namespace ItemIntelligence
                     double percent = gate * weight / total * 100.0;
                     UpdateEnemyAccumulator(accumulators, meta.ItemId, percent, c, context.RawTech);
 
-                    if (string.Equals(mode, "weapon", StringComparison.Ordinal) &&
-                        ammoPositiveChance > 0.0 && !string.IsNullOrEmpty(meta.DefaultAmmoId) &&
-                        KnownItemIds.Contains(meta.DefaultAmmoId))
-                    {
-                        double existing;
-                        ammoThisContext.TryGetValue(meta.DefaultAmmoId, out existing);
-                        ammoThisContext[meta.DefaultAmmoId] = existing + percent * ammoPositiveChance;
-                    }
+                    if (string.Equals(mode, "weapon", StringComparison.Ordinal))
+                        ammoPool.Add(meta, percent * 0.01, 0);
                 }
-
-                foreach (KeyValuePair<string, double> ammo in ammoThisContext)
-                    UpdateEnemyAccumulator(ammoAccumulators, ammo.Key, ammo.Value, c, context.RawTech);
+                ammoPool.EndContext(c, context.RawTech, 1, 1);
             }
 
             FinalizeEnemyAccumulatorSources(
                 mobClassId, kind, string.Empty, 1, 1,
                 contexts.Count, accumulators);
 
-            if (ammoAccumulators.Count > 0)
-            {
-                string ammoKind = string.Equals(kind, "Primary", StringComparison.Ordinal)
-                    ? "PrimaryAmmo" : "SecondaryAmmo";
-                FinalizeEnemyAccumulatorSources(
-                    mobClassId, ammoKind,
-                    ammoMin.ToString(CultureInfo.InvariantCulture) + "-" +
-                    ammoMax.ToString(CultureInfo.InvariantCulture),
-                    Math.Max(0, ammoMin), Math.Max(0, ammoMax),
-                    contexts.Count, ammoAccumulators);
-            }
+            ammoPool.Emit(mobClassId, kind == "Primary" ? "PrimaryAmmo" : "SecondaryAmmo",
+                contexts.Count, false);
         }
 
         private static void IndexEnemyAdditionalItems(
@@ -626,18 +618,7 @@ namespace ItemIntelligence
                 new Dictionary<string, EnemyChanceAccumulator>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, EnemyChanceAccumulator> corpseBonusPerRollAcc =
                 new Dictionary<string, EnemyChanceAccumulator>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, EnemyChanceAccumulator> conditionalAmmoAcc =
-                new Dictionary<string, EnemyChanceAccumulator>(StringComparer.OrdinalIgnoreCase);
-
-            double ammoPositiveChance = 0.0;
-            if (ammoMax >= ammoMin && ammoMax >= 0)
-            {
-                int totalAmmoValues = ammoMax - ammoMin + 1;
-                int positiveAmmoValues = ammoMax - Math.Max(1, ammoMin) + 1;
-                if (positiveAmmoValues < 0) positiveAmmoValues = 0;
-                if (totalAmmoValues > 0)
-                    ammoPositiveChance = (double)positiveAmmoValues / totalAmmoValues;
-            }
+            NpcAmmoPool ammoPool = new NpcAmmoPool(ammoMin, ammoMax);
 
             for (int c = 0; c < contexts.Count; c++)
             {
@@ -692,23 +673,10 @@ namespace ItemIntelligence
                         UpdateEnemyAccumulator(inventoryAcc, pair.Key, overall, c, context.RawTech);
 
                         LootItemMeta selectedMeta;
-                        if (ammoPositiveChance > 0.0 &&
-                            LootItemMetaById.TryGetValue(pair.Key, out selectedMeta) && selectedMeta != null &&
-                            !string.IsNullOrEmpty(selectedMeta.DefaultAmmoId) &&
-                            KnownItemIds.Contains(selectedMeta.DefaultAmmoId))
-                        {
-                            // Extra weapons are generated before SpawnAdditionalAmmo. They
-                            // receive default ammo only if TakeOrEquip leaves them in one of
-                            // the weapon slots, which depends on earlier primary/secondary
-                            // rolls and inventory order. 0..upper-bound is therefore exact.
-                            UpdateEnemyAccumulator(
-                                conditionalAmmoAcc,
-                                selectedMeta.DefaultAmmoId,
-                                overall * ammoPositiveChance,
-                                c,
-                                context.RawTech);
-                        }
+                        if (LootItemMetaById.TryGetValue(pair.Key, out selectedMeta))
+                            ammoPool.Add(selectedMeta, perRoll, 0);
                     }
+                    ammoPool.EndContext(c, context.RawTech, minRolls, maxRolls);
                 }
 
                 if (corpseDistributionResolved)
@@ -731,21 +699,8 @@ namespace ItemIntelligence
                     contexts.Count, inventoryAcc);
             }
 
-            if (conditionalAmmoAcc.Count > 0)
-            {
-                foreach (KeyValuePair<string, EnemyChanceAccumulator> pair in conditionalAmmoAcc)
-                {
-                    EnemyChanceAccumulator acc = pair.Value;
-                    if (acc == null || acc.MaxPercent <= 0f) continue;
-                    AddLootEnemySource(
-                        pair.Key,
-                        new LootEnemySource(
-                            mobClassId, 0f, acc.MaxPercent,
-                            "ExtraWeaponAmmo", "slot-dependent",
-                            Math.Max(0, ammoMin), Math.Max(0, ammoMax),
-                            acc.MinRawTech == int.MaxValue ? 0 : acc.MinRawTech));
-                }
-            }
+            if (maxRolls > 0)
+                ammoPool.Emit(mobClassId, "ExtraWeaponAmmo", contexts.Count, true, maxRolls);
 
             // CloneInventoryForCorpse performs additional independent AdditItemClasses
             // rolls when the player's FLootCorpseItem bonus resolves above zero. Store
@@ -1357,6 +1312,13 @@ namespace ItemIntelligence
         {
             if (!_inspectorOpen)
             {
+                // SpaceHudScreen can query Menu after CloseInspector in this same frame.
+                if (_browserEscapeConsumedFrame == Time.frameCount && __1 == "UI" &&
+                    (__0 == "Menu" || __0 == "Back"))
+                {
+                    __result = false;
+                    return false;
+                }
                 // If a configurable hotkey such as X opens QII over a valid item, swallow
                 // Quasimorph action queries on that same frame. Otherwise X could both
                 // open Item Intelligence and trigger its vanilla gameplay/UI binding.
@@ -1925,7 +1887,7 @@ namespace ItemIntelligence
                 tmp.fontStyle = FontStyles.Normal;
                 tmp.color = new Color(0.66f, 0.90f, 0.72f, 1f);
                 tmp.alignment = TextAlignmentOptions.MidlineLeft;
-                tmp.enableWordWrapping = false;
+                SetBrowserWordWrappingIfChanged(tmp, false);
                 tmp.raycastTarget = false;
                 tmp.overflowMode = TextOverflowModes.Truncate;
 
@@ -3819,14 +3781,43 @@ namespace ItemIntelligence
     }
 
     public sealed class BrowserModalTooltipLayerGuard : MonoBehaviour,
-        UnityEngine.EventSystems.IPointerEnterHandler
+        UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
     {
         private Coroutine _raiseRoutine;
+        private UnityEngine.EventSystems.PointerEventData _pointer;
 
         public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData eventData)
         {
+            _pointer = eventData;
             if (_raiseRoutine != null) StopCoroutine(_raiseRoutine);
             _raiseRoutine = StartCoroutine(RaiseAfterNativeHandler());
+        }
+
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            _pointer = null;
+            if (_raiseRoutine != null) StopCoroutine(_raiseRoutine);
+            _raiseRoutine = null;
+        }
+
+        internal void RefreshHoveredBinding()
+        {
+            if (_pointer == null || !isActiveAndEnabled) return;
+            if (_raiseRoutine != null) StopCoroutine(_raiseRoutine);
+            _raiseRoutine = StartCoroutine(ReenterAfterLayout());
+        }
+
+        private IEnumerator ReenterAfterLayout()
+        {
+            // Wait until the row renderer has installed the final id and Unity
+            // has updated its raycast. No frame polling of the list is required.
+            yield return null;
+            if (_pointer != null)
+            {
+                ModMain.ReenterHoveredBrowserItem(GetComponent<ItemTooltipHandler>(), _pointer);
+                yield return RaiseAfterNativeHandler();
+            }
+            _raiseRoutine = null;
         }
 
         private IEnumerator RaiseAfterNativeHandler()
@@ -3838,11 +3829,25 @@ namespace ItemIntelligence
             ModMain.RequestBrowserTooltipLayerRaise();
             yield return null;
             ModMain.RequestBrowserTooltipLayerRaise();
+#if QII_UNITY_6000_6
+            PropertiesTooltip native = ModMain.ActiveBrowserItemTooltip();
+            ItemTooltipHandler owner = native == null ? null : GetComponent<ItemTooltipHandler>();
+            bool? previous = null;
+            while (_pointer != null && native != null && native.isActiveAndEnabled)
+            {
+                if (!ModMain.SyncBrowserItemDetails(native, owner)) break;
+                bool expanded = native.IsAdditionalTooltip;
+                if (previous != expanded) ModMain.TraceBrowserTooltipState(expanded);
+                previous = expanded;
+                yield return null;
+            }
+#endif
             _raiseRoutine = null;
         }
 
         private void OnDisable()
         {
+            _pointer = null;
             if (_raiseRoutine != null) StopCoroutine(_raiseRoutine);
             _raiseRoutine = null;
             try

@@ -56,7 +56,8 @@ namespace ItemIntelligence
                 string.Equals(_compatAssemblySha256,
                     "9D0C784A764D75EC6616BD3B5744C0E581BB1CE148FD175BD8CABA8195854006", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(_compatAssemblySha256,
-                    "D72CD91F98DE4D6CCE8EE420AC1A906D89E68BA0CB164694D266B56F46339EBE", StringComparison.OrdinalIgnoreCase);
+                    "D72CD91F98DE4D6CCE8EE420AC1A906D89E68BA0CB164694D266B56F46339EBE", StringComparison.OrdinalIgnoreCase) ||
+                Game11.Allows(_compatAssemblySha256, Game11.Feature.Body);
         }
 
         private static EnemyBodySlot ReadEnemyBodySlot(string id, bool augmentation)

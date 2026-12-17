@@ -146,7 +146,7 @@ namespace ItemIntelligence
                 27f, new Color(0.74f, 0.88f, 0.65f, 1f), FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft);
             _inspectorTitle = titleGo.GetComponent<TMP_Text>();
-            _inspectorTitle.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(_inspectorTitle, false);
             // The Item-ID micro update reduced this rect too aggressively: TMP can
             // vertically truncate the entire 27px title when only 32px are available.
             // Keep the compact two-line header, but let TMP shrink only if the current
@@ -375,7 +375,7 @@ namespace ItemIntelligence
             _browserHelpText = helpGo.GetComponent<TMP_Text>();
             // Two authored lines keep every shortcut readable at the minimum width.
             _browserHelpText.enableAutoSizing = false;
-            _browserHelpText.enableWordWrapping = true;
+            SetBrowserWordWrappingIfChanged(_browserHelpText, true);
 
             CreateBrowserViewportControls();
             _browserViewportScreenWidth = 0;
@@ -438,7 +438,7 @@ namespace ItemIntelligence
             TextMeshProUGUI placeholder = placeholderGo.AddComponent<TextMeshProUGUI>();
             ConfigureInspectorText(placeholder, 18f, new Color(0.60f, 0.77f, 0.65f, 1f), FontStyles.Normal);
             placeholder.alignment = TextAlignmentOptions.MidlineLeft;
-            placeholder.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(placeholder, false);
             placeholder.raycastTarget = false;
             input.placeholder = placeholder;
 
@@ -453,7 +453,7 @@ namespace ItemIntelligence
             TextMeshProUGUI inputText = textGo.AddComponent<TextMeshProUGUI>();
             ConfigureInspectorText(inputText, 18f, new Color(0.72f, 0.88f, 0.68f, 1f), FontStyles.Normal);
             inputText.alignment = TextAlignmentOptions.MidlineLeft;
-            inputText.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(inputText, false);
             inputText.raycastTarget = false;
             input.textComponent = inputText;
 
@@ -485,7 +485,7 @@ namespace ItemIntelligence
                 13f, Color.white, FontStyles.Normal,
                 TextAlignmentOptions.MidlineLeft);
             _inspectorItemIdText = itemIdGo.GetComponent<TMP_Text>();
-            _inspectorItemIdText.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(_inspectorItemIdText, false);
             _inspectorItemIdText.overflowMode = TextOverflowModes.Truncate;
             _inspectorItemIdText.raycastTarget = true;
 
@@ -788,7 +788,7 @@ namespace ItemIntelligence
             TMP_Text tmp = go.AddComponent<TextMeshProUGUI>();
             ConfigureInspectorText(tmp, fontSize, color, style);
             tmp.alignment = alignment;
-            tmp.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(tmp, false);
             tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.raycastTarget = false;
                         if (string.Equals(name, "Label", StringComparison.Ordinal))

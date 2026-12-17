@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0.0
+
+Item Intelligence 1.8.0.0 for Quasimorph 1.1 (Artificial Idiot, Steam build 27476752).
+Updated NPC ammunition, loot and stock-sensitive trade data. Fixed Esc, native Alt details after scrolling and recipe links to full chip contents. Includes the new armor parts and imported weapon unlocks.
+Для Quasimorph 1.1 обновлены источники боеприпасов, добыча и цены. Исправлены Esc, Alt-подсказки после прокрутки и переход из рецепта ко всему содержимому чипа.
+Quasimorph 1.0.4 users / Для старой версии 1.0.4 используйте v1.7.43.5
+https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5
+
 ## v1.7.43.5 — 2026-11-06
 
 - Fixed chip recipe links for every piece of an armor set, including helmets, leggings and boots.

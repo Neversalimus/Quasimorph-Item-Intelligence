@@ -11,7 +11,7 @@ Set-StrictMode -Version 2.0
 
 $DevWorkshopId = '3781927679'
 $PublicWorkshopId = '3780078201'
-$ExpectedReleaseVersion = '1.7.43.5'
+$ExpectedReleaseVersion = '1.8.0.0'
 
 function Resolve-GameRoot {
     param([string]$ExplicitRoot)
@@ -172,11 +172,16 @@ $gameAssemblyPath = Join-Path $managed 'Assembly-CSharp.dll'
 $gameAssemblyHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $gameAssemblyPath).Hash
 Write-Host ('Game Assembly-CSharp SHA256: ' + $gameAssemblyHash) -ForegroundColor DarkGray
 
+if ($Mode -eq 'RELEASE' -and $gameAssemblyHash -ne 'DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E') {
+    throw 'Release 1.8.0.0 requires Quasimorph 1.1.624s.294610b. For 1.0.4 use v1.7.43.5.'
+}
 $referenceNames = @(
     'Assembly-CSharp.dll','0Harmony.dll','UnityEngine.dll','UnityEngine.CoreModule.dll','UnityEngine.UI.dll',
     'Unity.TextMeshPro.dll','UnityEngine.UIModule.dll','UnityEngine.TextRenderingModule.dll',
-    'UnityEngine.InputLegacyModule.dll','UnityEngine.IMGUIModule.dll','netstandard.dll','System.Runtime.dll'
+    'UnityEngine.MathematicsModule.dll','UnityEngine.InputLegacyModule.dll','UnityEngine.IMGUIModule.dll','netstandard.dll','System.Runtime.dll'
 )
+$unity66 = Test-Path -LiteralPath (Join-Path $managed 'UnityEngine.MathematicsModule.dll')
+if ($unity66) { $referenceNames += @('mscorlib.dll','System.dll','System.Core.dll') }
 foreach ($must in @('Assembly-CSharp.dll','0Harmony.dll','UnityEngine.CoreModule.dll','UnityEngine.UI.dll','Unity.TextMeshPro.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $managed $must) -PathType Leaf)) { throw "Required dependency missing: $must" }
 }
@@ -192,6 +197,7 @@ $dll = Join-Path $build 'ItemIntelligence.dll'
 Remove-Item -LiteralPath $dll -Force -ErrorAction SilentlyContinue
 $args = New-Object System.Collections.Generic.List[string]
 $args.Add('/nologo'); $args.Add('/target:library'); $args.Add('/optimize+'); $args.Add('/debug-'); $args.Add('/platform:anycpu'); $args.Add('/out:' + $dll)
+if ($unity66) { $args.Add('/define:QII_UNITY_6000_6'); $args.Add('/noconfig'); $args.Add('/nostdlib+') }
 foreach ($r in $refs) { $args.Add('/reference:' + $r) }
 foreach ($src in $sourceFiles) { $args.Add($src.FullName) }
 

@@ -179,6 +179,7 @@ namespace ItemIntelligence
             public readonly string ArmorClass;
             public readonly string AugmentationClass;
             public readonly string DefaultAmmoId;
+            public int AmmoRate = -1;
             public readonly string EquipmentSlotKind;
             public readonly bool IsImplant;
 

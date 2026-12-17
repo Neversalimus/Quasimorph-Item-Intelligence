@@ -67,7 +67,11 @@ namespace ItemIntelligence
                 _uiResolvedFont = ui;
                 if (ui != null && game != null && ui != game)
                 {
+#if QII_UNITY_6000_6
+                    string key = ui.GetEntityId() + "|" + game.GetEntityId();
+#else
                     string key = ui.GetInstanceID() + "|" + game.GetInstanceID();
+#endif
                     TMP_FontAsset mixed;
                     if (!UiMixedFonts.TryGetValue(key, out mixed) || mixed == null)
                     {

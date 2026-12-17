@@ -341,6 +341,7 @@ namespace ItemIntelligence
             double corpseBonusExpectedRolls)
         {
             if (source == null) return "-";
+            if (source.MaxCount < 0) return Ui("ui.state_unknown");
             if (float.IsNaN(source.MinPercent) || float.IsNaN(source.MaxPercent))
                 return Ui("ui.body_dependent");
             float min = source.MinPercent;
@@ -371,6 +372,7 @@ namespace ItemIntelligence
             bool ru)
         {
             if (source == null) return "-";
+            if (source.MaxCount < 0) return Ui("ui.state_unknown");
             if (string.Equals(source.Kind, "CorpseBonus", StringComparison.Ordinal))
             {
                 if (corpseBonusExpectedRolls < 0.0) return Ui("ui.bonus");

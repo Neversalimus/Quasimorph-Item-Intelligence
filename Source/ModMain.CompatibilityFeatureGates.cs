@@ -104,7 +104,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedCargoSpawnAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedCargoSpawnAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedCargoSpawnAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedCargoSpawnAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedCargoSpawnAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.Cargo);
         }
 
         private static bool IsCurrent103TradeAssembly()
@@ -114,7 +115,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedTradeAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedTradeAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedTradeAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedTradeAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedTradeAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.Trade);
         }
 
         private static bool IsLegacy102FeatureAssembly()
@@ -130,7 +132,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedLootModifiersAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedLootModifiersAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedLootModifiersAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedLootModifiersAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedLootModifiersAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.Modifiers);
         }
 
         private static bool IsCurrentContainerSaveEstimateAssembly()
@@ -140,7 +143,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedContainerSaveEstimateAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedContainerSaveEstimateAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedContainerSaveEstimateAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedContainerSaveEstimateAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedContainerSaveEstimateAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.Containers);
         }
 
         private static bool IsCurrentScavengerAssembly()
@@ -150,7 +154,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedScavengerAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedScavengerAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedScavengerAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedScavengerAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedScavengerAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.Scavengers);
         }
 
         private static bool IsCurrentSourceFamilyAssembly()
@@ -160,7 +165,8 @@ namespace ItemIntelligence
                    string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha103Hotfix, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.StartingPools);
         }
 
         private static bool IsCurrent104SourceFamilyAssembly()
@@ -168,7 +174,8 @@ namespace ItemIntelligence
             if (!_compatStaticChecked) RunCompatibilityShieldStatic();
             return string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104582, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104590, StringComparison.OrdinalIgnoreCase);
+                   string.Equals(_compatAssemblySha256, AuditedSourceFamilyAssemblySha104590, StringComparison.OrdinalIgnoreCase) ||
+                   Game11.Allows(_compatAssemblySha256, Game11.Feature.StartingPools);
         }
 
         private static bool IsLootManualProjectionContractVerified()

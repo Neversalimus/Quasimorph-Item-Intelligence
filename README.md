@@ -4,9 +4,9 @@
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Downloads](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases) · [Changelog](CHANGELOG.md)
 
-This branch contains **Item Intelligence 1.7.43.5** for **Quasimorph 1.0.4.590s.969afc6**.
+This branch targets **Item Intelligence 1.8.0.0** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.0.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
 
-This version fixes chip links for complete armor sets and default weapon ammunition. In the catalog, select **Weapons → Weapon type** to filter by the game's classifications. Search also accepts translated weapon classes and built-in perks, or combined filters such as `weapon:AssaultRifle perk:suppressor`. See the [release notes](Release/Notes-v1.7.43.5.md).
+The catalog accepts translated weapon classes, built-in perks and combined filters such as `weapon:AssaultRifle perk:suppressor`. Select a chip icon in Recipes to open the full unlock list. Esc closes the browser without triggering Back in the underlying screen.
 
 Overview and Recipes show what perishable items turn into and which items can spoil into a resource, with clickable links and shelf lives for fresh items. Refrigeration pauses spoilage.
 

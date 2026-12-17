@@ -327,23 +327,14 @@ namespace ItemIntelligence
                 ItemRecordsById[id] = record;
                 if (wasNew) matched++;
 
-                bool isBarter = false;
-                bool? canBeTraded = GetBoolMember(record, "CanBeTraded");
-                if (canBeTraded.HasValue && canBeTraded.Value) isBarter = true;
-                object barterValue = GetMember(record, "BarterValue");
-                if (!isBarter && barterValue != null)
-                {
-                    try { if (Convert.ToDouble(barterValue, CultureInfo.InvariantCulture) > 0.0) isBarter = true; }
-                    catch { }
-                }
-                string itemClass = ConvertToStableString(GetMember(record, "ItemClass"));
-                string category = ConvertToStableString(GetMember(record, "Category"));
-                if (!isBarter && (typeName.IndexOf("Barter", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                  itemClass.IndexOf("Barter", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                  category.IndexOf("Barter", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                  itemClass.IndexOf("Trade", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                  category.IndexOf("Trade", StringComparison.OrdinalIgnoreCase) >= 0)) isBarter = true;
-                if (isBarter) BarterItemIds.Add(id);
+                // Barter is the primary item's catalog class. A station's actual
+                // demand and quote still come exclusively from its runtime state.
+                CompositeItemRecord composite = record as CompositeItemRecord;
+                object primary = composite == null ? record : composite.PrimaryRecord;
+                string itemClass = ConvertToStableString(GetMember(primary, "ItemClass"));
+                if (itemClass == "MilitaryBarter" || itemClass == "ScienceBarter" ||
+                    itemClass == "IndustrialBarter" || itemClass == "ValuableBarter")
+                    BarterItemIds.Add(id);
             }
             return matched;
         }

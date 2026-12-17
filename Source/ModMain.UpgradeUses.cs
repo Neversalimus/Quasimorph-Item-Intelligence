@@ -16,7 +16,8 @@ namespace ItemIntelligence
         {
             return string.Equals(assemblySha,
                 "D72CD91F98DE4D6CCE8EE420AC1A906D89E68BA0CB164694D266B56F46339EBE",
-                StringComparison.OrdinalIgnoreCase);
+                StringComparison.OrdinalIgnoreCase) ||
+                Game11.Allows(assemblySha, Game11.Feature.Upgrades);
         }
 
         private static void ResetUpgradeUseCache()

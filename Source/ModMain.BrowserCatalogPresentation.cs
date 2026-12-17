@@ -254,7 +254,7 @@ namespace ItemIntelligence
                 new Color(0.72f, 0.84f, 0.62f, 1f), FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft);
             _browserCatalogHeaderText = headerGo.GetComponent<TMP_Text>();
-            _browserCatalogHeaderText.enableWordWrapping = false;
+            SetBrowserWordWrappingIfChanged(_browserCatalogHeaderText, false);
             _browserCatalogHeaderText.overflowMode = TextOverflowModes.Truncate;
             CreateBrowserWeaponTypeUi();
 
@@ -301,7 +301,7 @@ namespace ItemIntelligence
                     new Color(0.68f, 0.87f, 0.68f, 1f), FontStyles.Normal,
                     TextAlignmentOptions.MidlineLeft);
                 BrowserCatalogRowNames[i] = nameGo.GetComponent<TMP_Text>();
-                BrowserCatalogRowNames[i].enableWordWrapping = false;
+                SetBrowserWordWrappingIfChanged(BrowserCatalogRowNames[i], false);
                 BrowserCatalogRowNames[i].overflowMode = TextOverflowModes.Truncate;
 
                 GameObject idGo = CreateBrowserText("Metadata", row.transform,
@@ -309,7 +309,7 @@ namespace ItemIntelligence
                     new Color(0.30f, 0.53f, 0.47f, 1f), FontStyles.Normal,
                     TextAlignmentOptions.MidlineRight);
                 BrowserCatalogRowIds[i] = idGo.GetComponent<TMP_Text>();
-                BrowserCatalogRowIds[i].enableWordWrapping = false;
+                SetBrowserWordWrappingIfChanged(BrowserCatalogRowIds[i], false);
                 BrowserCatalogRowIds[i].overflowMode = TextOverflowModes.Truncate;
 
                 GameObject favoriteGo = new GameObject("Favorite");

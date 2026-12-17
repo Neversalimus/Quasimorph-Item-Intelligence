@@ -38,6 +38,7 @@ $verboseLoggingFixture = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Verbos
 $identity = 'QiiUpgradeUses_' + [guid]::NewGuid().ToString('N')
 $code = "using System; using System.Collections; using System.Collections.Generic; using System.Reflection;`nusing $identity.Fixtures;`n" +
     ($pieces -join "`n") + "`n" + $cases
+$code += "`n" + [IO.File]::ReadAllText((Join-Path $SourceRoot 'Source/Game11.cs'))
 $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $identity))
 $code = $code.Replace('UpgradeUseFixtures', ($identity + '.Fixtures'))
 $code += "`n" + $verboseLoggingFixture.Replace('namespace ItemIntelligence', ('namespace ' + $identity))

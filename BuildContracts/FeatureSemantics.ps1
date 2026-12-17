@@ -306,7 +306,7 @@ foreach ($token in @('PrepareTradePresentationEntries();','public double? Travel
     if ($sourceText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Trade travel-sort contract token missing: $token" }
 }
 
-foreach ($token in @('AttachBrowserItemIconNavigation','AttachBrowserItemTextNavigation','HandleBrowserItemIconClick','ShowBrowserItemNavigationHint','ui.lmb_open_item','navigationTarget = false','NavigateBrowserToItem(targetItemId, false')) {
+foreach ($token in @('AttachBrowserItemIconNavigation','AttachBrowserItemTextNavigation','HandleBrowserItemIconClick','ShowBrowserItemNavigationHint','ui.lmb_open_item','navigationTarget = false','NavigateBrowserToItem(targetItemId, false','if (chipIcon) NavigateBrowserToItem(targetItemId, true','guard.RefreshHoveredBinding()','pointer.pointerCurrentRaycast.gameObject != handler.gameObject')) {
     if ($sourceText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Contextual item-navigation contract token missing: $token" }
 }
 # Row hit-target ownership moved with RenderBrowserRowsOnly in .

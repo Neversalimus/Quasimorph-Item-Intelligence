@@ -37,6 +37,7 @@ namespace ItemIntelligence
             new List<GraphicRaycaster>();
         private static GameObject _inspectorCanvasObject;
         private static bool _inspectorOpen;
+        private static int _browserEscapeConsumedFrame = -1;
         private static int _inspectorHotkeyCaptureFrame = -1000;
         private static bool _inspectorHotkeyCaptureHasTarget;
         private static string _inspectorItemId = string.Empty;

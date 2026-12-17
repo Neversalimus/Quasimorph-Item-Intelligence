@@ -353,6 +353,10 @@ namespace ItemIntelligence
                     {
                         ItemTooltipHandler handler = image.gameObject.GetComponent<ItemTooltipHandler>();
                         if (handler != null) handler.OnPointerExit(null);
+                        // Unity does not emit another enter when a pooled icon
+                        // changes its item underneath a stationary pointer.
+                        BrowserModalTooltipLayerGuard guard = image.GetComponent<BrowserModalTooltipLayerGuard>();
+                        if (guard != null) guard.RefreshHoveredBinding();
                     }
                     catch { }
                     RestoreBrowserTooltipLayer();
@@ -531,6 +535,7 @@ namespace ItemIntelligence
 
                 if (Input.GetKeyDown(KeyCode.Escape))
                 {
+                    _browserEscapeConsumedFrame = Time.frameCount;
                     if (_browserCatalogOpen && !string.IsNullOrEmpty(_inspectorItemId))
                     {
                         CloseBrowserCatalog();
@@ -1010,6 +1015,71 @@ namespace ItemIntelligence
             catch { }
         }
 
+        internal static void ReenterHoveredBrowserItem(ItemTooltipHandler handler,
+            UnityEngine.EventSystems.PointerEventData pointer)
+        {
+            if (!_inspectorOpen || !_compatTooltip || handler == null || !handler.isActiveAndEnabled ||
+                pointer == null || pointer.pointerCurrentRaycast.gameObject != handler.gameObject) return;
+            BrowserItemTooltipBinding binding = ResolveBrowserItemTooltipBinding(handler);
+            if (binding == null || string.IsNullOrEmpty(binding.ItemId) ||
+                !string.IsNullOrEmpty(binding.PreparedItemId)) return;
+            try { handler.OnPointerEnter(pointer); }
+            catch (Exception ex)
+            {
+                LogRuntimeBoundaryWarningOnce("tooltip.rebind", "Unable to refresh the hovered item.", ex);
+            }
+        }
+
+#if QII_UNITY_6000_6
+        // SpaceHudScreen.Process ends UI.Process before it reaches its native
+        // item detail branch. Run after Update, and only fill in a missing
+        // transition. Other screens may already have made it in this frame.
+        internal static PropertiesTooltip ActiveBrowserItemTooltip()
+        {
+            return _inspectorOpen && _compatTooltip && _compatTooltipMore && _compatInputGuard &&
+                _browserNativeTooltipMoreActive && Game11.Allows(_compatAssemblySha256, Game11.Feature.TooltipMore)
+                ? _activeTooltip as PropertiesTooltip : null;
+        }
+
+        internal static bool SyncBrowserItemDetails(PropertiesTooltip native, ItemTooltipHandler owner)
+        {
+            if (!_inspectorOpen || !_compatTooltipMore || !_browserNativeTooltipMoreActive ||
+                !object.ReferenceEquals(owner, _browserNativeTooltipMoreHandler) ||
+                !object.ReferenceEquals(native, _activeTooltip)) return false;
+            try
+            {
+                TooltipFactory factory = _activeTooltipFactory as TooltipFactory;
+                if (factory == null || !factory.IsShowingItemTooltip || !factory.IsTooltipWithAdditHintActive)
+                    return false;
+                InputController input = SingletonMonoBehaviour<InputController>.Instance;
+                if (input == null) return false;
+                bool held = input.IsKey(BrowserTooltipMoreActionId, BrowserTooltipMoreLayout);
+                if (held == native.IsAdditionalTooltip) return true;
+                object target = GetMember(factory, "_lastShowedItem") ?? GetMember(factory, "_lastShowedItemRecord");
+                if (!string.Equals(GetStringMember(target, "Id"), _browserNativeTooltipMoreItemId,
+                    StringComparison.Ordinal)) return false;
+                if (held) factory.BuildItemAdditionalTooltip();
+                else factory.RestoreItemTooltip();
+                RequestBrowserTooltipLayerRaise();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                TripCompatibilityFeature("TooltipMore", "Native details could not be synchronized: " + ex.Message);
+                return false;
+            }
+        }
+
+        internal static void TraceBrowserTooltipState(bool expanded)
+        {
+            if (!VerboseLogging) return;
+            object target = GetMember(_activeTooltipFactory, "_lastShowedItem") ??
+                GetMember(_activeTooltipFactory, "_lastShowedItemRecord");
+            VerboseLog("[ItemIntelligence][NativeTooltip] target=" + _browserNativeTooltipMoreItemId +
+                ", native=" + GetStringMember(target, "Id") + ", additional=" + expanded + ".");
+        }
+#endif
+
         internal static void RequestBrowserTooltipLayerRaise()
         {
             if (!_inspectorOpen || _inspectorCanvas == null || _browserPreviewTooltipHandler == null) return;
@@ -1240,7 +1310,10 @@ namespace ItemIntelligence
                 : (line.LeftContentKind == BrowserLeftContentKind.Item ? line.Left : string.Empty);
             if (string.IsNullOrEmpty(targetItemId) || !IsKnownItemId(targetItemId)) return;
 
-            NavigateBrowserToItem(targetItemId, false, chipIcon ? "Chip icon" : "Item icon");
+            // Chip icons point to an unlock pool. Keeping Recipes selected there
+            // would show a blank recipe list instead of the linked results.
+            if (chipIcon) NavigateBrowserToItem(targetItemId, true, "Chip icon");
+            else NavigateBrowserToItem(targetItemId, false, "Item icon");
         }
 
         private static void HandleBrowserRowClick(int visibleRow)

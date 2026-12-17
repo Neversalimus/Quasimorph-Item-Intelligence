@@ -68,3 +68,18 @@ foreach ($forbidden in @(
 foreach ($token in @('ClearBrowserNativeTooltipMoreTarget(null);')) {
     if ($browserUiText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Native tooltip-more browser cleanup missing: $token" }
 }
+
+# SpaceHudScreen short-circuits UI.Process in 1.1. The hovered icon must use
+# the game's mapped action and builders once, only when vanilla did not.
+foreach ($token in @(
+    'Game11.Feature.TooltipMore',
+    'object.ReferenceEquals(owner, _browserNativeTooltipMoreHandler)',
+    'input.IsKey(BrowserTooltipMoreActionId, BrowserTooltipMoreLayout)',
+    'held == native.IsAdditionalTooltip',
+    'GetStringMember(target, "Id"), _browserNativeTooltipMoreItemId',
+    'if (held) factory.BuildItemAdditionalTooltip();',
+    'else factory.RestoreItemTooltip();'
+)) {
+    if (!$browserUiText.Contains($token)) { throw "Native action fallback missing: $token" }
+}
+if (!$runtimeText.Contains('ModMain.SyncBrowserItemDetails(native, owner)')) { throw 'Native action fallback detached.' }

@@ -9,13 +9,27 @@ namespace ItemIntelligence
 
         private static void RunCompatibilityCases()
         {
+            int low, high;
+            double positive;
+            Check(EnemyAmmoMath.Rate(5, 2) == 3 && EnemyAmmoMath.Rate(0, 0) == 1, "NPC mean rounded up and no modes");
+            Check(EnemyAmmoMath.Rate(0, 2) == 0 && EnemyAmmoMath.Rate(-1, 1) == -1, "free and corrupt firemodes");
+            Check(EnemyAmmoMath.TryRange(0, 1, 3, out low, out high, out positive) &&
+                low == 0 && high == 3 && positive == 0.75, "inclusive scaled ammo range");
+            Check(EnemyAmmoMath.TryRange(2, 4, 3, out low, out high, out positive) &&
+                low == 6 && high == 12 && positive == 1, "per-weapon scaled range");
+            Check(EnemyAmmoMath.TryRange(0, 0, 1, out low, out high, out positive) && positive == 0, "no ammo");
+            Check(!EnemyAmmoMath.TryRange(2, 1, 1, out low, out high, out positive) &&
+                !EnemyAmmoMath.TryRange(0, int.MaxValue, 2, out low, out high, out positive) &&
+                !EnemyAmmoMath.TryRange(1, 2, -1, out low, out high, out positive), "unreadable ammo never guessed");
+            Check(EnemyAmmoMath.Union(0.25, 0.5, 0) == 0.75 &&
+                EnemyAmmoMath.Union(0, 0.5, 2) == 0.75, "shared default ammo and repeated grants");
             string sha590 = "D72CD91F98DE4D6CCE8EE420AC1A906D89E68BA0CB164694D266B56F46339EBE";
             string sha582 = "9D0C784A764D75EC6616BD3B5744C0E581BB1CE148FD175BD8CABA8195854006";
             string sha104 = "BE78036434737521BB43DABBD934B579A08DC3E8370B834AEE36E40932F56FE0";
             string shaHotfix = "A38C4D993C9BF60D0DDE0EDD348F201C97574F907808417A33C8A20F4772E9C1";
             string sha103 = "FE68E4355D4ED9CBAB7F8B1BA7717DBC1CC3FD749D0D11A644A9A3DB5EAB478F";
             string sha102 = "EFF608C5118735359CD07FEAD8A8219E1CFB557E3A5A57517DB4428F04834B8B";
-            foreach (string sha in new string[] { sha590, sha590.ToLowerInvariant(), sha582, sha582.ToLowerInvariant(), sha582.Substring(0, 63) + "7", sha104, sha104.ToLowerInvariant(), shaHotfix, sha103, sha102, "unknown", "", null })
+            foreach (string sha in new string[] { Game11.Sha, Game11.Sha.ToLowerInvariant(), sha590, sha590.ToLowerInvariant(), sha582, sha582.ToLowerInvariant(), sha582.Substring(0, 63) + "7", sha104, sha104.ToLowerInvariant(), shaHotfix, sha103, sha102, "unknown", "", null })
             {
                 _compatAssemblySha256 = sha;
                 bool is104 = string.Equals(sha, sha104, StringComparison.OrdinalIgnoreCase) ||

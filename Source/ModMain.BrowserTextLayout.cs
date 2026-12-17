@@ -64,13 +64,21 @@ namespace ItemIntelligence
             TMP_Text measure = BrowserRowLeft != null && BrowserRowLeft.Length > 0
                 ? BrowserRowLeft[0] : null;
             float oldFontSize = 0f;
+#if QII_UNITY_6000_6
+            TextWrappingModes oldWordWrapping = TextWrappingModes.NoWrap;
+#else
             bool oldWordWrapping = false;
+#endif
             bool oldAutoSizing = false;
             FontStyles oldFontStyle = FontStyles.Normal;
             if (measure != null)
             {
                 oldFontSize = measure.fontSize;
+#if QII_UNITY_6000_6
+                oldWordWrapping = measure.textWrappingMode;
+#else
                 oldWordWrapping = measure.enableWordWrapping;
+#endif
                 oldAutoSizing = measure.enableAutoSizing;
                 oldFontStyle = measure.fontStyle;
                 // Use the same fixed size and upright style as the rendered note.
@@ -78,7 +86,11 @@ namespace ItemIntelligence
                 measure.enableAutoSizing = false;
                 measure.fontStyle = FontStyles.Normal;
                 measure.fontSize = BrowserNoteFontSize;
+#if QII_UNITY_6000_6
+                measure.textWrappingMode = TextWrappingModes.NoWrap;
+#else
                 measure.enableWordWrapping = false;
+#endif
             }
 
             try
@@ -151,7 +163,11 @@ namespace ItemIntelligence
                 if (measure != null)
                 {
                     measure.fontSize = oldFontSize;
+#if QII_UNITY_6000_6
+                    measure.textWrappingMode = oldWordWrapping;
+#else
                     measure.enableWordWrapping = oldWordWrapping;
+#endif
                     measure.fontStyle = oldFontStyle;
                     measure.enableAutoSizing = oldAutoSizing;
                 }

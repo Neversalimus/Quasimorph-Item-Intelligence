@@ -66,7 +66,12 @@ namespace ItemIntelligence
         private static void SetBrowserWordWrappingIfChanged(TMP_Text target, bool value)
         {
 #pragma warning disable 0618
+#if QII_UNITY_6000_6
+            TextWrappingModes mode = value ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            if (target != null && target.textWrappingMode != mode) target.textWrappingMode = mode;
+#else
             if (target != null && target.enableWordWrapping != value) target.enableWordWrapping = value;
+#endif
 #pragma warning restore 0618
         }
 

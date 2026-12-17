@@ -77,12 +77,13 @@ $members += "`n" + ($gateMembers -join "`n") + "`n" + ($gateConstants -join "`n"
 $cases = (@('BehaviorCases.cs','CompatibilityCases.cs','GameModelFixtures.cs','AmputationCases.cs','TooltipInteractionCases.cs','WeaponModeDamageTypeCases.cs','WeaponReportCases.cs') | ForEach-Object {
     [IO.File]::ReadAllText((Join-Path $PSScriptRoot $_))
 }) -join "`n"
-$pure = foreach ($name in @('ModMain.LootProbabilityMath.cs','ModMain.LootAvailability.cs','ModMain.SourceFamilyPolicy.cs')) {
+$pure = foreach ($name in @('ModMain.LootProbabilityMath.cs','ModMain.LootAvailability.cs','ModMain.SourceFamilyPolicy.cs','EnemyAmmoMath.cs')) {
     [IO.File]::ReadAllText((Join-Path $SourceRoot ('Source/' + $name)))
 }
 # Fresh namespace prevents Add-Type's cache from hiding source changes on repeated runs.
 $testNamespace = 'QiiBehavior_' + [guid]::NewGuid().ToString('N')
 $code = ($pure -join "`n") + "`nnamespace ItemIntelligence { public static partial class ModMain {`n" + $members + "`n} }`n" + $cases
+$code += "`n" + [IO.File]::ReadAllText((Join-Path $SourceRoot 'Source/Game11.cs'))
 $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $testNamespace))
 $code = $code.Replace('namespace UnityEngine', ('namespace ' + $testNamespace + '.UnityFixture'))
 $code = $code.Replace('namespace MGSC', ('namespace ' + $testNamespace + '.GameFixture'))

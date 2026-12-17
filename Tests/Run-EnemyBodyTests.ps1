@@ -34,6 +34,7 @@ $code = "using System; using System.Collections; using System.Collections.Generi
     ($pieces -join "`n") + "`nnamespace ItemIntelligence { public static partial class ModMain {`n" +
     $members + "`n} }`n" + $fixtures + "`n" + $cases
 $identity = 'QiiEnemyBody_' + [guid]::NewGuid().ToString('N')
+$code += "`n" + [IO.File]::ReadAllText((Join-Path $SourceRoot 'Source/Game11.cs'))
 $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $identity))
 $code = $code.Replace('namespace MGSC', ('namespace ' + $identity + '.GameFixture'))
 $code = $code.Replace('using MGSC;', ('using ' + $identity + '.GameFixture;'))

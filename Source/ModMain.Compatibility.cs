@@ -176,6 +176,8 @@ namespace ItemIntelligence
                     "InputGuard",
                     "Modal input/drag contract changed.");
 
+            if (string.Equals(_compatAssemblySha256, Game11.Sha, StringComparison.OrdinalIgnoreCase))
+                VerboseLog("[ItemIntelligence] 1.1 API contracts " + Game11.Summary(_compatAssemblySha256));
             LogCompatibilitySummary("static");
             WriteCompatibilityReport();
         }
@@ -282,6 +284,8 @@ namespace ItemIntelligence
                             StringComparison.Ordinal) &&
                         parameters != null &&
                         parameters.Length == 4 &&
+                        parameters[0].ParameterType == typeof(Faction) &&
+                        method.ReturnType == typeof(List<ContentDropRecord>) &&
                         parameters[1].ParameterType == typeof(int) &&
                         parameters[2].ParameterType != null &&
                         parameters[2].ParameterType.IsEnum &&
@@ -293,7 +297,8 @@ namespace ItemIntelligence
                             "GetTechLevelLimit",
                             StringComparison.Ordinal) &&
                         parameters != null &&
-                        parameters.Length == 1)
+                        parameters.Length == 1 && parameters[0].ParameterType == typeof(Faction) &&
+                        method.ReturnType == typeof(int))
                         techLimit = true;
                 }
 
@@ -330,7 +335,9 @@ namespace ItemIntelligence
                         getBiomes = method;
                 }
 
-                return getDrop != null && getBiomes != null;
+                return getDrop != null && getBiomes != null &&
+                    getDrop.ReturnType == typeof(List<Tuple<float, string>>) &&
+                    typeof(IEnumerable<string>).IsAssignableFrom(getBiomes.ReturnType);
             }
             catch { return false; }
         }
@@ -1118,6 +1125,7 @@ namespace ItemIntelligence
                 lines.Add(
                     "RuntimeChecked=" +
                     _compatRuntimeChecked);
+                lines.Add("Game11Metadata=" + Game11.Summary(_compatAssemblySha256));
                 lines.Add("ChipUnlockChanceContract=" +
                     (_chipUnlockChanceContractVerified ? "VERIFIED" : "HIDDEN"));
                 lines.Add("ChipUnlockChanceReason=" + (_chipUnlockChanceContractReason ?? string.Empty));

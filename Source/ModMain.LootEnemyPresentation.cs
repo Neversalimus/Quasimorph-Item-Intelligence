@@ -60,7 +60,7 @@ namespace ItemIntelligence
                 for (int i = 0; i < LootEnemyRegularPresentationBuffer.Count; i++)
                 {
                     LootEnemySource source = LootEnemyRegularPresentationBuffer[i];
-                    if (float.IsNaN(source.MaxPercent)) hasConditionalBodyRows = true;
+                    if (source.MaxCount >= 0 && float.IsNaN(source.MaxPercent)) hasConditionalBodyRows = true;
                     if (!hasImplantRows &&
                         (string.Equals(source.Kind, "GrantedImplant", StringComparison.Ordinal) ||
                          string.Equals(source.Kind, "RandomImplant", StringComparison.Ordinal)))

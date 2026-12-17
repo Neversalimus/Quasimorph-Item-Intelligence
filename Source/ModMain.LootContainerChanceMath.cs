@@ -32,7 +32,12 @@ namespace ItemIntelligence
             object rawSubtype = GetRequiredMember(trash, "SubType");
             int subtype;
             if (rawSubtype != null && rawSubtype.GetType().IsEnum)
-                subtype = Convert.ToInt32(rawSubtype, CultureInfo.InvariantCulture);
+            {
+                Type type = rawSubtype.GetType();
+                if (!Enum.IsDefined(type, rawSubtype) || !Enum.IsDefined(type, "QuestItem")) return false;
+                eligible = !string.Equals(rawSubtype.ToString(), "QuestItem", StringComparison.Ordinal);
+                return true;
+            }
             else if (!TryToInt(rawSubtype, out subtype))
                 return false;
             eligible = subtype != 2;

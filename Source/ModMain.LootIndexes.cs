@@ -899,34 +899,17 @@ namespace ItemIntelligence
                         pair.Value, pair.Value,
                         GetEarliestEnemyContextTech(_lootMobWorkContexts)));
 
-                ReadIntRange(GetMember(_lootMobWorkRecord, "AdditAmmo"),
+                ReadEnemyAmmoRange(_lootMobWorkRecord as MobClassRecord,
                     out _lootMobWorkAmmoMin, out _lootMobWorkAmmoMax);
-                double grantedAmmoPositiveChance = 0.0;
-                if (_lootMobWorkAmmoMax >= _lootMobWorkAmmoMin && _lootMobWorkAmmoMax >= 0)
+                NpcAmmoPool grants = new NpcAmmoPool(_lootMobWorkAmmoMin, _lootMobWorkAmmoMax);
+                foreach (KeyValuePair<string, int> pair in grantedCounts)
                 {
-                    int totalAmmoValues = _lootMobWorkAmmoMax - _lootMobWorkAmmoMin + 1;
-                    int positiveAmmoValues = _lootMobWorkAmmoMax - Math.Max(1, _lootMobWorkAmmoMin) + 1;
-                    if (positiveAmmoValues < 0) positiveAmmoValues = 0;
-                    if (totalAmmoValues > 0)
-                        grantedAmmoPositiveChance = (double)positiveAmmoValues / totalAmmoValues;
+                    LootItemMeta meta;
+                    if (LootItemMetaById.TryGetValue(pair.Key, out meta))
+                        grants.Add(meta, 1.0, pair.Value);
                 }
-                if (grantedAmmoPositiveChance > 0.0)
-                {
-                    foreach (KeyValuePair<string, int> pair in grantedCounts)
-                    {
-                        LootItemMeta meta;
-                        if (!LootItemMetaById.TryGetValue(pair.Key, out meta) || meta == null ||
-                            string.IsNullOrEmpty(meta.DefaultAmmoId) || !KnownItemIds.Contains(meta.DefaultAmmoId))
-                            continue;
-                        AddLootEnemySource(
-                            meta.DefaultAmmoId,
-                            new LootEnemySource(
-                                _lootMobWorkId, 0f, (float)(grantedAmmoPositiveChance * 100.0),
-                                "GrantedWeaponAmmo", "slot-dependent",
-                                Math.Max(0, _lootMobWorkAmmoMin), Math.Max(0, _lootMobWorkAmmoMax),
-                                GetEarliestEnemyContextTech(_lootMobWorkContexts)));
-                    }
-                }
+                grants.EndContext(0, GetEarliestEnemyContextTech(_lootMobWorkContexts), 1, 1);
+                grants.Emit(_lootMobWorkId, "GrantedWeaponAmmo", 1, true);
 
                 _lootMobWorkStage = 1;
                 return false;
@@ -998,7 +981,8 @@ namespace ItemIntelligence
             string weaponClass = string.Empty;
             string armorClass = string.Empty;
             string augmentationClass = string.Empty;
-            string defaultAmmoId = string.Empty;
+            string defaultAmmoId;
+            int ammoRate = ReadNpcAmmoRate(itemId, out defaultAmmoId);
             string equipmentSlotKind = string.Empty;
             bool isImplant = false;
 
@@ -1021,8 +1005,6 @@ namespace ItemIntelligence
                         armorClass = ConvertToStableString(GetMember(node, "ArmorClass"));
                     if (string.IsNullOrEmpty(augmentationClass))
                         augmentationClass = ConvertToStableString(GetMember(node, "AugmentationClass"));
-                    if (string.IsNullOrEmpty(defaultAmmoId))
-                        defaultAmmoId = GetStringMember(node, "DefaultAmmoId");
                     if (string.IsNullOrEmpty(equipmentSlotKind))
                         equipmentSlotKind = ResolveEquipmentSlotKindFromNode(node, typeName, itemId, categories, itemClass);
 
@@ -1042,6 +1024,7 @@ namespace ItemIntelligence
                 defaultAmmoId,
                 equipmentSlotKind,
                 isImplant);
+            meta.AmmoRate = ammoRate;
             LootItemMetaById[itemId] = meta;
 
             // Quasimorph uses a leading '*' on several hidden/recoverable inventory

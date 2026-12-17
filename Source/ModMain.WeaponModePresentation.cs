@@ -236,7 +236,7 @@ namespace ItemIntelligence
             text.enableAutoSizing = true;
             text.fontSizeMin = 11f;
             text.fontSizeMax = fontSize;
-            text.enableWordWrapping = true;
+            SetBrowserWordWrappingIfChanged(text, true);
             text.overflowMode = TextOverflowModes.Truncate;
             text.raycastTarget = false;
             return text;

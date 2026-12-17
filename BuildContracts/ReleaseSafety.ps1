@@ -286,7 +286,7 @@ if ($sourceText.IndexOf('Resources.FindObjectsOfTypeAll<Sprite>()',[StringCompar
 $json = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
 if ($json.UniqueModName -ne 'ItemIntelligence') { throw 'Manifest UniqueModName must be ItemIntelligence.' }
 if ($json.Assemblies.Count -ne 1 -or $json.Assemblies[0] -ne 'ItemIntelligence.dll') { throw 'Manifest must contain only ItemIntelligence.dll.' }
-if ($json.SteamTags -notcontains '1.0.2' -or $json.SteamTags -notcontains '1.0.3') { throw 'Manifest compatibility tags 1.0.2 and 1.0.3 are required by current audit evidence.' }
+if ((@($json.SteamTags) -join ',') -cne 'Quality of Life,UI,1.1') { throw 'Unexpected tags. This release is for Quasimorph 1.1 only.' }
 if (Test-Path -LiteralPath (Join-Path $content 'ItemIntelligenceAutoTests.dll')) { throw 'AutoTests DLL must never be staged with the main mod.' }
 
 $locDir = Join-Path $content 'Localization'
