@@ -1,0 +1,17 @@
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+Hover over an item and press [b]F2[/b] to inspect it. Press F2 without an item to open the catalog. Hold [b]Alt[/b] over an item icon for the game's detailed tooltip.
+
+[list]
+[*] Follow a recipe to its ingredients or select a chip to see what it unlocks. Compare workbenches, skill requirements and production times.
+[*] Check compatible ammunition and base damage per AP for each firing mode. Armor and character bonuses affect the damage dealt. Scatter matches the game tooltip.
+[*] Look up containers, enemy equipment and possible faction rewards. Technology and reputation affect which rewards you can receive.
+[*] Compare estimated prices, stock and travel times. A station can quote a price even when trade is restricted.
+[/list]
+
+[h2]Settings and languages[/h2]
+The optional Mod Configuration Menu (MCM) lets you change the hotkey and interface language. Item names and searches follow the game language. Modder Mode can create items in your save and is off by default.
+
+English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Archive for Quasimorph 1.0.4 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Support Neversalimus Mods[/url]

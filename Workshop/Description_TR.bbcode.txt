@@ -1,0 +1,17 @@
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+İmleci bir eşyanın üzerine getirip [b]F2[/b] tuşuna basın. İmlecin altında eşya yoksa katalog açılır. Oyundaki ayrıntılı açıklamayı görmek için eşya simgesinin üzerinde [b]Alt[/b] tuşunu basılı tutun.
+
+[list]
+[*] Tariften malzemelere geçin ya da bir çip seçerek nelerin kilidini açtığını görün. Tezgâhları, beceri gereksinimlerini ve üretim sürelerini karşılaştırın.
+[*] Her ateş modu için uyumlu mühimmatı ve eylem puanı başına temel hasarı inceleyin. Zırh ve karakter bonusları çatışmadaki hasarı etkiler. Saçılma değeri oyunun bilgi kutusundan alınır.
+[*] Kapları, düşman ekipmanlarını ve olası grup ödüllerini inceleyin. Ödüller teknoloji seviyesine ve itibarınıza göre değişir.
+[*] Tahmini fiyatları, stokları ve yolculuk sürelerini karşılaştırın. Ticaret kısıtlamaları ayrıca gösterilir.
+[/list]
+
+[h2]Ayarlar ve diller[/h2]
+İsteğe bağlı Mod Configuration Menu (MCM) ile kısayol tuşunu ve arayüz dilini değiştirebilirsiniz. Eşya adları ve adla arama oyunun dilini kullanır. Mevcut kayda eşya ekleyebilen geliştirici modu varsayılan olarak kapalıdır.
+
+Türkçe, İngilizce, Rusça, Almanca, Lehçe, basitleştirilmiş Çince, İspanyolca, Brezilya Portekizcesi, Fransızca, Japonca ve Korece.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Quasimorph 1.0.4 arşivi · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Neversalimus Mods'u destekleyin[/url]

@@ -21,7 +21,7 @@ namespace ItemIntelligence
     /// </summary>
     public static partial class ModMain
     {
-        public const string Version = "1.8.0.1";
+        public const string Version = "1.8.0.2";
         // Ordinary Item Intelligence remains a read-only knowledge browser. The only
         // save-affecting exception is one explicit item-spawn click inside MCM Modder Mode;
         // economy, story variables and faction progression are never mutated.
@@ -3597,15 +3597,20 @@ namespace ItemIntelligence
             public readonly string OutputItemId;
             public readonly string Kind;
             public readonly Dictionary<string, int> Ingredients;
-            public readonly List<string> RequiredPerks;
+            public readonly Dictionary<string, int> RequiredPerks;
+            public readonly float? BaseHours;
+            public readonly bool NeedsAugmentics;
             public readonly List<string> AllowedWorkbenches;
-            public RecipeDef(string recipeId, string outputItemId, string kind, Dictionary<string, int> ingredients, List<string> requiredPerks, List<string> allowedWorkbenches)
+            public RecipeDef(string recipeId, string outputItemId, string kind, Dictionary<string, int> ingredients, Dictionary<string, int> requiredPerks, List<string> allowedWorkbenches,
+                float? baseHours, bool needsAugmentics)
             {
                 RecipeId = recipeId;
                 OutputItemId = outputItemId;
                 Kind = kind;
                 Ingredients = ingredients ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                RequiredPerks = requiredPerks ?? new List<string>();
+                RequiredPerks = requiredPerks ?? new Dictionary<string, int>();
+                BaseHours = baseHours;
+                NeedsAugmentics = needsAugmentics;
                 AllowedWorkbenches = allowedWorkbenches ?? new List<string>();
             }
         }

@@ -2,17 +2,25 @@
 
 **Item Intelligence** is an in-game item browser and reference tool for **Quasimorph**. Open it with **F2** to find items, compare sources and follow crafting, trade and equipment relationships.
 
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Downloads](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases) · [Changelog](CHANGELOG.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Quasimorph 1.0.4 archive](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) · [Changelog](CHANGELOG.md)
 
-This branch targets **Item Intelligence 1.8.0.1** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.1.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
+This branch targets **Item Intelligence 1.8.0.2** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.2.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
 
 The catalog accepts translated weapon classes, built-in perks and combined filters such as `weapon:AssaultRifle perk:suppressor`. Select a chip icon in Recipes to open the full unlock list. Esc closes the browser without triggering Back in the underlying screen.
 
 Overview and Recipes show what perishable items turn into and which items can spoil into a resource, with clickable links and shelf lives for fresh items. Refrigeration pauses spoilage.
 
-Compatibility for the new build is enabled through audited feature-owned gates. Unknown future builds continue to fail closed for exact calculations until their contracts are reviewed.
+## Reading the results
 
-Optional verbose logging keeps `Player.log` concise in normal mode while preserving warnings, errors and a small set of lifecycle/status messages; detailed runtime, UI, index, navigation and performance diagnostics can be enabled through **MCM → Logging → Verbose logging**.
+- Damage per AP uses the default load and the projectile for the selected firing mode. The game rounds each hit before applying critical damage. Armor, resistance, perks and hit chance affect combat results. Scatter matches the game's tooltip. Ammunition can change the spread when firing.
+- Recipes list the workbench and any missing skill ranks. Magnum production can require both a blueprint and Augmentics. A recipe with no materials still takes time. Station counts reflect each station's current recipe list.
+- A check mark in Loot means the item can be selected as a reward. Faction technology and reputation can change eligibility during the campaign.
+- Trade lists estimated prices. The station and trade shuttle use separate reputation checks. Inventory and prices can change while you travel.
+- In Modder Mode, combine `type:ammo` with `id:medium_basic_ammo` or use `type:consumable`. The type filter checks every component of a composite item.
+
+Compatibility Shield checks the installed game and the APIs used for each calculation. Unsupported calculations stay disabled.
+
+For diagnostics, enable **MCM → Logging → Verbose logging** and check `Player.log`.
 
 ## Features
 
@@ -51,7 +59,7 @@ The **On ship** row in Overview counts the inspected item across cargo tabs, the
 
 ## Languages
 
-The interface includes all 11 official game languages: **English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish**.
+Each translation has 716 keys. The 11 supported languages are English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
 
 Choose **Auto (Game)** in MCM to follow Quasimorph's language, or select a language for Item Intelligence separately. Item, enemy, faction and location names—and searches for those names—continue to follow the game language. The browser updates after saving settings; MCM captions refresh after restarting the game.
 
@@ -94,6 +102,16 @@ Run the complete check set, including deliberately broken temporary source copie
 ```powershell
 pwsh -NoProfile -File .\Tests\Run-Checks.ps1 -IncludeMutationTests
 ```
+
+For the 1.1 accuracy tests, pass the folder containing the extracted `config_*.txt` tables and `localization.txt` from build 27476752. Use the independent 112-row TSV from the 1.8.0.1 audit. Neither input is distributed with the mod.
+
+```powershell
+pwsh -NoProfile -File .\Tests\Run-CampaignAccuracyTests.ps1 -TableRoot '.\tables' -ModeAuditTsv '.\mode-oracle.tsv'
+pwsh -NoProfile -File .\Tests\Run-WeaponKnowledgeTests.ps1 -ModeAuditTsv '.\mode-oracle.tsv'
+pwsh -NoProfile -File .\Tests\Run-WeaponScatterTests.ps1 -ModeAuditTsv '.\mode-oracle.tsv'
+```
+
+These tests execute production methods with test data and API fixtures. The actual game still needs a separate check of input, rendering and live state changes.
 
 The runner selects TEST or RELEASE checks from the source version and propagates failed child-process exits. GitHub Actions runs the same command on main-branch pushes and pull requests using Windows and PowerShell 7, with read-only repository permissions. The mutation suites require the behavior tests to reject each deliberate bug; the source checkout is untouched. No game files, Python, staging or publication credentials are required. Actual game-font coverage and visual checks remain separate.
 

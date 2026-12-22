@@ -1051,6 +1051,7 @@ namespace ItemIntelligence
             UpdateBrowserTradeLayoutControls();
 
             BrowserLines.Clear();
+            VisibleRewardLimits.Clear();
             if (!hasItem) BrowserLines.Add(BrowserLine.FullNote(Ui("ui.search_item")));
             else switch ((BrowserTabId)BrowserNavigation.Tab)
             {
@@ -1474,14 +1475,7 @@ namespace ItemIntelligence
                 {
                     RecipeDef recipe = crafted[r];
                     if (recipe == null) continue;
-                    string kind = LocalizeKind(recipe.Kind, ru);
-                    string label = (Ui("ui.recipe")) + (r + 1).ToString(CultureInfo.InvariantCulture);
-                    string chipItemId = GetPrimaryDatadiskForItem(recipe.OutputItemId);
-                    int chipStatus = GetDatadiskStatus(recipe.OutputItemId, chipItemId);
-                    BrowserLines.Add(BrowserLine.RecipeHeader(label, kind, chipItemId, chipStatus));
-
-                    foreach (KeyValuePair<string, int> ingredient in recipe.Ingredients)
-                        BrowserLines.Add(BrowserLine.Item(ingredient.Key, "x" + ingredient.Value.ToString(CultureInfo.InvariantCulture)));
+                    AddRecipeDetails(recipe, r + 1, ru);
                 }
             }
 

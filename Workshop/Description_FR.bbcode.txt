@@ -1,5 +1,5 @@
-[h1]Item Intelligence — objets, recettes et sources de butin[/h1]
-Faut-il garder, vendre ou démonter un objet ? Item Intelligence rassemble les informations utiles directement dans Quasimorph. Survolez un objet et appuyez sur [b]F2[/b] pour consulter ses utilisations, ses recettes, les munitions compatibles et ses sources d’obtention.
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+Survolez un objet et appuyez sur [b]F2[/b] pour ouvrir sa fiche. Si le curseur ne pointe aucun objet, F2 ouvre le catalogue. Maintenez [b]Alt[/b] sur une icône pour afficher la description détaillée du jeu.
 
 [h2]Fonctionnalités[/h2]
 [list]
@@ -16,7 +16,7 @@ Faut-il garder, vendre ou démonter un objet ? Item Intelligence rassemble les i
 Activez [b]Grande fenêtre[/b] pour utiliser jusqu’à 94 % de la largeur et de la hauteur de l’écran. Réglez le zoom de 100 % à 200 % ; les vues normale et agrandie mémorisent leurs préférences séparément. Sur les petits écrans, la taille effective s’adapte pour garder les commandes accessibles.
 
 [h2]Langues[/h2]
-Interface disponible en français, espagnol, portugais du Brésil, anglais, russe, allemand, polonais et chinois simplifié.
+Interface disponible en français, espagnol, portugais du Brésil, anglais, russe, allemand, polonais, chinois simplifié, japonais, coréen et turc.
 
 Dans [b]MCM[/b], choisissez [b]Français[/b] ou [b]Auto (Game)[/b] pour suivre la langue de Quasimorph. L’explorateur change de langue après l’enregistrement ; les libellés de MCM sont mis à jour au redémarrage du jeu. Les noms d’objets, d’ennemis et de factions, ainsi que la recherche de ces noms, suivent la langue du jeu.
 

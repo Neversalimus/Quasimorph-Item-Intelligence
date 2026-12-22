@@ -1,9 +1,5 @@
-# Localized Workshop descriptions
+# Item Intelligence on Steam Workshop
 
-BBCode descriptions for the Item Intelligence Workshop page:
+These drafts are for [item 3780078201](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) on Quasimorph 1.1. The interface supports English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish. Item names and the search terms for them follow the game language.
 
-- [Spanish](Description_ES.bbcode.txt)
-- [Brazilian Portuguese](Description_PT-BR.bbcode.txt)
-- [French](Description_FR.bbcode.txt)
-
-Copy each file into the corresponding language field on the Workshop page. These descriptions cover the eight interface languages; game-provided item and location names continue to follow the game's language.
+Use the matching Steam language for each draft. Preserve any existing links and version-specific legacy branch. The [GitHub archive](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) is for Quasimorph 1.0.4.

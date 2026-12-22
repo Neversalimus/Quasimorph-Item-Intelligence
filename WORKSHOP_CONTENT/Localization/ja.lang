@@ -185,10 +185,10 @@ ui.page	ページ
 ui.pirates	海賊
 ui.possible_outcomes	起こりうる結果
 ui.price	価格
-ui.trade_repricing_note	最初->最後の1個の価格。価格は1個ごとに変わり、到着までに在庫も変わる場合があります。
+ui.trade_repricing_note	最初と最後の1個の予想価格です。価格は1個ごとに再計算され、到着前に在庫が変わることがあります。
 ui.next	次の1個
 ui.batch	まとめて
-ui.trade_previous_note	「次の1個」は1個分、「まとめて」は次の5個分（在庫が少なければ残り全部）の合計です。価格は1個ごとに再計算されます。
+ui.trade_previous_note	次の1個の予想価格と最大5個の予想合計額です。価格は1個ごとに計算されます。
 ui.trade_payout	受取額
 ui.trade_stock_short	在庫
 ui.trade_all	すべて
@@ -448,7 +448,7 @@ ui.mode_single_shot	単発射撃
 ui.mode_shots	射撃数
 ui.mode_accuracy	命中率
 ui.mode_damage	ダメージ
-ui.mode_scatter	拡散
+ui.mode_scatter	拡散（表示値）
 ui.mode_shot_delay	間隔
 ui.mode_ammo	弾薬
 ui.mode_full_ammo_required	弾薬が満タンのときのみ
@@ -520,17 +520,17 @@ ui.bonus_rolls	追加抽選回数
 loot.note.corpse_bonus_rolls	「略奪者」と「倹約」は死体の戦利品抽選を増やします。範囲は抽選回数、括弧内の%は最大回数になる確率、合計は1回以上入手する確率です。
 ui.per_roll	1回あたり
 ui.final_chance	合計
-ui.mode_damage_per_ap_default	ダメージ/AP（標準）
+ui.mode_damage_per_ap_default	基本ダメージ/AP
 loot.note.unknown_container_rolls	? は抽選回数が不明なため、合計確率を計算できないことを示します。
 ui.station_production_produced_from	ステーション生産 — 必要な素材
 ui.station_production_used_to_produce	ステーション生産 — これで作るもの
-ui.station_production_note	ステーションでの生産レシピです。現在の生産品目に含まれるステーションでのみ使用されます。
+ui.station_production_note	生産時間はステーションの状況によって変わります。
 ui.station_production_output	生産品
 ui.station_production_input	素材
 ui.station_production_recipe	ステーションのレシピ
 ui.no_active_faction_reward_in_current_save	このアイテムを報酬に含む派閥は、現在のセーブでは利用できません。
 loot.note.enemy_bonus_separate	「略奪者」と「倹約」は敵の装備確率を変えず、死体の戦利品抽選を別途追加します。
-ui.mode_critical_damage_per_ap_default	クリティカルダメージ/AP（標準）
+ui.mode_critical_damage_per_ap_default	基本クリティカルダメージ/AP
 ui.faction_technology_navigation_unavailable	現在は派閥の技術画面を開けません。
 ui.scavenger_mission_rewards	スカベンジャー — ミッション成功時の入手確率
 ui.rows_visible	行
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	ランダム抽選
 loot.special.cond_no_extra_requirement	追加条件なし
 loot.special.cond_random_start_enabled	ランダム装備オン
 loot.special.cond_fixed_start_enabled	ランダム装備オフ
-loot.note.faction_reward_sources	チェックマーク は抽選対象であり、入手確定ではありません。「ミッション・軌道」は技術が条件です。「生産」はステーションに品物があり、報酬ポイントが足りる場合です。
+loot.note.faction_reward_sources	チェックは報酬の候補を示します。候補は勢力の技術レベルと評判で決まります。ステーションの報酬には生産品目とミッションの予算も影響します。
 loot.note.starting_sources	新しいゲームの開始時のみ。固定装備なら必ず入手し、ランダム装備なら抽選で選ばれる場合があります。
 loot.general_spawn.placement	配置
 loot.column.container	容器
@@ -703,3 +703,17 @@ ui.decay_disappears	腐敗すると消滅します。
 ui.decay_shelf_life_note	時間は新品の保存期間です。冷蔵庫に入れると腐敗が止まります。
 catalog.weapon_type	武器種
 catalog.weapon_throwing	投擲武器
+ui.recipe_duration	基本生産時間
+ui.recipe_no_inputs	素材不要
+ui.recipe_stations	このレシピを使うステーション数
+ui.recipe_needs	必要条件
+ui.recipe_blueprint	設計図
+ui.recipe_queue_full	生産待ちの枠がありません
+ui.recipe_shortage	不足数
+ui.trade_access	ステーションへの入港
+ui.trade_closed	この勢力とは取引できません。
+ui.trade_after_capture	占領直後のため閉鎖中
+ui.trade_mission_lock	ミッション進行中
+ui.trade_min_rep	必要な評判
+ui.trade_points_short	取引ポイント不足
+ui.trade_proxy	代理企業とは物々交換できません

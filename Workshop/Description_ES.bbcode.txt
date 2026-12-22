@@ -1,5 +1,5 @@
-[h1]Item Intelligence — objetos, recetas y fuentes de botín[/h1]
-¿Conviene guardar un objeto, venderlo o desmontarlo? Item Intelligence reúne la información que necesitas dentro de Quasimorph. Pasa el cursor sobre un objeto y pulsa [b]F2[/b] para consultar sus usos, recetas, munición compatible y fuentes de obtención.
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+Pasa el cursor sobre un objeto y pulsa [b]F2[/b] para ver su ficha. Si no señalas ningún objeto, F2 abre el catálogo. Mantén pulsada la tecla [b]Alt[/b] sobre un icono para consultar los detalles del juego.
 
 [h2]Qué ofrece[/h2]
 [list]
@@ -16,7 +16,7 @@
 Activa [b]Ventana grande[/b] para usar hasta el 94 % del ancho y alto de la pantalla. Ajusta el zoom entre el 100 % y el 200 %; la vista normal y la grande guardan sus preferencias por separado. En pantallas pequeñas, el tamaño efectivo se adapta para mantener accesibles los controles.
 
 [h2]Idiomas[/h2]
-Interfaz disponible en español, portugués de Brasil, francés, inglés, ruso, alemán, polaco y chino simplificado.
+Interfaz disponible en español, portugués de Brasil, francés, inglés, ruso, alemán, polaco, chino simplificado, japonés, coreano y turco.
 
 En [b]MCM[/b], elige [b]Español[/b] o [b]Auto (Game)[/b] para seguir el idioma de Quasimorph. Al guardar, el explorador cambia de idioma; las etiquetas de MCM se actualizan al reiniciar el juego. Los nombres de objetos, enemigos y facciones, así como la búsqueda por esos nombres, siguen el idioma del juego.
 

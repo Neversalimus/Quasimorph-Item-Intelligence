@@ -185,10 +185,10 @@ ui.page	PAGE
 ui.pirates	Pirates
 ui.possible_outcomes	Possible outcomes
 ui.price	PRICE
-ui.trade_repricing_note	First -> last unit in batch. Price recalculates per unit; stock may change before arrival.
+ui.trade_repricing_note	Estimated first and last unit prices. Each unit is repriced. Stock may change.
 ui.next	NEXT
 ui.batch	BATCH
-ui.trade_previous_note	NEXT = next unit; BATCH = total for next 5 or remaining stock. Repriced per unit.
+ui.trade_previous_note	Next unit and total for up to 5 units. Each unit is priced separately.
 ui.trade_payout	PAYOUT
 ui.trade_stock_short	IN STOCK
 ui.trade_all	ALL
@@ -450,7 +450,7 @@ ui.mode_single_shot	Single shot
 ui.mode_shots	Shots
 ui.mode_accuracy	Accuracy
 ui.mode_damage	Damage
-ui.mode_scatter	Scatter
+ui.mode_scatter	Scatter (tooltip)
 ui.mode_shot_delay	Delay
 ui.mode_ammo	Ammo
 ui.mode_full_ammo_required	Full ammo required
@@ -526,17 +526,17 @@ loot.note.corpse_bonus_rolls	Marauder and Thrift add corpse-loot rolls. Range = 
 
 ui.per_roll	PER ROLL
 ui.final_chance	FINAL
-ui.mode_damage_per_ap_default	Damage/AP (default)
+ui.mode_damage_per_ap_default	Base damage/AP
 loot.note.unknown_container_rolls	? = roll count is not known exactly; total chance is not calculated.
 ui.station_production_produced_from	STATION PRODUCTION — PRODUCED FROM
 ui.station_production_used_to_produce	STATION PRODUCTION — USED TO PRODUCE
-ui.station_production_note	Station production recipe. Active only on stations whose current production set includes it.
+ui.station_production_note	Production times depend on station conditions.
 ui.station_production_output	PRODUCT
 ui.station_production_input	MATERIAL
 ui.station_production_recipe	STATION RECIPE
 ui.no_active_faction_reward_in_current_save	This item is only in reward pools of factions unavailable in this save.
 loot.note.enemy_bonus_separate	Marauder and Thrift do not change enemy-equipment chance; they add separate corpse-loot rolls.
-ui.mode_critical_damage_per_ap_default	Crit Damage/AP (default)
+ui.mode_critical_damage_per_ap_default	Base crit damage/AP
 ui.faction_technology_navigation_unavailable	The faction technology screen cannot be opened here.
 ui.scavenger_mission_rewards	SCAVENGERS — ITEM CHANCE ON MISSION SUCCESS
 ui.rows_visible	ROWS
@@ -655,7 +655,7 @@ loot.special.kind_random_pool	RANDOM POOL
 loot.special.cond_no_extra_requirement	NO EXTRA REQUIREMENT
 loot.special.cond_random_start_enabled	Random equipment on
 loot.special.cond_fixed_start_enabled	Random equipment off
-loot.note.faction_reward_sources	Check mark = item is in the pool, not guaranteed. “Mission/orbit” needs Tech. “Production” = station has the item and enough reward points.
+loot.note.faction_reward_sources	A check marks a possible reward. Faction tech and reputation limit the pool. Station rewards also depend on production and mission budget.
 loot.note.starting_sources	New game only: a fixed loadout gives the item; a random loadout may include it.
 loot.general_spawn.placement	PLACEMENT
 loot.column.container	CONTAINER
@@ -715,3 +715,17 @@ ui.decay_disappears	Disappears when it spoils.
 ui.decay_shelf_life_note	Times are for fresh items. Refrigeration pauses spoilage.
 catalog.weapon_type	Weapon type
 catalog.weapon_throwing	Throwing weapons
+ui.recipe_duration	Base production time
+ui.recipe_no_inputs	No materials required
+ui.recipe_stations	Stations using this recipe
+ui.recipe_needs	Requires
+ui.recipe_blueprint	Blueprint
+ui.recipe_queue_full	Production queue full
+ui.recipe_shortage	Missing
+ui.trade_access	Station access
+ui.trade_closed	This faction does not trade.
+ui.trade_after_capture	Station closed after capture
+ui.trade_mission_lock	Mission in progress
+ui.trade_min_rep	Minimum reputation
+ui.trade_points_short	Insufficient trade points
+ui.trade_proxy	Barter unavailable with proxy

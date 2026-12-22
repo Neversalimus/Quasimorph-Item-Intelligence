@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot),
-    [string]$GameTableInventory = ''
+    [string]$GameTableInventory = '',
+    [string]$ModeAuditTsv = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -11,7 +12,8 @@ foreach ($name in @('Microsoft.CodeAnalysis.dll','Microsoft.CodeAnalysis.CSharp.
     Add-Type -Path (Join-Path $PSHOME $name)
 }
 $pieces = foreach ($name in @('ModMain.WeaponModeDamageType.cs','ModMain.WeaponModePayloadEffects.cs',
-    'ModMain.GrenadeAmmoRelations.cs','ModMain.ArmWeaponLinks.cs')) {
+    'ModMain.GrenadeAmmoRelations.cs','ModMain.ArmWeaponLinks.cs',
+    'ModMain.WeaponModeDamagePerAP.cs','ModMain.WeaponModeCriticalDamagePerAP.cs','ModMain.NumericProjectionSafety.cs')) {
     $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText(
         [IO.File]::ReadAllText((Join-Path $SourceRoot ('Source/' + $name))))
     $errors = @($tree.GetDiagnostics() | Where-Object Severity -eq 'Error')
@@ -30,7 +32,7 @@ $members = foreach ($name in @('WeaponInfo','WeaponModeDescriptor','AddToList'))
 }
 $identity = 'QiiWeaponKnowledge_' + [guid]::NewGuid().ToString('N')
 $fixtures = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'WeaponKnowledgeCases.cs'))
-$code = "using System; using System.Collections; using System.Collections.Generic; using System.Linq; using MGSC;`n" +
+$code = "using System; using System.Collections; using System.Collections.Generic; using System.Linq; using System.Globalization; using MGSC;`n" +
     ($pieces -join "`n") + "`nnamespace ItemIntelligence { public static partial class ModMain {`n" +
     ($members -join "`n") + "`n} }`n" + $fixtures
 $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $identity))
@@ -41,6 +43,12 @@ Add-Type -TypeDefinition $code -WarningAction Stop
 $type = ($identity + '.ModMain') -as [type]
 $count = $type::RunWeaponKnowledgeCases()
 Write-Host "Production weapon knowledge: PASS ($count assertions; damage, effects, launcher reverse links and installed limbs)." -ForegroundColor Green
+
+if ($ModeAuditTsv) {
+    $modeCount = $type::VerifyNeutralModes([IO.File]::ReadAllLines((Resolve-Path -LiteralPath $ModeAuditTsv)))
+    if ($modeCount -ne 112) { throw "Unexpected audit coverage: $modeCount / 112" }
+    Write-Host "Independent 1.1 override cases: PASS ($modeCount damage/AP and critical ranges)."
+}
 
 if ($GameTableInventory) {
     $tables = Get-Content -LiteralPath $GameTableInventory -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable

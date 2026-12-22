@@ -26,7 +26,7 @@ foreach ($name in @('DatadisksByUnlockedItem','ItemsUnlockedByDatadisk','UnlockH
     $members += Get-KnowledgeMember 'ModMain.Ammo.cs' $name
 }
 foreach ($name in @('BrowserAdvancedSearchQuery','BrowserTechConstraint','BrowserSearchRecordTypes','BrowserSearchRelationIds','BrowserSearchTechLevels',
-    'ResetBrowserAdvancedSearchIndexState','IndexBrowserAdvancedSearchMetadata','NormalizeBrowserSearchText','TokenizeBrowserAdvancedSearch',
+    'ResetBrowserAdvancedSearchIndexState','IndexBrowserAdvancedSearchMetadata','IndexRecordTypeTerms','NormalizeBrowserSearchText','TokenizeBrowserAdvancedSearch',
     'ParseBrowserAdvancedSearchQuery','TryParseBrowserTechConstraint','ResolveBrowserSearchCategory','BrowserSearchWordStartsWith',
     'ScoreBrowserSearchMatch','BrowserAdvancedSearchMatches')) {
     $members += Get-KnowledgeMember 'ModMain.BrowserAdvancedSearch.cs' $name

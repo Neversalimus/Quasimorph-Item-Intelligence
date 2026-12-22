@@ -1,6 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot))
+param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot), [string]$ModeAuditTsv = '')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $verboseLoggingFixture = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'VerboseLoggingFixture.cs'))
@@ -24,5 +24,9 @@ foreach ($variant in @('MODERN','LEGACY','INVALID')) {
 Add-Type -TypeDefinition $code -WarningAction Stop
     $type = ($identity + '.ModMain') -as [type]
     $count += $type::RunScatterCases()
+    if ($ModeAuditTsv -and $variant -eq 'MODERN') {
+        $details = $type::VerifyTooltipCases([IO.File]::ReadAllLines((Resolve-Path -LiteralPath $ModeAuditTsv)))
+        Write-Host "Independent 1.1 scatter cases: PASS ($details)."
+    }
 }
 Write-Host "Production weapon scatter: PASS ($count assertions; modern, legacy and incompatible API fixtures)." -ForegroundColor Green

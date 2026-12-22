@@ -1,0 +1,17 @@
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+将光标移到物品上，按 [b]F2[/b] 查看详情。光标未指向物品时，按 F2 打开目录。将光标移到物品图标上并按住 [b]Alt[/b]，即可查看游戏内的详细提示。
+
+[list]
+[*] 从配方查看所需材料，或选择芯片查看解锁内容。还可比较工作台、技能要求和生产时间。
+[*] 查看兼容弹药和不同射击模式下每个行动点的基础伤害。护甲和角色加成会影响实战伤害。散布数值取自游戏提示。
+[*] 查找容器、敌人装备和可能获得的阵营奖励。奖励范围取决于科技等级和声望。
+[*] 比较预估价格、库存和航行时间。交易限制单独列出。
+[/list]
+
+[h2]设置和语言[/h2]
+可选的 Mod Configuration Menu（MCM）可更改快捷键和界面语言。物品名称和按名称搜索均使用游戏语言。模组开发者模式可在当前存档中创建物品，默认关闭。
+
+简体中文、英语、俄语、德语、波兰语、西班牙语、巴西葡萄牙语、法语、日语、韩语和土耳其语。
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Quasimorph 1.0.4 旧版 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]支持 Neversalimus Mods[/url]

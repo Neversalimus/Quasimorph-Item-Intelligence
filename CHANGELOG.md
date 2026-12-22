@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0.2
+
+For Quasimorph 1.1.624s.294610b (Steam build 27476752).
+
+- Fixed damage and critical damage per AP for weapons that change projectiles between firing modes. Scatter now identifies the value from the game tooltip.
+- Restored station and Magnum recipes with no material inputs, including water production and sorbent pills.
+- Added workbench names, missing skill ranks, production requirements and base production times.
+- Fixed faction rewards in Loot after changes in reputation or technology.
+- Fixed `type:` searches for composite items.
+- Separated trade restrictions from price estimates. Updated language switching and translations.
+
 ## 1.8.0.1
 
 Fix overlapping dropdowns when using a controller in New Game → Customise → Operator or Options. Item Intelligence now preserves Quasimorph's own controller navigation when entering menus and closing search. No configuration or save changes are required.

@@ -402,12 +402,16 @@ namespace ItemIntelligence
                     outputId = GetStringMember(record, "OutputItemId");
                 if (string.IsNullOrEmpty(outputId)) continue;
 
-                Dictionary<string, int> ingredients = ExtractItemQuantities(GetMember(record, "RequiredItems"));
-                if (ingredients.Count == 0) continue;
+                object required = GetMember(record, "RequiredItems");
+                Dictionary<string, int> ingredients = ExtractItemQuantities(required);
+                // A real empty list is a recipe. A missing or unreadable field isn't.
+                if (ingredients.Count == 0 && !IsEmptyRecipeInput(required)) continue;
                 string recipeId = FirstNonEmpty(GetStringMember(record, "Id"), records[i].Key, outputId);
-                List<string> requiredPerks = ExtractStringIds(GetMember(record, "RequiredPerks"));
-                List<string> allowedWorkbenches = ExtractStringIds(GetMember(record, "AllowedWorkbenches"));
-                RecipeDef def = new RecipeDef(recipeId, outputId, kind, ingredients, requiredPerks, allowedWorkbenches);
+                Dictionary<string, int> perks = GetMember(record, "RequiredPerks") as Dictionary<string, int>;
+                List<string> benches = ExtractStringIds(GetMember(record, "AllowedWorkbenches"));
+                RecipeDef def = new RecipeDef(recipeId, outputId, kind, ingredients,
+                    perks == null ? null : new Dictionary<string, int>(perks), benches, RecipeBaseHours(record),
+                    kind == "Production" && RequiresAugmentics(outputId));
                 RecipesById[recipeId] = def;
                 AddToList(CraftedFromRecipes, outputId, def);
                 foreach (KeyValuePair<string, int> ingredient in ingredients)
@@ -428,7 +432,8 @@ namespace ItemIntelligence
                     GetStringMember(record, "Id"),
                     records[i].Key,
                     "barter_" + i.ToString(CultureInfo.InvariantCulture));
-                Dictionary<string, int> inputs = ExtractItemQuantities(GetMember(record, "InputItems"));
+                object rawInputs = GetMember(record, "InputItems");
+                Dictionary<string, int> inputs = ExtractItemQuantities(rawInputs);
                 Dictionary<string, int> outputs = ExtractItemQuantities(GetMember(record, "OutputItems"));
                 // Despite the historical BarterReceipt name, vanilla StationSystem uses
                 // these records as station production recipes. Only exact InputItems /
@@ -437,14 +442,16 @@ namespace ItemIntelligence
                 // Keep only stable item ids in the long-lived core index. Localized
                 // names belong to presentation and must follow an in-session language
                 // switch instead of being frozen when this index was built.
-                if (inputs.Count == 0 || outputs.Count == 0) continue;
+                if (outputs.Count == 0) continue;
+                bool inputsKnown = inputs.Count > 0 || IsEmptyRecipeInput(rawInputs);
+                float? hours = RecipeBaseHours(record);
 
                 foreach (KeyValuePair<string, int> input in inputs)
                     AddToList(StationProductionByInputItem, input.Key,
-                        new StationProductionRelation(id, input.Value, outputs));
+                        new StationProductionRelation(id, input.Value, outputs, hours, true));
                 foreach (KeyValuePair<string, int> output in outputs)
                     AddToList(StationProductionByOutputItem, output.Key,
-                        new StationProductionRelation(id, output.Value, inputs));
+                        new StationProductionRelation(id, output.Value, inputs, hours, inputsKnown));
             }
         }
     }

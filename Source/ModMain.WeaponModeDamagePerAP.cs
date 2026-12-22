@@ -8,15 +8,13 @@ namespace ItemIntelligence
 {
     public static partial class ModMain
     {
-        // v1.7.39: read-only nominal weapon damage per one action point.
-        //
         // The current vanilla build has no weapon/fire-mode AP-cost field. A successful
         // firearm shot or melee attack is one player action / one AP; all
         // FireMode.WeaponCastsCount hits are processed inside that action.
         //
         // Damage semantics intentionally exclude character perks/effects, crits,
         // accuracy, armor/resistance, status damage and reload amortization. Ranged
-        // projection uses WeaponRecord.DefaultAmmoId only. Melee projection is the
+        // projection uses the default load and the selected mode's projectile. Melee projection is the
         // neutral weapon contribution: WeaponRecord.Damage * FireMode.DamageMult.
         // Character CreatureData.MeleeDamage is deliberately excluded. Vanilla weapons
         // with GetMeleeDamageFromCreature=true are omitted because their damage is
@@ -25,20 +23,20 @@ namespace ItemIntelligence
         {
             public readonly int MinDamage;
             public readonly int MaxDamage;
-            public readonly string DefaultAmmoId;
+            public readonly string PayloadId;
             public readonly float AmmoDamageMult;
             public readonly float ModeDamageMult;
             public readonly int BulletCastsPerShot;
             public readonly int WeaponCastsCount;
 
             public WeaponModeDamagePerAp(
-                int minDamage, int maxDamage, string defaultAmmoId,
+                int minDamage, int maxDamage, string payloadId,
                 float ammoDamageMult, float modeDamageMult,
                 int bulletCastsPerShot, int weaponCastsCount)
             {
                 MinDamage = minDamage;
                 MaxDamage = maxDamage;
-                DefaultAmmoId = defaultAmmoId ?? string.Empty;
+                PayloadId = payloadId ?? string.Empty;
                 AmmoDamageMult = ammoDamageMult;
                 ModeDamageMult = modeDamageMult;
                 BulletCastsPerShot = bulletCastsPerShot;
@@ -174,32 +172,32 @@ namespace ItemIntelligence
                     return true;
                 }
 
-                string ammoId = weapon.DefaultAmmoId ?? string.Empty;
-                if (string.IsNullOrEmpty(ammoId) || Data.Items == null)
+                // WeaponComponent.OverridenAmmo supplies the projectile. A distinct
+                // loaded charge contributes its modifier once (HasModifierAmmo).
+                string ammoId = ResolveWeaponModeAmmoId(modeKey, weapon);
+                string defaultId = weapon.DefaultAmmoId;
+                bool loaded = !string.IsNullOrEmpty(weapon.RequiredAmmo);
+                AmmoRecord ammo = Data.Items == null || string.IsNullOrEmpty(ammoId) ? null :
+                    Data.Items.GetSimpleRecord<AmmoRecord>(ammoId, true);
+                AmmoRecord charge = !loaded || Data.Items == null || string.IsNullOrEmpty(defaultId)
+                    ? null : Data.Items.GetSimpleRecord<AmmoRecord>(defaultId, true);
+                if (ammo == null || (loaded && charge == null))
                 {
                     WeaponModeDamagePerApMisses.Add(modeKey);
                     return false;
                 }
-
-                AmmoRecord ammo = Data.Items.GetSimpleRecord<AmmoRecord>(ammoId, true);
-                if (ammo == null)
-                {
-                    WeaponModeDamagePerApMisses.Add(modeKey);
-                    return false;
-                }
-
+                int fragments = ammo.BulletCastsPerShot;
                 float ammoMult = ammo.DamageMult;
-                if (float.IsNaN(ammoMult) || float.IsInfinity(ammoMult) || ammoMult < 0f)
+                float chargeMult = loaded && charge.Id != ammo.Id ? charge.DamageMult : 1f;
+                if (fragments <= 0 || float.IsNaN(ammoMult) || float.IsInfinity(ammoMult) ||
+                    ammoMult < 0f || float.IsNaN(chargeMult) || float.IsInfinity(chargeMult) || chargeMult < 0f)
                 {
                     WeaponModeDamagePerApMisses.Add(modeKey);
                     return false;
                 }
-                int fragments = ((int)weapon.WeaponClass == 31) ? 1 : Mathf.Max(1, ammo.BulletCastsPerShot);
-
-                // ProcessShooting uses one fragment for vanilla WeaponClass 31; otherwise it
-                // divides the ranged multiplier by BulletCastsPerShot and executes that many fragments. Mirror that ordering so shotguns and
-                // other multi-projectile ammo are not incorrectly multiplied by pellet count.
-                float perFragmentMult = modeMult * ammoMult / fragments;
+                // Match the game's float evaluation order, including non-binary fractions.
+                float perFragmentMult = (1f / fragments) * (modeMult * ammoMult * chargeMult);
+                ammoMult *= chargeMult;
                 int totalMin, totalMax;
                 if (!TryRoundAndScaleDamage(baseMin * perFragmentMult, fragments, casts, out totalMin) ||
                     !TryRoundAndScaleDamage(baseMax * perFragmentMult, fragments, casts, out totalMax))
@@ -223,7 +221,7 @@ namespace ItemIntelligence
                 if (!_weaponModeDamagePerApFormulaLogged)
                 {
                     _weaponModeDamagePerApFormulaLogged = true;
-                    VerboseLog("[ItemIntelligence][WeaponModeDamageAP] formula=Round(baseDamage*FireMode.DamageMult*DefaultAmmo.DamageMult/BulletCastsPerShot)*BulletCastsPerShot*WeaponCastsCount; AP=1 per firearm action; neutral character modifiers.");
+                    VerboseLog("[ItemIntelligence][WeaponModeDamageAP] formula=Round(baseDamage*FireMode.DamageMult*PayloadDamageMult*ChargeModifier/BulletCastsPerShot)*BulletCastsPerShot*WeaponCastsCount; AP=1 per firearm action; neutral character modifiers.");
                 }
                 if (ModderMode && WeaponModeDamagePerApLoggedKeys.Count < 12 && WeaponModeDamagePerApLoggedKeys.Add(modeKey))
                 {

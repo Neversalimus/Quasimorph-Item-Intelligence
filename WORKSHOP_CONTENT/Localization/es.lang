@@ -185,10 +185,10 @@ ui.page	PÁGINA
 ui.pirates	Piratas
 ui.possible_outcomes	Resultados posibles
 ui.price	PRECIO
-ui.trade_repricing_note	Primera -> última unidad del lote. El precio se recalcula por unidad; las existencias pueden cambiar antes de llegar.
+ui.trade_repricing_note	Precios de la primera y última unidad. Los precios y las existencias pueden variar.
 ui.next	SIGUIENTE
 ui.batch	LOTE
-ui.trade_previous_note	SIGUIENTE = próxima unidad; LOTE = total de las próximas 5 o de las existencias restantes. Precio recalculado por unidad.
+ui.trade_previous_note	Precio de la próxima unidad y total de hasta 5 unidades, calculadas una a una.
 ui.trade_payout	PAGO
 ui.trade_stock_short	EN STOCK
 ui.trade_all	TODO
@@ -448,7 +448,7 @@ ui.mode_single_shot	Disparo único
 ui.mode_shots	Disparos
 ui.mode_accuracy	Precisión
 ui.mode_damage	Daño
-ui.mode_scatter	Dispersión
+ui.mode_scatter	Dispersión (ficha)
 ui.mode_shot_delay	Demora
 ui.mode_ammo	Munición
 ui.mode_full_ammo_required	Requiere la carga completa de munición
@@ -520,17 +520,17 @@ ui.bonus_rolls	TIRADAS ADICIONALES
 loot.note.corpse_bonus_rolls	Merodeador y Frugal añaden tiradas de botín de cadáveres. Rango = número de tiradas; % entre paréntesis = probabilidad del máximo de tiradas; FINAL = probabilidad de obtener el objeto al menos una vez.
 ui.per_roll	POR TIRADA
 ui.final_chance	FINAL
-ui.mode_damage_per_ap_default	Daño/PA (predeterminado)
+ui.mode_damage_per_ap_default	Daño base/PA
 loot.note.unknown_container_rolls	? = no se conoce el número exacto de tiradas; no se calcula la probabilidad total.
 ui.station_production_produced_from	PRODUCCIÓN DE ESTACIÓN — FABRICADO A PARTIR DE
 ui.station_production_used_to_produce	PRODUCCIÓN DE ESTACIÓN — USADO PARA PRODUCIR
-ui.station_production_note	Receta de producción de estación. Solo está activa en estaciones cuyo conjunto de producción actual la incluye.
+ui.station_production_note	El tiempo de producción depende de las condiciones de la estación.
 ui.station_production_output	PRODUCTO
 ui.station_production_input	INGREDIENTE
 ui.station_production_recipe	RECETA DE ESTACIÓN
 ui.no_active_faction_reward_in_current_save	Este objeto solo figura en reservas de recompensas de facciones no disponibles en esta partida.
 loot.note.enemy_bonus_separate	Merodeador y Frugal no cambian la probabilidad del equipo enemigo; añaden tiradas independientes de botín de cadáveres.
-ui.mode_critical_damage_per_ap_default	Daño crítico/PA (predeterminado)
+ui.mode_critical_damage_per_ap_default	Daño crítico base/PA
 ui.faction_technology_navigation_unavailable	No se puede abrir aquí la pantalla de tecnología de la facción.
 ui.scavenger_mission_rewards	CHATARREROS — PROB. DEL OBJETO SI LA MISIÓN TIENE ÉXITO
 ui.rows_visible	FILAS
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	RESERVA ALEATORIA
 loot.special.cond_no_extra_requirement	SIN REQUISITOS ADICIONALES
 loot.special.cond_random_start_enabled	Equipo aleatorio activado
 loot.special.cond_fixed_start_enabled	Equipo aleatorio desactivado
-loot.note.faction_reward_sources	Marca = el objeto está en la reserva, no está garantizado. «Misión/órbita» requiere tecnología. «Producción» = la estación tiene el objeto y suficientes puntos de recompensa.
+loot.note.faction_reward_sources	La marca indica una posible recompensa según la tecnología y la reputación. En estaciones también cuentan la producción y el presupuesto de la misión.
 loot.note.starting_sources	Solo al empezar una partida: un equipo fijo incluye el objeto; uno aleatorio puede incluirlo.
 loot.general_spawn.placement	UBICACIÓN
 loot.column.container	CONTENEDOR
@@ -703,3 +703,17 @@ ui.decay_disappears	Desaparece al estropearse.
 ui.decay_shelf_life_note	Los tiempos corresponden a objetos frescos. El frigorífico detiene el deterioro.
 catalog.weapon_type	Tipo de arma
 catalog.weapon_throwing	Armas arrojadizas
+ui.recipe_duration	Tiempo base de producción
+ui.recipe_no_inputs	No requiere materiales
+ui.recipe_stations	Estaciones con esta receta
+ui.recipe_needs	Requiere
+ui.recipe_blueprint	Plano
+ui.recipe_queue_full	Cola de producción llena
+ui.recipe_shortage	Cantidad pendiente
+ui.trade_access	Acceso a la estación
+ui.trade_closed	Esta facción no comercia.
+ui.trade_after_capture	Estación cerrada tras la captura
+ui.trade_mission_lock	Misión en curso
+ui.trade_min_rep	Reputación mínima
+ui.trade_points_short	Puntos de comercio insuficientes
+ui.trade_proxy	Sin trueque con la empresa intermediaria

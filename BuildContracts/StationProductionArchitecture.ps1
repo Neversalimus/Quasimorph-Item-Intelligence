@@ -29,7 +29,7 @@ foreach ($token in @(
 foreach ($token in @(
     'RunCompatibilityIndexStage(', '"StationProduction"', '"Recipes"', 'BuildStationProductionIndex();',
     'GetStaticMember(typeof(Data), "BarterReceipts")', 'GetMember(record, "InputItems")', 'GetMember(record, "OutputItems")',
-    'new StationProductionRelation(id, input.Value, outputs)', 'new StationProductionRelation(id, output.Value, inputs)')) {
+    'new StationProductionRelation(id, input.Value, outputs, hours, true)', 'new StationProductionRelation(id, output.Value, inputs, hours, inputsKnown)')) {
     if ($coreIndexesText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Station production index contract missing: $token" }
 }
 foreach ($token in @(

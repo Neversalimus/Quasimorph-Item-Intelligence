@@ -13,7 +13,7 @@ namespace ItemIntelligence
     internal static class Game11
     {
         internal const string Sha = "DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E";
-        internal enum Feature { Trade, Cargo, Modifiers, Containers, Scavengers, StartingPools, Body, Upgrades, NpcAmmo, TooltipMore }
+        internal enum Feature { Trade, Cargo, Modifiers, Containers, Scavengers, StartingPools, Body, Upgrades, NpcAmmo, TooltipMore, Recipes, TradeAccess }
         private static readonly Dictionary<Feature, bool> Results = new Dictionary<Feature, bool>();
 
         internal static bool Allows(string sha, Feature feature)
@@ -41,6 +41,28 @@ namespace ItemIntelligence
 #if QII_UNITY_6000_6
             switch (feature)
             {
+                case Feature.Recipes:
+                    return Member(typeof(WorkbenchReceiptRecord), "RequiredPerks", typeof(Dictionary<string, int>)) &&
+                        Member(typeof(WorkbenchReceiptRecord), "AllowedWorkbenches", typeof(List<string>)) &&
+                        Member(typeof(ItemProduceReceipt), "ProduceTimeInHours", typeof(float)) &&
+                        Member(typeof(MagnumProgression), "HasAugmentationsDepartment", typeof(bool)) &&
+                        Member(typeof(MagnumProgression), "HasProdlineDepartment", typeof(bool)) &&
+                        Member(typeof(MagnumCargo), "UnlockedProductionItems", typeof(List<string>)) &&
+                        Member(typeof(Station), "CurrentReceipts", typeof(List<string>)) &&
+                        Method(typeof(MagnumCargoSystem), "GetAvailableCargoStorages", typeof(List<ItemStorage>),
+                            true, typeof(MagnumCargo)) &&
+                        Method(typeof(ItemProductionSystem), "GetCustomId", typeof(string), true, typeof(string)) &&
+                        Method(typeof(PerkSystem), "GetPerkParameterSumInt", typeof(int), true,
+                            typeof(CreatureData), typeof(string), typeof(WeaponClass), typeof(WeaponSubClass));
+                case Feature.TradeAccess:
+                    return Member(typeof(GlobalSettings), "TradeMinReputationToBuy", typeof(int)) &&
+                        Member(typeof(GlobalSettings), "TradeMinReputationToSell", typeof(int)) &&
+                        Member(typeof(GlobalSettings), "TradeMinReputationToExchange", typeof(int)) &&
+                        Member(typeof(FactionRecord), "CanBeTraded", typeof(bool)) &&
+                        Member(typeof(Faction), "PlayerReputation", typeof(float)) &&
+                        Member(typeof(MagnumProgression), "TradeShuttleContraband", typeof(bool)) &&
+                        Method(typeof(StationSystem), "GetStationStatus", typeof(StationStatus), true,
+                            typeof(Missions), typeof(Factions), typeof(SpaceTime), typeof(Station));
                 case Feature.TooltipMore:
                     return Method(typeof(InputController), "IsKey", typeof(bool), false,
                             typeof(string), typeof(string), typeof(bool)) &&

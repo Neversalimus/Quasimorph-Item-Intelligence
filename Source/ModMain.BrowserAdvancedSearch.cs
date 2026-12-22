@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using MGSC;
 using UnityEngine;
 
 namespace ItemIntelligence
@@ -146,15 +147,31 @@ namespace ItemIntelligence
             }
         }
 
+        // Include the wrapper for existing queries. Records[0] is the primary
+        // record, and additional components may come from other assemblies.
+        private static string IndexRecordTypeTerms(object record)
+        {
+            if (record == null) return string.Empty;
+            Type root = record.GetType();
+            StringBuilder terms = new StringBuilder(root.FullName ?? root.Name);
+            CompositeItemRecord composite = record as CompositeItemRecord;
+            if (composite != null && composite.Records != null)
+                foreach (object component in composite.Records)
+                {
+                    if (component == null) continue;
+                    Type type = component.GetType();
+                    terms.Append(' ').Append(type.FullName ?? type.Name);
+                }
+            return NormalizeBrowserSearchText(terms.ToString());
+        }
+
         private static void IndexBrowserAdvancedSearchMetadata(string itemId)
         {
             object record;
             if (!ItemRecordsById.TryGetValue(itemId, out record) || record == null) return;
             IndexBrowserWeaponSearchMetadata(itemId);
 
-            Type type = record.GetType();
-            string typeName = type.FullName ?? type.Name ?? string.Empty;
-            BrowserSearchRecordTypes[itemId] = NormalizeBrowserSearchText(typeName);
+            BrowserSearchRecordTypes[itemId] = IndexRecordTypeTerms(record);
 
             string relationId = ResolveStaticRelationItemId(itemId);
             if (!string.IsNullOrEmpty(relationId))

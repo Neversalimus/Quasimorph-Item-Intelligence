@@ -185,10 +185,10 @@ ui.page	SEITE
 ui.pirates	Piraten
 ui.possible_outcomes	Mögliche Ergebnisse
 ui.price	PREIS
-ui.trade_repricing_note	Erste -> letzte Einheit. Preis je Einheit neu; Bestand kann sich bis zur Ankunft ändern.
+ui.trade_repricing_note	Preise der ersten und letzten Einheit. Preise und Bestand können sich ändern.
 ui.next	NÄCHSTE
 ui.batch	STAPEL
-ui.trade_previous_note	NÄCHSTE = 1 Einheit; STAPEL = nächste 5 oder Restbestand. Preis je Einheit neu.
+ui.trade_previous_note	Preis der nächsten Einheit und Summe für bis zu 5 einzeln berechnete Einheiten.
 ui.trade_payout	AUSZAHLUNG
 ui.trade_stock_short	AUF LAGER
 ui.trade_all	ALLE
@@ -450,7 +450,7 @@ ui.mode_single_shot	Einzelschuss
 ui.mode_shots	Schüsse
 ui.mode_accuracy	Genauigkeit
 ui.mode_damage	Schaden
-ui.mode_scatter	Streuung
+ui.mode_scatter	Streuung (Tooltip)
 ui.mode_shot_delay	Verzögerung
 ui.mode_ammo	Munition
 ui.mode_full_ammo_required	Volle Munition erforderlich
@@ -522,17 +522,17 @@ ui.bonus_rolls	BONUSWÜRFE
 loot.note.corpse_bonus_rolls	Plünderer/Gedeihen geben Leichenbeute-Würfe. Bereich = Würfe; (%) = Chance auf Maximum; GESAMT = mindestens einmal erhalten.
 ui.per_roll	PRO WURF
 ui.final_chance	GESAMT
-ui.mode_damage_per_ap_default	Schaden/AP (Standard)
+ui.mode_damage_per_ap_default	Basisschaden/AP
 loot.note.unknown_container_rolls	? = Die Wurfzahl ist nicht exakt bekannt; die Gesamtchance wird nicht berechnet.
 ui.station_production_produced_from	STATIONSPRODUKTION — HERGESTELLT AUS
 ui.station_production_used_to_produce	STATIONSPRODUKTION — VERWENDET FÜR
-ui.station_production_note	Produktionsrezept einer Station. Wird nur genutzt, wenn es zu ihrer aktuellen Produktion gehört.
+ui.station_production_note	Die Produktionszeit hängt von den Bedingungen auf der Station ab.
 ui.station_production_output	PRODUKT
 ui.station_production_input	MATERIAL
 ui.station_production_recipe	STATIONSREZEPT
 ui.no_active_faction_reward_in_current_save	Dieser Gegenstand ist nur in Belohnungspools von Fraktionen enthalten, die in diesem Spielstand nicht verfügbar sind.
 loot.note.enemy_bonus_separate	Plünderer und Gedeihen verändern die Chance auf Gegnerausrüstung nicht; sie fügen separate Leichenbeute-Würfe hinzu.
-ui.mode_critical_damage_per_ap_default	Krit.-Schaden/AP (Standard)
+ui.mode_critical_damage_per_ap_default	Krit. Basisschaden/AP
 ui.faction_technology_navigation_unavailable	Der Fraktionstechnologie-Bildschirm lässt sich hier nicht öffnen.
 ui.scavenger_mission_rewards	SCHROTTSAMMLER — GEGENSTANDSCHANCE BEI MISSIONSERFOLG
 ui.rows_visible	ZEILEN
@@ -651,7 +651,7 @@ loot.special.kind_random_pool	ZUFALLSPOOL
 loot.special.cond_no_extra_requirement	KEINE ZUSATZANFORDERUNG
 loot.special.cond_random_start_enabled	Zufällige Ausrüstung an
 loot.special.cond_fixed_start_enabled	Zufällige Ausrüstung aus
-loot.note.faction_reward_sources	Häkchen = Gegenstand ist im Pool, nicht garantiert. „Mission/Orbit“ benötigt Tech. „Produktion“ = Station hat den Gegenstand und genügend Belohnungspunkte.
+loot.note.faction_reward_sources	Ein Haken markiert mögliche Belohnungen. Technik und Ruf bestimmen die Auswahl, bei Stationen auch Produktion und Missionsbudget.
 loot.note.starting_sources	Nur bei einem neuen Spiel: Ein festes Set enthält den Gegenstand garantiert, ein zufälliges nur möglicherweise.
 loot.general_spawn.placement	PLATZIERUNG
 loot.column.container	BEHÄLTER
@@ -707,3 +707,17 @@ ui.decay_disappears	Verschwindet beim Verderben.
 ui.decay_shelf_life_note	Die Zeiten gelten für frische Gegenstände. Im Kühlschrank wird der Verderb pausiert.
 catalog.weapon_type	Waffentyp
 catalog.weapon_throwing	Wurfwaffen
+ui.recipe_duration	Grunddauer
+ui.recipe_no_inputs	Kein Material erforderlich
+ui.recipe_stations	Stationen mit diesem Rezept
+ui.recipe_needs	Benötigt
+ui.recipe_blueprint	Bauplan
+ui.recipe_queue_full	Produktionswarteschlange voll
+ui.recipe_shortage	Fehlende Menge
+ui.trade_access	Stationszugang
+ui.trade_closed	Diese Fraktion handelt nicht.
+ui.trade_after_capture	Nach Eroberung gesperrt
+ui.trade_mission_lock	Mission läuft
+ui.trade_min_rep	Mindestruf
+ui.trade_points_short	Zu wenig Handelspunkte
+ui.trade_proxy	Kein Tausch mit der Proxyfirma

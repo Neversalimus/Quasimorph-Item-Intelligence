@@ -17,11 +17,14 @@ namespace MGSC
         public List<string> Traits { get; set; }
     }
     public class ThrowingWeaponRecord { public List<string> Traits { get; set; } }
+    public class AmmoRecord { }
+    public class ConsumableRecord { }
+    public class ModdedFuelRecord { }
     public class CompositeItemRecord
     {
-        private readonly object part;
-        public CompositeItemRecord(object value) { part = value; }
-        public T GetRecord<T>() where T : class { return part as T; }
+        public readonly List<object> Records;
+        public CompositeItemRecord(params object[] values) { Records = new List<object>(values); }
+        public T GetRecord<T>() where T : class { foreach(var record in Records) if (record is T) return (T)record; return null; }
     }
     public class DatadiskRecord { public int UnlockType { get; set; } public List<string> UnlockIds { get; set; } }
     public class Sets { public readonly List<ArmorSetRecord> Records = new List<ArmorSetRecord>(); }
@@ -137,7 +140,17 @@ namespace ItemIntelligence
             Check(Search("odd_model", "Orion suppressor"), "plain name and perk combine");
             Check(Search("odd_model", "weapon:AssaultRifle perk:suppressor tech:>=5"), "class perk and tech combine");
             Check(Search("odd_model", "class:\"Assault Rifle\" trait:\"Laser Sight\""), "quoted aliases parse correctly");
-            Check(Search("odd_model", "type:WeaponRecord") || Search("odd_model", "type:CompositeItemRecord"), "record type search remains available");
+            Check(Search("odd_model", "type:WeaponRecord") && Search("odd_model", "type:CompositeItemRecord"), "wrapper and component");
+            Put("medium_basic_ammo", new CompositeItemRecord(new AmmoRecord(), null, new ModdedFuelRecord()));
+            Put("sorbent_test", new CompositeItemRecord(new object(), new ConsumableRecord()));
+            BrowserCatalogCategoryByItem["medium_basic_ammo"] = 3;
+            levels["medium_basic_ammo"] = 2;
+            IndexBrowserAdvancedSearchMetadata("medium_basic_ammo");
+            IndexBrowserAdvancedSearchMetadata("sorbent_test");
+            Check(Search("medium_basic_ammo", "type:ammo id:medium_basic_ammo tech:2 cat:ammo"), "primary type and independent filters");
+            Check(Search("medium_basic_ammo", "type:ammo type:moddedfuel"), "additional mod component after null");
+            Check(Search("sorbent_test", "type:consumable") && !Search("medium_basic_ammo", "type:consumable"), "secondary component scoped to one record");
+            Check(!Search("medium_basic_ammo", "type:ammo cat:weapon") && !Search("medium_basic_ammo", "type:ammo tech:>2"), "type does not override other filters");
             Check(Search("odd_model", "type:AssaultRifle"), "type also accepts weapon classes");
             Check(Search("odd_model", "id:odd name:Orion cat:weapon"), "existing field filters remain available");
             Check(!Search("odd_model", "weapon:Pistol") && !Search("odd_model", "perk:cleave"), "unrelated classes and perks excluded");

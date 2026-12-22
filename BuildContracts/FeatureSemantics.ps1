@@ -798,7 +798,8 @@ foreach ($token in @(
     'meleeFormula=Round(WeaponRecord.Damage*FireMode.DamageMult)*WeaponCastsCount')) {
     if ($weaponModeDamagePerApText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current melee Damage/AP token missing: $token" }
 }
-if ($weaponModeDamagePerApText.IndexOf('string ammoId = weapon.DefaultAmmoId ?? string.Empty;',[StringComparison]::Ordinal) -lt 0 -or
+if ($weaponModeDamagePerApText.IndexOf('string ammoId = ResolveWeaponModeAmmoId(modeKey, weapon);',[StringComparison]::Ordinal) -lt 0 -or
+    $weaponModeDamagePerApText.IndexOf('loaded && charge.Id != ammo.Id ? charge.DamageMult : 1f',[StringComparison]::Ordinal) -lt 0 -or
     $weaponModeDamagePerApText.IndexOf('ammo.BulletCastsPerShot',[StringComparison]::Ordinal) -lt 0 -or
     $weaponModeDamagePerApText.IndexOf('TryRoundAndScaleDamage(baseMin * perFragmentMult, fragments, casts, out totalMin)',[StringComparison]::Ordinal) -lt 0) {
     throw 'current regression: existing ranged Damage/AP contract changed unexpectedly.'

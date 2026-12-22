@@ -34,6 +34,7 @@ namespace ItemIntelligence
         private static void ResetLootSpecialSourcesIndex()
         {
             LootSpecialSourcesByItem.Clear();
+            VisibleRewardLimits.Clear();
             _lootSpecialSourcesBuilt = false;
             _lootSpecialSourceLinks = 0;
             ResetStationProductionRewardIndex();
@@ -367,9 +368,21 @@ namespace ItemIntelligence
         private static string ResolveLootSpecialResult(LootSpecialSource source)
         {
             if (source == null) return string.Empty;
-            if (string.Equals(source.Kind, "FactionMissionReward", StringComparison.Ordinal) ||
-                string.Equals(source.Kind, "FactionMissionOrbitReward", StringComparison.Ordinal) ||
-                string.Equals(source.Kind, "StationProductionMissionReward", StringComparison.Ordinal))
+            if (source.Kind == "FactionMissionReward" || source.Kind == "FactionMissionOrbitReward")
+            {
+                int tech;
+                if (!int.TryParse(source.Detail, NumberStyles.Integer, CultureInfo.InvariantCulture, out tech)
+                    || tech < 0) return "?";
+                VisibleRewardLimits[source.SourceId] = RewardLimits(source.SourceId);
+                int enabled = ResolveFactionAvailabilityForCurrentSave(source.SourceId);
+                if (enabled < 0) return "?";
+                if (enabled == 0) return "ineligible";
+                FactionRewardView view = BuildFactionRewardView(
+                    new FactionTechUnlock(source.SourceId, tech), string.Empty);
+                if (view == null || view.State == 3) return "?";
+                return view.State == 0 ? "eligible" : "ineligible";
+            }
+            if (string.Equals(source.Kind, "StationProductionMissionReward", StringComparison.Ordinal))
                 return "eligible";
             if (string.Equals(source.Kind, "RandomStartingLoadout", StringComparison.Ordinal))
                 return Ui("loot.special.result_in_pool");
@@ -467,7 +480,7 @@ namespace ItemIntelligence
             {
                 int tech;
                 if (int.TryParse(source.Detail, NumberStyles.Integer, CultureInfo.InvariantCulture, out tech) && tech > 0)
-                    return "TECH T" + tech.ToString(CultureInfo.InvariantCulture) + "+";
+                    return "T" + tech.ToString(CultureInfo.InvariantCulture) + "+";
                 return Ui("loot.special.cond_no_extra_requirement");
             }
             if (string.Equals(source.Kind, "RandomStartingLoadout", StringComparison.Ordinal))

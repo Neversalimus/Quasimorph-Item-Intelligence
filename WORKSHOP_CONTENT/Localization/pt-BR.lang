@@ -185,10 +185,10 @@ ui.page	PÁGINA
 ui.pirates	Piratas
 ui.possible_outcomes	Resultados possíveis
 ui.price	PREÇO
-ui.trade_repricing_note	Primeira -> última unidade do lote. O preço é recalculado por unidade; o estoque pode mudar antes da chegada.
+ui.trade_repricing_note	Preços da primeira e da última unidade. Preços e estoque podem mudar.
 ui.next	PRÓXIMA
 ui.batch	LOTE
-ui.trade_previous_note	PRÓXIMA = próxima unidade; LOTE = total das próximas 5 ou do estoque restante. Preço recalculado por unidade.
+ui.trade_previous_note	Preço da próxima unidade e total de até 5 unidades, calculadas uma a uma.
 ui.trade_payout	PAGAMENTO
 ui.trade_stock_short	EM ESTOQUE
 ui.trade_all	TUDO
@@ -448,7 +448,7 @@ ui.mode_single_shot	Tiro único
 ui.mode_shots	Disparos
 ui.mode_accuracy	Precisão
 ui.mode_damage	Dano
-ui.mode_scatter	Dispersão
+ui.mode_scatter	Dispersão na dica
 ui.mode_shot_delay	Intervalo
 ui.mode_ammo	Munição
 ui.mode_full_ammo_required	Requer a carga completa de munição
@@ -520,17 +520,17 @@ ui.bonus_rolls	SORTEIOS ADICIONAIS
 loot.note.corpse_bonus_rolls	Saqueador e Parcimônia adicionam sorteios de saque de cadáveres. Intervalo = número de sorteios; % entre parênteses = chance do máximo de sorteios; FINAL = chance de obter o item ao menos uma vez.
 ui.per_roll	POR SORTEIO
 ui.final_chance	FINAL
-ui.mode_damage_per_ap_default	Dano/PA (padrão)
+ui.mode_damage_per_ap_default	Dano base/PA
 loot.note.unknown_container_rolls	? = o número exato de sorteios é desconhecido; a chance total não é calculada.
 ui.station_production_produced_from	PRODUÇÃO DA ESTAÇÃO — PRODUZIDO A PARTIR DE
 ui.station_production_used_to_produce	PRODUÇÃO DA ESTAÇÃO — USADO PARA PRODUZIR
-ui.station_production_note	Receita de produção de estação. Ativa apenas nas estações cujo conjunto de produção atual a inclui.
+ui.station_production_note	O tempo de produção depende das condições da estação.
 ui.station_production_output	PRODUTO
 ui.station_production_input	INSUMO
 ui.station_production_recipe	RECEITA DE ESTAÇÃO
 ui.no_active_faction_reward_in_current_save	Este item está apenas nos conjuntos de recompensas de facções indisponíveis nesta partida.
 loot.note.enemy_bonus_separate	Saqueador e Parcimônia não alteram a chance de equipamento inimigo; adicionam sorteios separados de saque de cadáveres.
-ui.mode_critical_damage_per_ap_default	Dano crítico/PA (padrão)
+ui.mode_critical_damage_per_ap_default	Dano crítico base/PA
 ui.faction_technology_navigation_unavailable	Não é possível abrir a tela de tecnologia da facção aqui.
 ui.scavenger_mission_rewards	CATADORES — CHANCE DO ITEM EM MISSÃO BEM-SUCEDIDA
 ui.rows_visible	LINHAS
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	CONJUNTO ALEATÓRIO
 loot.special.cond_no_extra_requirement	SEM REQUISITOS ADICIONAIS
 loot.special.cond_random_start_enabled	Equipamento aleatório ativado
 loot.special.cond_fixed_start_enabled	Equipamento aleatório desativado
-loot.note.faction_reward_sources	Marca = o item está no conjunto, não é garantido. «Missão/órbita» exige tecnologia. «Produção» = a estação tem o item e pontos de recompensa suficientes.
+loot.note.faction_reward_sources	A marca indica uma possível recompensa conforme a tecnologia e a reputação. Nas estações também contam a produção e o orçamento da missão.
 loot.note.starting_sources	Só ao iniciar uma partida: um conjunto fixo inclui o item; um aleatório pode incluí-lo.
 loot.general_spawn.placement	POSICIONAMENTO
 loot.column.container	RECIPIENTE
@@ -703,3 +703,17 @@ ui.decay_disappears	Desaparece ao estragar.
 ui.decay_shelf_life_note	Os tempos se referem a itens frescos. A geladeira pausa a deterioração.
 catalog.weapon_type	Tipo de arma
 catalog.weapon_throwing	Armas de arremesso
+ui.recipe_duration	Tempo base de produção
+ui.recipe_no_inputs	Não requer materiais
+ui.recipe_stations	Estações com esta receita
+ui.recipe_needs	Requer
+ui.recipe_blueprint	Projeto
+ui.recipe_queue_full	Fila de produção cheia
+ui.recipe_shortage	Em falta
+ui.trade_access	Acesso à estação
+ui.trade_closed	Esta facção não negocia.
+ui.trade_after_capture	Estação fechada após a captura
+ui.trade_mission_lock	Missão em andamento
+ui.trade_min_rep	Reputação mínima
+ui.trade_points_short	Pontos de comércio insuficientes
+ui.trade_proxy	Sem troca com a empresa intermediária

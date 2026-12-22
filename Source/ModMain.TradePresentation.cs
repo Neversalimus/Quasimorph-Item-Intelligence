@@ -52,6 +52,7 @@ namespace ItemIntelligence
                         if (exact103Pricing) AddTradeStationCard103(entry, false);
                         else AddTradeStationCardCompat(entry, false);
                     }
+                    AddTradeRestrictions(entry, false);
                 }
             }
 
@@ -79,6 +80,7 @@ namespace ItemIntelligence
                         if (exact103Pricing) AddTradeStationCard103(entry, true);
                         else AddTradeStationCardCompat(entry, true);
                     }
+                    AddTradeRestrictions(entry, true);
                 }
             }
 

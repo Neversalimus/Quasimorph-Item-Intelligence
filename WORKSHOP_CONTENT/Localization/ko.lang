@@ -185,10 +185,10 @@ ui.page	페이지
 ui.pirates	해적
 ui.possible_outcomes	가능한 결과
 ui.price	가격
-ui.trade_repricing_note	묶음의 첫 개 -> 마지막 개 가격입니다. 가격은 개별 재계산되며 도착 전에 재고가 바뀔 수 있습니다.
+ui.trade_repricing_note	첫 번째와 마지막 물품의 예상 가격입니다. 가격과 재고는 도착 전에 바뀔 수 있습니다.
 ui.next	다음 1개
 ui.batch	묶음
-ui.trade_previous_note	다음 1개는 한 개의 가격, 묶음은 다음 5개 또는 남은 재고의 총액입니다. 가격은 개별 재계산됩니다.
+ui.trade_previous_note	다음 1개의 예상 가격과 최대 5개의 예상 총액입니다. 가격은 개별 물품마다 계산됩니다.
 ui.trade_payout	수령액
 ui.trade_stock_short	재고
 ui.trade_all	전체
@@ -448,7 +448,7 @@ ui.mode_single_shot	단발 사격
 ui.mode_shots	발사 수
 ui.mode_accuracy	명중률
 ui.mode_damage	피해
-ui.mode_scatter	탄 퍼짐
+ui.mode_scatter	탄 퍼짐 (표시값)
 ui.mode_shot_delay	간격
 ui.mode_ammo	탄약
 ui.mode_full_ammo_required	탄약이 가득 차야 사용 가능
@@ -520,17 +520,17 @@ ui.bonus_rolls	추가 추첨 횟수
 loot.note.corpse_bonus_rolls	약탈자와 절약은 시체 전리품 추첨을 추가합니다. 범위는 추첨 횟수, 괄호 안 %는 최대 횟수가 될 확률, 최종은 한 번 이상 얻을 확률입니다.
 ui.per_roll	1회당
 ui.final_chance	최종
-ui.mode_damage_per_ap_default	피해/AP (기본)
+ui.mode_damage_per_ap_default	기본 피해/AP
 loot.note.unknown_container_rolls	?는 정확한 추첨 횟수를 알 수 없어 전체 확률을 계산하지 않는다는 뜻입니다.
 ui.station_production_produced_from	정거장 생산 — 재료
 ui.station_production_used_to_produce	정거장 생산 — 이 재료의 용도
-ui.station_production_note	정거장 생산용 제작법입니다. 현재 생산 목록에 포함된 정거장에서만 사용됩니다.
+ui.station_production_note	생산 시간은 정거장 상황에 따라 달라집니다.
 ui.station_production_output	생산품
 ui.station_production_input	재료
 ui.station_production_recipe	정거장 제작법
 ui.no_active_faction_reward_in_current_save	이 아이템을 보상으로 주는 팩션은 현재 저장 파일에서 이용할 수 없습니다.
 loot.note.enemy_bonus_separate	약탈자와 절약은 적 장비 확률을 바꾸지 않고 별도의 시체 전리품 추첨을 추가합니다.
-ui.mode_critical_damage_per_ap_default	치명타 피해/AP (기본)
+ui.mode_critical_damage_per_ap_default	기본 치명타 피해/AP
 ui.faction_technology_navigation_unavailable	현재는 팩션 기술 화면으로 이동할 수 없습니다.
 ui.scavenger_mission_rewards	폐품 수집가 — 임무 성공 시 획득 확률
 ui.rows_visible	행
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	무작위 추첨
 loot.special.cond_no_extra_requirement	추가 조건 없음
 loot.special.cond_random_start_enabled	무작위 장비 켜짐
 loot.special.cond_fixed_start_enabled	무작위 장비 꺼짐
-loot.note.faction_reward_sources	체크 표시는 추첨 대상이며 확정 보상이 아닙니다. '임무 / 궤도'는 기술 조건이 있습니다. '생산'은 정거장에 해당 물품이 있고 보상 점수가 충분해야 합니다.
+loot.note.faction_reward_sources	체크 표시는 보상 후보를 뜻합니다. 후보는 세력의 기술 수준과 평판에 따라 달라집니다. 정거장 보상에는 생산 품목과 임무 예산도 영향을 줍니다.
 loot.note.starting_sources	새 게임에서만 적용됩니다. 고정 장비는 확정 지급하고, 무작위 목록에서는 선택될 수도 있습니다.
 loot.general_spawn.placement	배치
 loot.column.container	보관함
@@ -703,3 +703,17 @@ ui.decay_disappears	부패하면 사라집니다.
 ui.decay_shelf_life_note	시간은 신선한 아이템의 보관 기한입니다. 냉장고에서는 부패가 멈춥니다.
 catalog.weapon_type	무기 종류
 catalog.weapon_throwing	투척 무기
+ui.recipe_duration	기본 생산 시간
+ui.recipe_no_inputs	재료 불필요
+ui.recipe_stations	이 제작법을 쓰는 정거장 수
+ui.recipe_needs	필요 조건
+ui.recipe_blueprint	설계도
+ui.recipe_queue_full	생산 대기열이 가득 참
+ui.recipe_shortage	부족 수량
+ui.trade_access	정거장 접근
+ui.trade_closed	이 세력은 거래하지 않습니다.
+ui.trade_after_capture	점령 직후 일시 폐쇄
+ui.trade_mission_lock	임무 진행 중
+ui.trade_min_rep	최소 평판
+ui.trade_points_short	거래 포인트 부족
+ui.trade_proxy	대리 기업과 물물교환 불가

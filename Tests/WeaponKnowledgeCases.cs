@@ -3,14 +3,15 @@ namespace MGSC
     public enum WeaponClass { Default, GrenadeLauncher }
     public sealed class WeaponRecord
     {
-        public string Id, DefaultAmmoId, DefaultGrenadeId;
+        public string Id, DefaultAmmoId, DefaultGrenadeId, RequiredAmmo;
+        public bool GetMeleeDamageFromCreature;
         public bool IsMelee;
         public WeaponClass WeaponClass;
         public List<string> Firemodes = new List<string>(), OverrideAmmo = new List<string>(), AllowedGrenadeIds = new List<string>();
         public DmgInfo Damage;
     }
-    public struct DmgInfo { public string damage; }
-    public sealed class AmmoRecord { public string DmgType, StatusEffectId; public List<string> Traits = new List<string>(); }
+    public struct DmgInfo { public string damage; public int minDmg, maxDmg; public float critDmg; }
+    public sealed class AmmoRecord { public string Id, DmgType, StatusEffectId; public float DamageMult = 1f; public int BulletCastsPerShot = 1; public List<string> Traits = new List<string>(); }
     public sealed class GrenadeRecord { public string Explosion; }
     public sealed class AugmentationRecord { public List<string> WoundSlotIds = new List<string>(); }
     public sealed class WoundSlotRecord { public string BareHandWeapon; }
@@ -47,7 +48,14 @@ namespace ItemIntelligence
         private static readonly Dictionary<string, string> WeaponModeRawIdByKey = new Dictionary<string, string>(), WeaponModeItemIdByKey = new Dictionary<string, string>();
         private static readonly List<string> AugmentationIds = new List<string>();
         private static readonly List<BrowserLine> BrowserLines = new List<BrowserLine>();
-        private sealed class WeaponModeStaticStats { }
+        private sealed class WeaponModeStaticStats { public float? DamageMult; public int WeaponCastsCount; }
+        private static class Mathf { public static int RoundToInt(float value) { return (int)Math.Round(value, MidpointRounding.ToEven); } }
+        private static bool ModderMode { get { return false; } }
+        private static int GetIntMember(object obj, string name, int fallback)
+        {
+            object value = GetMember(obj, name); return value is int ? (int)value : fallback;
+        }
+        private static float? GetWeaponModeFloatMember(object obj, string name) { return (float?)GetMember(obj, name); }
         private sealed class BrowserLine
         {
             public string Id;
@@ -78,11 +86,11 @@ namespace ItemIntelligence
         {
             Data.Items = new Items(); Data.WoundSlots = new Records<WoundSlotRecord>(); Data.Explosions = new Records<ExplosionRecord>();
             KnownItemIds.Clear(); WeaponsByItem.Clear(); CompatibleWeaponsByAmmo.Clear(); WeaponModeRawIdByKey.Clear(); WeaponModeItemIdByKey.Clear();
-            ResetArmWeaponLinks(); ResetWeaponModeDamageTypeCache(); AugmentationIds.Clear(); BrowserLines.Clear(); checks = 0;
+            ResetWeaponModeDamagePerApCache(); ResetArmWeaponLinks(); ResetWeaponModeDamageTypeCache(); AugmentationIds.Clear(); BrowserLines.Clear(); checks = 0;
         }
         public static void AddAmmo(string id, string damage, string traits, string status)
         {
-            KnownItemIds.Add(id); Data.Items.Add(id, new AmmoRecord { DmgType = damage, Traits = Split(traits), StatusEffectId = status });
+            KnownItemIds.Add(id); Data.Items.Add(id, new AmmoRecord { Id = id, DmgType = damage, Traits = Split(traits), StatusEffectId = status });
         }
         public static void AddWeapon(string id, bool melee, string modes, string overrides, string ammo, string grenade, string allowed, bool launcher)
         {
@@ -103,6 +111,68 @@ namespace ItemIntelligence
             Check(TryResolveWeaponModeDamageType(key, out label, out value) && value == Ui("ui.damage_type." + expectedDamage), id + " / " + mode + " damage type");
             var rows = new List<KeyValuePair<string, string>>(); AppendWeaponModePayloadEffectRows(key, rows);
             Check(expectedTrait == "" ? rows.Any(r => r.Value == Ui("ui.mode_no_effects")) : rows.Any(r => r.Key == expectedTrait), id + " / " + mode + " effects");
+        }
+        // Input is the independent tester's TSV. Only game-side columns supply
+        // expected damage. Both production methods run against the same mode cache.
+        public static int VerifyNeutralModes(string[] lines)
+        {
+            var seen = new HashSet<string>();
+            var inv = CultureInfo.InvariantCulture;
+            foreach (var line in lines.Skip(1).Where(v => v.Trim().Length > 0))
+            {
+                var v = line.Split('\t');
+                if (v.Length != 27 || !seen.Add(v[0] + ":" + v[2] + ":" + v[3])) throw new Exception("Unexpected mode row " + line);
+                int ix = int.Parse(v[3], inv);
+                string prefix = string.Concat(Enumerable.Repeat("unused ", ix));
+                ResetFixture();
+                AddWeapon(v[0], false, prefix + v[2], prefix + v[5], v[4], "", "", false);
+                var weapon = Data.Items.GetSimpleRecord<WeaponRecord>(v[0], true);
+                var range = v[6].Split('–', '-');
+                weapon.RequiredAmmo = "charge";
+                weapon.Damage = new DmgInfo { minDmg = int.Parse(range[0], inv), maxDmg = int.Parse(range.Last(), inv), critDmg = float.Parse(v[7], inv) };
+                for (int i = 0; i < 2; i++)
+                    Data.Items.Add(v[4+i], new AmmoRecord { Id = v[4+i], DamageMult = float.Parse(v[14+i], inv), BulletCastsPerShot = int.Parse(v[12+i], inv) });
+                var stats = new WeaponModeStaticStats { WeaponCastsCount = int.Parse(v[8], inv), DamageMult = float.Parse(v[9], inv) };
+                string key = v[0] + ":" + v[2];
+                int min, max;
+                Check(TryCalculateWeaponModeDamagePerAp(key, stats, out min, out max) && RangeMatches(v[19], min, max), key + " damage " + min + "-" + max + " vs " + v[19]);
+                Check(TryCalculateWeaponModeCriticalDamagePerAp(key, stats, out min, out max) && RangeMatches(v[21], min, max), key + " crit " + min + "-" + max + " vs " + v[21]);
+                Check(WeaponModeDamagePerApByKey[key].PayloadId == v[5], key + " projectile");
+            }
+            return seen.Count;
+        }
+        private static bool RangeMatches(string value, int min, int max)
+        {
+            var range = value.Split('–', '-');
+            return int.Parse(range[0], CultureInfo.InvariantCulture) == min && int.Parse(range.Last(), CultureInfo.InvariantCulture) == max;
+        }
+        private static void CheckModeBoundaries()
+        {
+            AddAmmo("cell", "beam", "", "");
+            AddAmmo("split", "shock", "wounding", "");
+            var cell = Data.Items.GetSimpleRecord<AmmoRecord>("cell", true);
+            var split = Data.Items.GetSimpleRecord<AmmoRecord>("split", true);
+            cell.DamageMult = 0.5f; split.DamageMult = 2f; split.BulletCastsPerShot = 4;
+            AddWeapon("test", false, "base burst same broken", "none split cell absent", "cell", "", "", false);
+            var weapon = Data.Items.GetSimpleRecord<WeaponRecord>("test", true);
+            weapon.RequiredAmmo = "charge";
+            weapon.Damage = new DmgInfo { minDmg = 10, maxDmg = 18, critDmg = 1.5f };
+            var stats = new WeaponModeStaticStats { WeaponCastsCount = 2, DamageMult = 1f };
+            int x, y;
+            foreach (string mode in new[] { "base", "same" })
+                Check(TryCalculateWeaponModeDamagePerAp("test:" + mode, stats, out x, out y) && x == 10 && y == 18, "charge counted once: " + mode);
+            Check(TryCalculateWeaponModeCriticalDamagePerAp("test:burst", stats, out x, out y) && x == 24 && y == 48, "round pellets, then crit, then aggregate");
+            Check(!TryCalculateWeaponModeDamagePerAp("test:broken", stats, out x, out y), "missing override is unknown");
+            Check(!TryCalculateWeaponModeDamagePerAp("test:unknown", stats, out x, out y), "unknown mode");
+            ResetWeaponModeDamagePerApCache();
+            split.BulletCastsPerShot = 0;
+            Check(!TryCalculateWeaponModeDamagePerAp("test:burst", stats, out x, out y), "invalid projectile count");
+            ResetWeaponModeDamagePerApCache();
+            split.BulletCastsPerShot = 4; cell.DamageMult = float.NaN;
+            Check(!TryCalculateWeaponModeDamagePerAp("test:burst", stats, out x, out y), "invalid loaded modifier");
+            ResetWeaponModeDamagePerApCache();
+            weapon.RequiredAmmo = "";
+            Check(TryCalculateWeaponModeDamagePerAp("test:burst", stats, out x, out y) && x == 40 && y == 72, "no modifier without loaded charge");
         }
         public static int RunWeaponKnowledgeCases()
         {
@@ -149,6 +219,7 @@ namespace ItemIntelligence
             Check(AugmentationsByArmWeapon["nature_cyborg_fist"].Count == 2, "one installed weapon can have multiple augmentation items");
             AppendOverviewArmWeaponLinks("nature_cyborg_fist"); Check(BrowserLines.Select(r => r.Id).Contains("cyborg_wrist") && BrowserLines.Select(r => r.Id).Contains("cyborg_hand"), "reverse links are clickable item rows");
             ResetArmWeaponLinks(); Check(ArmWeaponsByAugmentation.Count == 0 && AugmentationsByArmWeapon.Count == 0, "session reset removes both indexes");
+            CheckModeBoundaries();
             return checks;
         }
         public static string RunAuditedTableCases()

@@ -185,10 +185,10 @@ ui.page	页
 ui.pirates	海盗
 ui.possible_outcomes	可能结果
 ui.price	价格
-ui.trade_repricing_note	批次内第一件 -> 最后一件。价格会按件重新计算；抵达前库存可能变化。
+ui.trade_repricing_note	显示首件和末件的预估价格。每件单独计价，抵达前库存可能变化。
 ui.next	下一件
 ui.batch	批次
-ui.trade_previous_note	下一件 = 下一件物品；批次 = 接下来 5 件或剩余库存的总价。每件都会重新定价。
+ui.trade_previous_note	显示下一件的预估价格和最多 5 件的预估总价。每件单独计价。
 ui.trade_payout	收入
 ui.trade_stock_short	库存
 ui.trade_all	全部
@@ -450,7 +450,7 @@ ui.mode_single_shot	单发射击
 ui.mode_shots	射击次数
 ui.mode_accuracy	命中
 ui.mode_damage	伤害
-ui.mode_scatter	散布
+ui.mode_scatter	散布（提示值）
 ui.mode_shot_delay	间隔
 ui.mode_ammo	弹药
 ui.mode_full_ammo_required	需要满弹药
@@ -522,17 +522,17 @@ ui.bonus_rolls	额外次数
 loot.note.corpse_bonus_rolls	掠夺者和节俭会增加尸体战利品抽取次数。范围 = 次数；括号内 % = 达到最大次数的概率；最终 = 至少获得一次该物品的概率。
 ui.per_roll	每次
 ui.final_chance	最终
-ui.mode_damage_per_ap_default	伤害/行动点（默认）
+ui.mode_damage_per_ap_default	基础伤害/行动点
 loot.note.unknown_container_rolls	? = 抽取次数无法精确确定；不会计算总概率。
 ui.station_production_produced_from	空间站生产 — 原料
 ui.station_production_used_to_produce	空间站生产 — 用于生产
-ui.station_production_note	空间站生产配方。仅当该配方包含在空间站当前生产列表中时生效。
+ui.station_production_note	生产时间取决于空间站的状况。
 ui.station_production_output	产物
 ui.station_production_input	材料
 ui.station_production_recipe	空间站配方
 ui.no_active_faction_reward_in_current_save	此物品仅存在于当前存档中不可用派系的奖励池。
 loot.note.enemy_bonus_separate	掠夺者和节俭不会改变敌人装备生成概率；它们会另外增加尸体战利品抽取次数。
-ui.mode_critical_damage_per_ap_default	暴击伤害/行动点（默认）
+ui.mode_critical_damage_per_ap_default	基础暴击伤害/行动点
 ui.faction_technology_navigation_unavailable	当前无法打开派系科技界面。
 ui.scavenger_mission_rewards	清道夫 — 任务成功时的物品概率
 ui.rows_visible	行
@@ -651,7 +651,7 @@ loot.special.kind_random_pool	随机池
 loot.special.cond_no_extra_requirement	无额外要求
 loot.special.cond_random_start_enabled	随机装备开启
 loot.special.cond_fixed_start_enabled	随机装备关闭
-loot.note.faction_reward_sources	勾选标记 = 物品位于奖池中，但并非必定获得。“任务/轨道”需要科技等级。“生产” = 空间站拥有该物品且奖励点数足够。
+loot.note.faction_reward_sources	勾选标记表示有机会获得该奖励。奖励范围取决于阵营科技等级和声望。空间站奖励还取决于生产项目和任务预算。
 loot.note.starting_sources	仅限开始新游戏时：固定装备会给予该物品；随机装备则可能包含它。
 loot.general_spawn.placement	放置
 loot.column.container	容器
@@ -707,3 +707,17 @@ ui.decay_disappears	腐败后消失。
 ui.decay_shelf_life_note	时间为新鲜物品的保质期。冷藏会暂停腐败。
 catalog.weapon_type	武器类型
 catalog.weapon_throwing	投掷武器
+ui.recipe_duration	基础生产时间
+ui.recipe_no_inputs	无需材料
+ui.recipe_stations	使用此配方的空间站数量
+ui.recipe_needs	需要
+ui.recipe_blueprint	蓝图
+ui.recipe_queue_full	生产队列已满
+ui.recipe_shortage	还缺
+ui.trade_access	空间站准入
+ui.trade_closed	该阵营不进行交易。
+ui.trade_after_capture	空间站被占领后暂时关闭
+ui.trade_mission_lock	任务进行中
+ui.trade_min_rep	最低声望
+ui.trade_points_short	交易点数不足
+ui.trade_proxy	无法与代理公司易货

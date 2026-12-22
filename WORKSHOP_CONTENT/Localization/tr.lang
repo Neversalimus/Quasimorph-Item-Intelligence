@@ -185,10 +185,10 @@ ui.page	SAYFA
 ui.pirates	Korsanlar
 ui.possible_outcomes	Olası sonuçlar
 ui.price	FİYAT
-ui.trade_repricing_note	Partideki ilk -> son birimin fiyatı. Fiyat her birimde değişir; stok varıştan önce değişebilir.
+ui.trade_repricing_note	İlk ve son birimin tahmini fiyatları. Fiyatlar ve stok değişebilir.
 ui.next	SONRAKİ
 ui.batch	PARTİ
-ui.trade_previous_note	SONRAKİ: bir sonraki birim. PARTİ: sonraki 5 birimin veya kalan stokun toplamı. Fiyat birim başına yeniden hesaplanır.
+ui.trade_previous_note	Sonraki birimin fiyatı ve en fazla 5 birimin toplamı. Her birim ayrı fiyatlandırılır.
 ui.trade_payout	ÖDEME
 ui.trade_stock_short	STOKTA
 ui.trade_all	TÜMÜ
@@ -448,7 +448,7 @@ ui.mode_single_shot	Tek atış
 ui.mode_shots	Atış sayısı
 ui.mode_accuracy	İsabet
 ui.mode_damage	Hasar
-ui.mode_scatter	Saçılma
+ui.mode_scatter	Gösterilen saçılma
 ui.mode_shot_delay	Aralık
 ui.mode_ammo	Mühimmat
 ui.mode_full_ammo_required	Tam mühimmat gerekli
@@ -520,17 +520,17 @@ ui.bonus_rolls	EK ÇEKİLİŞLER
 loot.note.corpse_bonus_rolls	Yağmacı ve Tasarruf, ceset ganimeti çekilişlerini artırır. Aralık: çekiliş sayısı; parantezdeki %: en yüksek sayının olasılığı; SONUÇ: en az bir kez elde etme olasılığı.
 ui.per_roll	ÇEKİLİŞ BAŞINA
 ui.final_chance	SONUÇ
-ui.mode_damage_per_ap_default	Hasar/EP (varsayılan)
+ui.mode_damage_per_ap_default	Temel hasar/EP
 loot.note.unknown_container_rolls	? = çekiliş sayısı kesin bilinmediğinden toplam olasılık hesaplanmaz.
 ui.station_production_produced_from	İSTASYON ÜRETİMİ — MALZEMELER
 ui.station_production_used_to_produce	İSTASYON ÜRETİMİ — KULLANIM
-ui.station_production_note	İstasyon üretim tarifidir. Yalnızca mevcut üretim listesine dâhil olan istasyonlarda kullanılır.
+ui.station_production_note	Üretim süresi istasyonun koşullarına bağlıdır.
 ui.station_production_output	ÜRÜN
 ui.station_production_input	MALZEME
 ui.station_production_recipe	İSTASYON TARİFİ
 ui.no_active_faction_reward_in_current_save	Bu eşya yalnızca bu kayıtta mevcut olmayan fırkaların ödül havuzlarında bulunur.
 loot.note.enemy_bonus_separate	Yağmacı ve Tasarruf düşman ekipmanı olasılığını değiştirmez; ayrı ceset ganimeti çekilişleri ekler.
-ui.mode_critical_damage_per_ap_default	Kritik hasar/EP (varsayılan)
+ui.mode_critical_damage_per_ap_default	Temel kritik hasar/EP
 ui.faction_technology_navigation_unavailable	Şu anda fırka teknolojileri ekranı açılamıyor.
 ui.scavenger_mission_rewards	ÇÖPÇÜLER — GÖREV BAŞARISINDA EŞYA OLASILIĞI
 ui.rows_visible	SATIR
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	RASTGELE HAVUZ
 loot.special.cond_no_extra_requirement	EK KOŞUL YOK
 loot.special.cond_random_start_enabled	Rastgele ekipman açık
 loot.special.cond_fixed_start_enabled	Rastgele ekipman kapalı
-loot.note.faction_reward_sources	Onay işareti = eşya havuzdadır, garanti değildir. "Görev / yörünge" teknoloji gerektirir. "Üretim" için istasyonda eşya bulunmalı ve ödül puanı yetmelidir.
+loot.note.faction_reward_sources	İşaret, olası ödülleri gösterir. Ödüller grubun teknolojisine ve itibarınıza bağlıdır. İstasyon ödüllerinde üretim ve görev bütçesi de etkilidir.
 loot.note.starting_sources	Yalnızca yeni oyunda: sabit set eşyayı verir; rastgele havuzda seçilmesi garanti değildir.
 loot.general_spawn.placement	YERLEŞİM
 loot.column.container	KAP
@@ -703,3 +703,17 @@ ui.decay_disappears	Bozulunca kaybolur.
 ui.decay_shelf_life_note	Süreler taze eşyalar içindir. Buzdolabı bozulmayı duraklatır.
 catalog.weapon_type	Silah türü
 catalog.weapon_throwing	Fırlatma silahları
+ui.recipe_duration	Temel üretim süresi
+ui.recipe_no_inputs	Malzeme gerekmez
+ui.recipe_stations	Bu tarifi kullanan istasyon sayısı
+ui.recipe_needs	Gereken
+ui.recipe_blueprint	Plan
+ui.recipe_queue_full	Üretim sırası dolu
+ui.recipe_shortage	Eksik
+ui.trade_access	İstasyona erişim
+ui.trade_closed	Bu grup ticaret yapmıyor.
+ui.trade_after_capture	İstasyon ele geçirildiği için kapalı
+ui.trade_mission_lock	Görev sürüyor
+ui.trade_min_rep	Gereken itibar
+ui.trade_points_short	Ticaret puanı yetersiz
+ui.trade_proxy	Paravan şirketle takas yapılamaz

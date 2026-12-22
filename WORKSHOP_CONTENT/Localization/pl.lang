@@ -185,10 +185,10 @@ ui.page	STRONA
 ui.pirates	Piraci
 ui.possible_outcomes	Możliwe wyniki
 ui.price	CENA
-ui.trade_repricing_note	Pierwsza -> ostatnia sztuka. Cena liczona osobno; stan może się zmienić przed przylotem.
+ui.trade_repricing_note	Ceny pierwszej i ostatniej sztuki. Ceny i zapasy mogą się zmienić.
 ui.next	NAST.
 ui.batch	PARTIA
-ui.trade_previous_note	NAST. = 1 szt.; PARTIA = następne 5 lub reszta stanu. Cena liczona za sztukę.
+ui.trade_previous_note	Cena następnej sztuki i suma za maks. 5 sztuk. Każda jest wyceniana oddzielnie.
 ui.trade_payout	WYPŁATA
 ui.trade_stock_short	NA STANIE
 ui.trade_all	WSZ.
@@ -450,7 +450,7 @@ ui.mode_single_shot	Pojedynczy strzał
 ui.mode_shots	Strzały
 ui.mode_accuracy	Celność
 ui.mode_damage	Obrażenia
-ui.mode_scatter	Rozrzut
+ui.mode_scatter	Rozrzut w podpowiedzi
 ui.mode_shot_delay	Opóźnienie
 ui.mode_ammo	Amunicja
 ui.mode_full_ammo_required	Wymagana pełna amunicja
@@ -522,17 +522,17 @@ ui.bonus_rolls	DODATKOWE LOSOWANIA
 loot.note.corpse_bonus_rolls	Rabuś/Gospodarność dodają losowania ze zwłok. Zakres = liczba losowań; (%) = szansa maksimum; WYNIK = zdobycie co najmniej raz.
 ui.per_roll	NA LOSOWANIE
 ui.final_chance	WYNIK
-ui.mode_damage_per_ap_default	Obrażenia/PD (domyślne)
+ui.mode_damage_per_ap_default	Bazowe obrażenia/PD
 loot.note.unknown_container_rolls	? = liczba losowań nie jest dokładnie znana; łączna szansa nie jest obliczana.
 ui.station_production_produced_from	PRODUKCJA STACJI — WYTWARZANE Z
 ui.station_production_used_to_produce	PRODUKCJA STACJI — UŻYWANE DO
-ui.station_production_note	Receptura produkcji stacji. Używana tylko wtedy, gdy jest na jej bieżącej liście produkcji.
+ui.station_production_note	Czas produkcji zależy od warunków na stacji.
 ui.station_production_output	PRODUKT
 ui.station_production_input	MATERIAŁ
 ui.station_production_recipe	RECEPTURA STACJI
 ui.no_active_faction_reward_in_current_save	Ten przedmiot występuje tylko w pulach nagród frakcji niedostępnych w tym zapisie.
 loot.note.enemy_bonus_separate	Rabuś i Gospodarność nie zmieniają szansy wyposażenia przeciwnika; dodają osobne losowania łupu ze zwłok.
-ui.mode_critical_damage_per_ap_default	Obrażenia kryt./PD (domyślne)
+ui.mode_critical_damage_per_ap_default	Bazowe obr. kryt./PD
 ui.faction_technology_navigation_unavailable	Nie można tu otworzyć ekranu technologii frakcji.
 ui.scavenger_mission_rewards	ŚMIECIARZE — SZANSA NA PRZEDMIOT PO SUKCESIE MISJI
 ui.rows_visible	WIERSZE
@@ -651,7 +651,7 @@ loot.special.kind_random_pool	LOSOWA PULA
 loot.special.cond_no_extra_requirement	BEZ DODATKOWYCH WYMAGAŃ
 loot.special.cond_random_start_enabled	Losowe wyposażenie wł.
 loot.special.cond_fixed_start_enabled	Losowe wyposażenie wył.
-loot.note.faction_reward_sources	Znacznik = przedmiot jest w puli, ale nie jest gwarantowany. „Misja/orbita” wymaga Tech. „Produkcja” = stacja ma przedmiot i wystarczająco punktów nagrody.
+loot.note.faction_reward_sources	Znacznik wskazuje możliwą nagrodę. Wybór zależy od technologii frakcji i reputacji. Na stacjach liczą się też produkcja i budżet misji.
 loot.note.starting_sources	Tylko na początku nowej gry: stały zestaw daje przedmiot, losowy może go zawierać.
 loot.general_spawn.placement	ROZMIESZCZENIE
 loot.column.container	POJEMNIK
@@ -707,3 +707,17 @@ ui.decay_disappears	Znika po zepsuciu.
 ui.decay_shelf_life_note	Podany czas dotyczy świeżych przedmiotów. Lodówka wstrzymuje psucie.
 catalog.weapon_type	Typ broni
 catalog.weapon_throwing	Broń miotana
+ui.recipe_duration	Podstawowy czas produkcji
+ui.recipe_no_inputs	Materiały nie są wymagane
+ui.recipe_stations	Stacje z tą recepturą
+ui.recipe_needs	Wymagania
+ui.recipe_blueprint	Schemat
+ui.recipe_queue_full	Kolejka produkcji pełna
+ui.recipe_shortage	Brakuje
+ui.trade_access	Dostęp do stacji
+ui.trade_closed	Ta frakcja nie handluje.
+ui.trade_after_capture	Stacja zamknięta po przejęciu
+ui.trade_mission_lock	Trwa misja
+ui.trade_min_rep	Minimalna reputacja
+ui.trade_points_short	Za mało punktów handlu
+ui.trade_proxy	Brak wymiany z firmą pośredniczącą

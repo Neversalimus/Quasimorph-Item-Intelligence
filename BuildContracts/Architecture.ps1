@@ -790,8 +790,8 @@ foreach ($retiredTradeArchitectureToken in @(
     }
 }
 if ($sourceText.IndexOf('JoinLocalizedItemNames',[StringComparison]::Ordinal) -ge 0 -or
-    $coreIndexesText.IndexOf('new StationProductionRelation(id, input.Value, outputs)',[StringComparison]::Ordinal) -lt 0 -or
-    $coreIndexesText.IndexOf('new StationProductionRelation(id, output.Value, inputs)',[StringComparison]::Ordinal) -lt 0) {
+    $coreIndexesText.IndexOf('new StationProductionRelation(id, input.Value, outputs, hours, true)',[StringComparison]::Ordinal) -lt 0 -or
+    $coreIndexesText.IndexOf('new StationProductionRelation(id, output.Value, inputs, hours, inputsKnown)',[StringComparison]::Ordinal) -lt 0) {
     throw 'Station production localization contract failed: recipe index must store stable related item ids, never localized labels.'
 }
 $interfaceIconConfigurationContracts = @(

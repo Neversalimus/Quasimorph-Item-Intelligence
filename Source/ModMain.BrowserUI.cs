@@ -465,6 +465,7 @@ namespace ItemIntelligence
         internal static void InspectorTick()
         {
             TickBrowserRowsRefresh(); // QII_MAGNUM_REFRESH_TICK
+            TickRewardAvailability();
             if (_applicationQuitting) return;
             EnforceInspectorModalInvariantSafe();
 
@@ -475,6 +476,7 @@ namespace ItemIntelligence
             // the persistent driver effectively dormant on older main-thread-bound CPUs.
             // A direct mission resume may skip SpaceStarted. The gameplay hooks
             // permit the first hotkey to open the catalog even before any item hover.
+            if (_inspectorOpen) RefreshOpenBrowserLanguage();
             bool directMissionHotkeyBootstrap = ShouldBootstrapInspectorFromHotkey();
 
             if (!_indexesBuilt && !_inspectorOpen &&
@@ -676,6 +678,7 @@ namespace ItemIntelligence
             try
             {
                 itemId = itemId ?? string.Empty;
+                CheckNativeLanguage();
                 bool catalogEntry = string.IsNullOrEmpty(itemId);
                 bool firstPanelBuild = _inspectorRoot == null;
                 float perfTotalStart = openRequestStarted;

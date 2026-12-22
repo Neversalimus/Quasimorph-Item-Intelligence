@@ -20,8 +20,14 @@ namespace ItemIntelligence
             public readonly int SelectedQuantity;
             public readonly Dictionary<string, int> RelatedItems;
 
-            public StationProductionRelation(string receiptId, int selectedQuantity, Dictionary<string, int> relatedItems)
+            public readonly float? BaseHours;
+            public readonly bool InputsKnown;
+
+            public StationProductionRelation(string receiptId, int selectedQuantity,
+                Dictionary<string, int> relatedItems, float? baseHours, bool inputsKnown)
             {
+                BaseHours = baseHours;
+                InputsKnown = inputsKnown;
                 ReceiptId = receiptId;
                 SelectedQuantity = selectedQuantity;
                 RelatedItems = relatedItems == null
@@ -72,13 +78,17 @@ namespace ItemIntelligence
                         Ui("ui.station_production_recipe") + " " + (i + 1).ToString(CultureInfo.InvariantCulture),
                         selectedVerb + "  x" + selectedQuantity.ToString(CultureInfo.InvariantCulture)));
                 }
-                else if (!selectedItemIsOutput || selectedQuantity > 1)
+                else if (!selectedItemIsOutput || selectedQuantity > 1 || relation.RelatedItems.Count == 0)
                 {
                     BrowserLines.Add(BrowserLine.Normal(
                         Ui("ui.this_item"),
                         selectedVerb + "  x" + selectedQuantity.ToString(CultureInfo.InvariantCulture)));
                 }
 
+                if (selectedItemIsOutput && relation.RelatedItems.Count == 0)
+                    AddEmptyInputLine(relation.InputsKnown);
+                AddRecipeDuration(relation.BaseHours);
+                AddCurrentRecipeStations(relation.ReceiptId);
                 List<KeyValuePair<string, int>> related =
                     new List<KeyValuePair<string, int>>(relation.RelatedItems);
                 related.Sort(delegate(KeyValuePair<string, int> a, KeyValuePair<string, int> b)

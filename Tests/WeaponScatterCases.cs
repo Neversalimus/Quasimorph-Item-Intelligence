@@ -61,6 +61,32 @@ namespace ItemIntelligence
         { checks++; if (!pass) throw new Exception("Scatter regression: " + label); }
         private static void NearScatter(float actual, float expected, string label)
         { AssertScatter(!float.IsNaN(actual) && Math.Abs(actual - expected) < 0.00001f, label); }
+        public static string VerifyTooltipCases(string[] lines)
+        {
+            ResetWeaponModeScatterCache();
+            FixtureCreatures.Player = null;
+            WeaponRecord weapon = new WeaponRecord();
+            _browserPreviewLiveItem = new BasePickupItem { Id = "target", Weapon = weapon };
+            WeaponModeItemIdByKey["mode"] = "target";
+            int count = 0, different = 0;
+            var inv = CultureInfo.InvariantCulture;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                string[] v = lines[i].Split('\t');
+                weapon.BonusScatterAngle = float.Parse(v[11], inv);
+                var stats = new WeaponModeStaticStats { ScatterAngle = float.Parse(v[10], inv) };
+                float shown;
+                AssertScatter(TryCalculateVanillaFiremodeScatter("mode", stats, out shown), v[0]+" scatter");
+                NearScatter(shown, float.Parse(v[22], inv), v[0]+" tooltip");
+                float fired = Math.Max(0.001f, shown * float.Parse(v[17], inv) * float.Parse(v[16], inv));
+                NearScatter(fired, float.Parse(v[23], inv), v[0]+" projectile");
+                if (Math.Abs(fired - shown) > 0.00001f) different++;
+                count++;
+            }
+            AssertScatter(count == 112 && different == 25, "override rows / projectile differences "+count+"/"+different);
+            return count+" tooltips, "+different+" differ from neutral projectile spread";
+        }
         public static int RunScatterCases()
         {
             ResetWeaponModeScatterCache();

@@ -185,10 +185,10 @@ ui.page	СТР.
 ui.pirates	Пираты
 ui.possible_outcomes	Возможные результаты
 ui.price	ЦЕНА
-ui.trade_repricing_note	Первая -> последняя цена в партии. Пересчёт поштучный; запас может измениться к прибытию.
+ui.trade_repricing_note	Цены первой и последней единицы в партии. К прибытию цены и запасы могут измениться.
 ui.next	СЛЕД.
 ui.batch	ПАРТИЯ
-ui.trade_previous_note	СЛЕД. — следующая единица; ПАРТИЯ — итог за 5 шт. или остаток. Пересчет поштучный.
+ui.trade_previous_note	Цена следующей единицы и сумма за партию до 5 шт. Цена пересчитывается поштучно.
 ui.trade_payout	ВЫПЛАТА
 ui.trade_stock_short	ОСТАТОК
 ui.trade_all	ВСЕ
@@ -450,7 +450,7 @@ ui.mode_single_shot	Одиночный выстрел
 ui.mode_shots	Выстрелов
 ui.mode_accuracy	Точность
 ui.mode_damage	Урон
-ui.mode_scatter	Разброс
+ui.mode_scatter	Разброс в подсказке
 ui.mode_shot_delay	Интервал
 ui.mode_ammo	Патроны
 ui.mode_full_ammo_required	Нужен полный боезапас
@@ -526,17 +526,17 @@ loot.note.corpse_bonus_rolls	«Мародёр» и «Запасливость» 
 
 ui.per_roll	ЗА БРОСОК
 ui.final_chance	ИТОГО
-ui.mode_damage_per_ap_default	Урон/ОД (станд.)
+ui.mode_damage_per_ap_default	Базовый урон/ОД
 loot.note.unknown_container_rolls	? = число бросков точно не определено; общий шанс не рассчитывается.
 ui.station_production_produced_from	ПРОИЗВОДСТВО СТАНЦИЙ — ИЗ ЧЕГО
 ui.station_production_used_to_produce	ПРОИЗВОДСТВО СТАНЦИЙ — ДЛЯ ЧЕГО
-ui.station_production_note	Рецепт производства на станции. Используется, если входит в её текущий список производства.
+ui.station_production_note	Время производства зависит от условий на станции.
 ui.station_production_output	ПРОДУКТ
 ui.station_production_input	МАТЕРИАЛ
 ui.station_production_recipe	РЕЦЕПТ СТАНЦИИ
 ui.no_active_faction_reward_in_current_save	Предмет есть только в пулах наград фракций, недоступных в этом сейве.
 loot.note.enemy_bonus_separate	«Мародёр» и «Запасливость» не меняют шанс экипировки врага; они добавляют отдельные броски с трупа.
-ui.mode_critical_damage_per_ap_default	Крит. урон/ОД (станд.)
+ui.mode_critical_damage_per_ap_default	Базовый крит. урон/ОД
 ui.faction_technology_navigation_unavailable	Переход к технологиям фракции сейчас недоступен.
 ui.scavenger_mission_rewards	МУСОРЩИКИ — ШАНС ПРЕДМЕТА ПРИ УСПЕХЕ МИССИИ
 ui.rows_visible	СТРОКИ
@@ -655,7 +655,7 @@ loot.special.kind_random_pool	СЛУЧАЙНЫЙ ПУЛ
 loot.special.cond_no_extra_requirement	БЕЗ ДОП. УСЛОВИЙ
 loot.special.cond_random_start_enabled	Случайное снаряжение вкл.
 loot.special.cond_fixed_start_enabled	Случайное снаряжение выкл.
-loot.note.faction_reward_sources	Галочка = предмет есть в пуле, но не гарантирован. «Миссия/орбита» требует Tech. «Производство» = предмет есть на станции и очков награды хватает.
+loot.note.faction_reward_sources	Галочкой отмечены возможные награды. Выбор зависит от технологий фракции и репутации, а на станциях ещё и от производства и бюджета миссии.
 loot.note.starting_sources	Только при начале новой игры: фиксированный набор даёт предмет, случайный — может его содержать.
 loot.general_spawn.placement	РАЗМЕЩЕНИЕ
 loot.column.container	КОНТЕЙНЕР
@@ -715,3 +715,17 @@ ui.decay_disappears	Исчезает при порче.
 ui.decay_shelf_life_note	Указан срок хранения свежего предмета. В холодильнике порча приостановлена.
 catalog.weapon_type	Тип оружия
 catalog.weapon_throwing	Метательное оружие
+ui.recipe_duration	Базовое время производства
+ui.recipe_no_inputs	Материалы не требуются
+ui.recipe_stations	Станций с этим рецептом
+ui.recipe_needs	Требуется
+ui.recipe_blueprint	Схема
+ui.recipe_queue_full	Очередь производства заполнена
+ui.recipe_shortage	Не хватает
+ui.trade_access	Доступ к станции
+ui.trade_closed	Фракция не торгует.
+ui.trade_after_capture	Станция закрыта после захвата
+ui.trade_mission_lock	Идёт миссия
+ui.trade_min_rep	Репутация от
+ui.trade_points_short	Не хватает торговых очков
+ui.trade_proxy	Обмен с прокси недоступен

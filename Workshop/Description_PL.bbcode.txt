@@ -1,0 +1,17 @@
+[h1]Item Intelligence · Quasimorph 1.1[/h1]
+Najedź na przedmiot i naciśnij [b]F2[/b]. Jeśli kursor nie wskazuje przedmiotu, F2 otworzy katalog. Przytrzymaj [b]Alt[/b] nad ikoną przedmiotu, aby wyświetlić szczegółowy opis z gry.
+
+[list]
+[*] Przejdź z receptury do składników lub wybierz chip, aby sprawdzić, co odblokowuje. Porównaj stanowiska, wymagane umiejętności i czas produkcji.
+[*] Sprawdź pasującą amunicję i podstawowe obrażenia na punkt akcji w każdym trybie ognia. Pancerz i premie postaci wpływają na obrażenia w walce. Rozrzut pochodzi z podpowiedzi w grze.
+[*] Sprawdź pojemniki, wyposażenie wrogów i możliwe nagrody frakcji. Wybór nagród zależy od technologii i reputacji.
+[*] Porównaj szacunkowe ceny, zapasy i czas podróży. Ograniczenia handlu są widoczne osobno.
+[/list]
+
+[h2]Ustawienia i języki[/h2]
+Opcjonalne Mod Configuration Menu (MCM) pozwala zmienić klawisz i język interfejsu. Nazwy przedmiotów i wyszukiwanie według nazw korzystają z języka gry. Tryb moddera pozwala tworzyć przedmioty w bieżącej kampanii i jest domyślnie wyłączony.
+
+Polski, angielski, rosyjski, niemiecki, chiński uproszczony, hiszpański, portugalski brazylijski, francuski, japoński, koreański i turecki.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Archiwum dla Quasimorph 1.0.4 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Wesprzyj Neversalimus Mods[/url]

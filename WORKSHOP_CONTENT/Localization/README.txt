@@ -5,7 +5,7 @@ Built in: English (en.lang), Russian (ru.lang), German (de.lang), Polish (pl.lan
 Simplified Chinese (zh-Hans.lang), Spanish (es.lang), Brazilian Portuguese
 (pt-BR.lang), French (fr.lang), Japanese (ja.lang), Korean (ko.lang), and Turkish
 (tr.lang). All 11 official Quasimorph languages and TranslationTemplate.lang have
-695 keys each. Brazilian Portuguese uses the actual game
+716 keys each. Brazilian Portuguese uses the actual game
 identifier BrazilianPortugal; it does not claim European Portuguese (pt-PT).
 
 MCM language selection

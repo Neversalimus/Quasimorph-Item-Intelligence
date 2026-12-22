@@ -185,10 +185,10 @@ ui.page	PAGE
 ui.pirates	Pirates
 ui.possible_outcomes	Résultats possibles
 ui.price	PRIX
-ui.trade_repricing_note	Première -> dernière unité du lot. Le prix est recalculé par unité ; le stock peut changer avant l’arrivée.
+ui.trade_repricing_note	Prix de la première et de la dernière unité. Les prix et les stocks peuvent varier.
 ui.next	SUIVANTE
 ui.batch	LOT
-ui.trade_previous_note	SUIVANTE = prochaine unité ; LOT = total des 5 prochaines unités ou du stock restant. Prix recalculé par unité.
+ui.trade_previous_note	Prix de la prochaine unité et total pour 5 unités au plus. Calcul par unité.
 ui.trade_payout	VERSEMENT
 ui.trade_stock_short	EN STOCK
 ui.trade_all	TOUT
@@ -448,7 +448,7 @@ ui.mode_single_shot	Tir unique
 ui.mode_shots	Tirs
 ui.mode_accuracy	Précision
 ui.mode_damage	Dégâts
-ui.mode_scatter	Dispersion
+ui.mode_scatter	Dispersion affichée
 ui.mode_shot_delay	Délai
 ui.mode_ammo	Munitions
 ui.mode_full_ammo_required	Charge de munitions complète requise
@@ -520,17 +520,17 @@ ui.bonus_rolls	TIRAGES SUPPLÉMENTAIRES
 loot.note.corpse_bonus_rolls	Maraude et Économe ajoutent des tirages de butin de cadavres. Plage = nombre de tirages ; % entre parenthèses = probabilité du maximum de tirages ; FINALE = probabilité d’obtenir l’objet au moins une fois.
 ui.per_roll	PAR TIRAGE
 ui.final_chance	FINALE
-ui.mode_damage_per_ap_default	Dégâts/PA (par défaut)
+ui.mode_damage_per_ap_default	Dégâts de base/PA
 loot.note.unknown_container_rolls	? = le nombre exact de tirages est inconnu ; la probabilité totale n’est pas calculée.
 ui.station_production_produced_from	PRODUCTION DE STATION — PRODUIT À PARTIR DE
 ui.station_production_used_to_produce	PRODUCTION DE STATION — UTILISÉ POUR PRODUIRE
-ui.station_production_note	Recette de production de station. Active uniquement dans les stations dont la production actuelle l’inclut.
+ui.station_production_note	Le temps de production dépend des conditions de la station.
 ui.station_production_output	PRODUIT
 ui.station_production_input	INGRÉDIENT
 ui.station_production_recipe	RECETTE DE STATION
 ui.no_active_faction_reward_in_current_save	Cet objet figure uniquement dans les réserves de récompenses de factions indisponibles dans cette partie.
 loot.note.enemy_bonus_separate	Maraude et Économe ne modifient pas la probabilité d’équipement ennemi ; ils ajoutent des tirages distincts de butin de cadavres.
-ui.mode_critical_damage_per_ap_default	Dégâts critiques/PA (par défaut)
+ui.mode_critical_damage_per_ap_default	Dégâts crit. de base/PA
 ui.faction_technology_navigation_unavailable	Impossible d’ouvrir ici l’écran des technologies de la faction.
 ui.scavenger_mission_rewards	RÉCUPÉRATEURS — PROBA. DE L’OBJET SI LA MISSION RÉUSSIT
 ui.rows_visible	LIGNES
@@ -649,7 +649,7 @@ loot.special.kind_random_pool	RÉSERVE ALÉATOIRE
 loot.special.cond_no_extra_requirement	AUCUNE CONDITION SUPPLÉMENTAIRE
 loot.special.cond_random_start_enabled	Équipement aléatoire activé
 loot.special.cond_fixed_start_enabled	Équipement aléatoire désactivé
-loot.note.faction_reward_sources	Coche = l’objet est dans la réserve, sans être garanti. « Mission/orbite » exige de la technologie. « Production » = la station possède l’objet et assez de points de récompense.
+loot.note.faction_reward_sources	La coche indique une récompense possible selon la technologie et la réputation. En station, la production et le budget de la mission comptent aussi.
 loot.note.starting_sources	Au début d’une nouvelle partie seulement : un équipement fixe contient l’objet ; un équipement aléatoire peut le contenir.
 loot.general_spawn.placement	PLACEMENT
 loot.column.container	CONTENEUR
@@ -703,3 +703,17 @@ ui.decay_disappears	Disparaît en se dégradant.
 ui.decay_shelf_life_note	Les durées concernent les objets frais. Le réfrigérateur suspend leur dégradation.
 catalog.weapon_type	Type d’arme
 catalog.weapon_throwing	Armes de jet
+ui.recipe_duration	Temps de production de base
+ui.recipe_no_inputs	Aucun matériau requis
+ui.recipe_stations	Stations utilisant cette recette
+ui.recipe_needs	Prérequis
+ui.recipe_blueprint	Plan
+ui.recipe_queue_full	File de production pleine
+ui.recipe_shortage	Quantité manquante
+ui.trade_access	Accès à la station
+ui.trade_closed	Cette faction ne commerce pas.
+ui.trade_after_capture	Station fermée après sa capture
+ui.trade_mission_lock	Mission en cours
+ui.trade_min_rep	Réputation minimale
+ui.trade_points_short	Points de commerce insuffisants
+ui.trade_proxy	Troc impossible avec la société écran

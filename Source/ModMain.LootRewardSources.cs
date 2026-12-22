@@ -15,6 +15,35 @@ namespace ItemIntelligence
         private static long _stationProductionRewardFingerprint = long.MinValue;
         private static float _stationProductionRewardNextRefreshTime;
 
+        private static readonly Dictionary<string, long> VisibleRewardLimits =
+            new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        private static float _nextRewardRefresh;
+
+        // Watch just the factions in the open tab. No pool rescans on a
+        // reputation change, and no per-frame reflection.
+        private static long RewardLimits(string factionId)
+        {
+            object faction = ResolveFactionById(factionId);
+            int tech = GetCurrentFactionTechLevel(factionId);
+            int cap = faction == null ? -1 : GetFactionTechLevelLimit(faction);
+            return ((long)(tech + 1) << 32) | ((long)(cap + 1) << 2) |
+                (uint)(ResolveFactionAvailabilityForCurrentSave(factionId) + 1);
+        }
+
+        private static void TickRewardAvailability()
+        {
+            if (!_inspectorOpen || _applicationQuitting || VisibleRewardLimits.Count == 0 ||
+                BrowserNavigation.Tab != (int)BrowserTabId.Loot ||
+                Time.unscaledTime < _nextRewardRefresh) return;
+            _nextRewardRefresh = Time.unscaledTime + 0.75f;
+            foreach (KeyValuePair<string, long> pair in VisibleRewardLimits)
+            {
+                if (RewardLimits(pair.Key) == pair.Value) continue;
+                RenderBrowser(_inspectorItemId);
+                break;
+            }
+        }
+
         private static void ResetStationProductionRewardIndex()
         {
             StationProductionRewardFactionsByItem.Clear();
@@ -66,28 +95,12 @@ namespace ItemIntelligence
                 true);
         }
 
+        // Build potential routes just like Factions. GetTradeItems' last argument
+        // is lockByReputation. The live cap is applied at display time only.
         private static IEnumerable InvokeFactionRewardTradeItems(
-            object runtimeFaction,
-            int techLevel,
-            object categoryValue)
+            object runtimeFaction, int techLevel, object categoryValue)
         {
-            if (runtimeFaction == null || categoryValue == null ||
-                _factionGetTradeItemsMethod == null || _factionDropCollection == null)
-                return null;
-
-            try
-            {
-                // MissionFactory / OrbitEventScenario call the 3-arg wrapper, which passes
-                // Faction.CurrentTechLevel into this exact 4-arg overload. We intentionally
-                // use the explicit-tech overload at maxTech to build potential T+ membership,
-                // while preserving vanilla reward-mode=true semantics.
-                object raw = _factionGetTradeItemsMethod.Invoke(
-                    _factionDropCollection,
-                    new object[] { runtimeFaction, techLevel, categoryValue, true });
-                if (raw is string) return null;
-                return raw as IEnumerable;
-            }
-            catch { return null; }
+            return InvokeFactionTradeItems(runtimeFaction, techLevel, categoryValue);
         }
 
         private static void BuildFactionMissionRewardPoolSources()
@@ -158,10 +171,9 @@ namespace ItemIntelligence
                         if (++scanned > 4096) break;
                         if (record == null) continue;
 
-                        int tech = 0;
-                        int parsedTech;
-                        if (TryToInt(GetMember(record, "TechLevel"), out parsedTech))
-                            tech = Math.Max(0, parsedTech);
+                        int tech;
+                        if (!TryToInt(GetMember(record, "TechLevel"), out tech) || tech < 0)
+                            continue;
 
                         foreach (string itemId in ExtractStableStringSet(
                             GetMember(record, "ContentIds")))
