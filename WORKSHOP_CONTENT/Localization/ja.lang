@@ -726,3 +726,10 @@ ui.trade_mission_lock	ミッション進行中
 ui.trade_min_rep	必要な評判
 ui.trade_points_short	取引ポイント不足
 ui.trade_proxy	傀儡企業とは物々交換できません
+ui.trade_rep_now	評判 {0} / 必要 {1}
+ui.trade_rep_detail	現在の評判 {0}、必要な評判 {1} 以上
+ui.trade_buy_blocked	購入不可
+ui.trade_sell_blocked	売却不可
+ui.trade_shuttle_limit	{0} · 物々交換不可
+ui.trade_limits	取引条件
+ui.trade_keys	[上/下] [LB/RB] 取引条件

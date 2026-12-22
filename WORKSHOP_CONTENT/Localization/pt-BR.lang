@@ -726,3 +726,10 @@ ui.trade_mission_lock	Missão em andamento
 ui.trade_min_rep	Reputação mínima
 ui.trade_points_short	Pontos de comércio insuficientes
 ui.trade_proxy	Sem troca com sua corporação proxy
+ui.trade_rep_now	Rep. {0} / mín. {1}
+ui.trade_rep_detail	Reputação {0}, mínimo {1}
+ui.trade_buy_blocked	Compra indisponível
+ui.trade_sell_blocked	Venda indisponível
+ui.trade_shuttle_limit	{0} · sem troca
+ui.trade_limits	Condições
+ui.trade_keys	[Cima/baixo] [LB/RB] Condições

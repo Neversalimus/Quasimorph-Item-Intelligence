@@ -14,6 +14,7 @@ namespace ItemIntelligence
             EnsureTradeStateDependencies();
             if (SpaceObjectRecordsById.Count == 0) BuildSpaceObjectIndex();
             if (!string.Equals(_marketItemId, itemId, StringComparison.OrdinalIgnoreCase)) StartMarketScan(itemId);
+            else if (TradeQuoteOwnerChanged()) StartMarketScan(itemId, true);
 
             PrepareTradePresentationEntries();
             MarkTradeMissionCountdownUiRendered();
@@ -52,7 +53,6 @@ namespace ItemIntelligence
                         if (exact103Pricing) AddTradeStationCard103(entry, false);
                         else AddTradeStationCardCompat(entry, false);
                     }
-                    AddTradeRestrictions(entry, false);
                 }
             }
 
@@ -80,7 +80,6 @@ namespace ItemIntelligence
                         if (exact103Pricing) AddTradeStationCard103(entry, true);
                         else AddTradeStationCardCompat(entry, true);
                     }
-                    AddTradeRestrictions(entry, true);
                 }
             }
 
@@ -109,9 +108,10 @@ namespace ItemIntelligence
             string middleLine = stationBuys ? FormatTradeSellBatchCard(total, quantity) : FormatTradeBuyBatchCard(total, quantity, entry.Stock);
             string travelMissionLine = Ui("ui.travel") + ": " + SafeTradeText(GetTradeTravelDisplay(entry)) + "\n" + Ui("ui.mission") + ": " + SafeTradeText(GetTradeMissionDisplay(entry));
 
-            BrowserLines.Add(BrowserLine.TradeStationCard103(
-                entry.Label, priceLine, middleLine, travelMissionLine, entry.SpaceObjectId,
-                entry.OwnerFactionId, entry.OwnerRelation, entry.MissionArrivalState));
+            TradeRowInfo row = new TradeRowInfo(entry, stationBuys);
+            AddTradeRow(row, BrowserLine.TradeStationCard103(
+                entry.Label, row.Label(priceLine, true), middleLine, travelMissionLine, entry.SpaceObjectId,
+                entry.OwnerFactionId, row.Relation, entry.MissionArrivalState));
         }
 
         private static void AddTradeStationTable103(LiveMarketEntry entry, bool stationBuys)
@@ -120,9 +120,10 @@ namespace ItemIntelligence
             int? total = stationBuys ? entry.StationBuyBatchPrice : entry.StationSellBatchPrice;
             int quantity = stationBuys ? entry.StationBuyBatchQuantity : entry.StationSellBatchQuantity;
             string stock = !stationBuys && entry.Stock.HasValue ? entry.Stock.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
-            BrowserLines.Add(BrowserLine.TradeStation(
-                entry.Label, next.HasValue ? next.Value.ToString(CultureInfo.InvariantCulture) : "?", FormatTradeTableBatch(total, quantity), stock,
-                GetTradeMissionDisplay(entry), entry.SpaceObjectId, entry.OwnerFactionId, entry.OwnerRelation, entry.MissionArrivalState, GetTradeTravelDisplay(entry)));
+            TradeRowInfo row = new TradeRowInfo(entry, stationBuys);
+            AddTradeRow(row, BrowserLine.TradeStation(
+                row.Label(entry.Label, false), next.HasValue ? next.Value.ToString(CultureInfo.InvariantCulture) : "?", FormatTradeTableBatch(total, quantity), stock,
+                GetTradeMissionDisplay(entry), entry.SpaceObjectId, entry.OwnerFactionId, row.Relation, entry.MissionArrivalState, GetTradeTravelDisplay(entry)));
         }
 
         private static string FormatTradeTableBatch(int? total, int quantity)
@@ -136,10 +137,11 @@ namespace ItemIntelligence
         {
             int? price = stationBuys ? entry.StationBuyPrice : entry.StationSellPrice;
             string stock = !stationBuys && entry.Stock.HasValue ? entry.Stock.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
-            BrowserLines.Add(BrowserLine.TradeStation(
-                entry.Label, price.HasValue ? price.Value.ToString(CultureInfo.InvariantCulture) : "?", stock,
+            TradeRowInfo row = new TradeRowInfo(entry, stationBuys);
+            AddTradeRow(row, BrowserLine.TradeStation(
+                row.Label(entry.Label, false), price.HasValue ? price.Value.ToString(CultureInfo.InvariantCulture) : "?", stock,
                 GetTradeMissionDisplay(entry), GetTradeTravelDisplay(entry), entry.SpaceObjectId,
-                entry.OwnerFactionId, entry.OwnerRelation, entry.MissionArrivalState));
+                entry.OwnerFactionId, row.Relation, entry.MissionArrivalState));
         }
 
         private static string FormatTradePriceRange(int? first, int? last)

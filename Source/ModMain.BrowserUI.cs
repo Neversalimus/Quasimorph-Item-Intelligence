@@ -565,6 +565,7 @@ namespace ItemIntelligence
 
                 bool searchFocused = !_browserCatalogOpen && _browserSearchInput != null && _browserSearchInput.isFocused;
                 UpdateBrowserSearchNavigation(searchFocused);
+                TickTradeFocus();
                 if (_browserCatalogOpen)
                 {
                     if (Input.GetKeyDown(KeyCode.PageUp)) ScrollBrowserCatalogRows(-(BrowserCatalogVisibleRows - 1));
@@ -810,6 +811,8 @@ namespace ItemIntelligence
             ResetOverviewShipCargo();
             ClearBrowserNativeTooltipMoreTarget(null);
             _inspectorOpen = false;
+            ResetTradeFocus();
+            ClearTradeRows();
             _inspectorItemId = string.Empty;
             _browserPreviewLiveItem = null;
             BrowserNavigation.Close();

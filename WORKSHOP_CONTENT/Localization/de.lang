@@ -730,3 +730,10 @@ ui.trade_mission_lock	Mission läuft
 ui.trade_min_rep	Mindestruf
 ui.trade_points_short	Zu wenig Handelspunkte
 ui.trade_proxy	Kein Tausch mit der eigenen Proxy-Organisation
+ui.trade_rep_now	Ruf {0} / mind. {1}
+ui.trade_rep_detail	Ruf {0}, mindestens {1} nötig
+ui.trade_buy_blocked	Kauf nicht möglich
+ui.trade_sell_blocked	Verkauf nicht möglich
+ui.trade_shuttle_limit	{0} · kein Tausch
+ui.trade_limits	Bedingungen
+ui.trade_keys	[Auf/Ab] [LB/RB] Handelsbedingungen

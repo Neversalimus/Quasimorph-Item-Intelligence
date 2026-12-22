@@ -85,6 +85,7 @@ namespace ItemIntelligence
 
         private static void ResetTradeMenuSessionState()
         {
+            ClearTradeRows();
             _marketResolveAttempted = false;
             _stationsState = null;
             _stationSystem = null;
@@ -190,6 +191,7 @@ namespace ItemIntelligence
             long refreshStarted = TradePerfTimestamp();
             TickTradeTravelTimeRefreshSafe();
             TickTradeMissionCountdownUiRefresh();
+            TickTradeAccess();
             TickStateServiceResolver();
             RecordTradePerformance(TradePerfStage.Refresh, refreshStarted);
             if (_marketEmptyRetryCooldown > 0) _marketEmptyRetryCooldown--;

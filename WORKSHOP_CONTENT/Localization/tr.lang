@@ -726,3 +726,10 @@ ui.trade_mission_lock	Görev sürüyor
 ui.trade_min_rep	Gereken itibar
 ui.trade_points_short	Ticaret puanı yetersiz
 ui.trade_proxy	Vekil şirketinizle takas yapılamaz
+ui.trade_rep_now	İtibar {0} / en az {1}
+ui.trade_rep_detail	Mevcut itibar {0}, en az {1} gerekli
+ui.trade_buy_blocked	Satın alınamaz
+ui.trade_sell_blocked	Satılamaz
+ui.trade_shuttle_limit	{0} · takas yapılamaz
+ui.trade_limits	Koşullar
+ui.trade_keys	[Yukarı/aşağı] [LB/RB] Ticaret koşulları

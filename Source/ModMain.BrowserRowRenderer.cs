@@ -49,12 +49,14 @@ namespace ItemIntelligence
                 PrepareBrowserRowForRender(ref context);
                 RenderBrowserRowContent(ref context);
                 ApplyBrowserRowFinalStyle(ref context);
+                if (_tradeHasLimits) FitTradeBadge(line, left);
                 FitBrowserRowText(ref context);
                 CaptureBrowserRowRenderStamp(i, line, renderLanguage);
             }
 
             UpdateBrowserRowScrollChrome(total);
             EndBrowserRowRenderReusePass();
+            if (BrowserNavigation.Tab == (int)BrowserTabId.Trade) RefreshTradeFocus();
         }
     }
 }

@@ -306,6 +306,7 @@ namespace ItemIntelligence
 
                 rowButton.onClick.AddListener(delegate { HandleBrowserRowClick(capturedRow); });
                 BrowserRowButtons[i] = rowButton;
+                row.AddComponent<TradeRowFocus>().Slot = capturedRow;
                 AttachBrowserWeaponModeTooltipTarget(row);
 
                 GameObject iconGo = new GameObject("Icon");
@@ -1050,6 +1051,8 @@ namespace ItemIntelligence
             else SetBrowserTextIfChanged(_browserStatsText, string.Empty);
             UpdateBrowserTradeLayoutControls();
 
+            ClearTradeRows();
+            if (!measureTrade) ResetTradeFocus();
             BrowserLines.Clear();
             VisibleRewardLimits.Clear();
             _watchRecipeStations = false;
@@ -1096,6 +1099,7 @@ namespace ItemIntelligence
                     break;
             }
 
+            if (measureTrade) ShowTradeKeys();
             WrapBrowserNoteRows();
             if (BrowserLinesNeedRecipeContextUi()) EnsureBrowserRecipeContextUi();
 

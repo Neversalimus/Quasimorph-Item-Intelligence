@@ -51,8 +51,8 @@ foreach ($spec in $internationalLanguageSpecs) {
 }
 
 $internationalEnglish = $internationalMaps['EN']
-if ($internationalEnglish.Count -ne 725) {
-    throw "international localization key count drifted: $($internationalEnglish.Count), expected 725"
+if ($internationalEnglish.Count -ne 732) {
+    throw "international localization key count drifted: $($internationalEnglish.Count), expected 732"
 }
 foreach ($name in @($internationalMaps.Keys | Where-Object { $_ -ne 'EN' })) {
     $map = $internationalMaps[$name]

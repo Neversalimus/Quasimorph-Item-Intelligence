@@ -197,9 +197,9 @@ namespace ItemIntelligence
                 bool saved=owner.Record.CanBeTraded;
                 owner.Record.CanBeTraded=false;
                 BrowserLines.Clear();
-                AddTradeRestrictions(new(source.Id,source.OwnerFactionId,10),false);
+                var access=ReadTradeAccess(new(source.Id,source.OwnerFactionId,10),false);
                 AddCurrentRecipeStations("factory_CR");
-                Check(BrowserLines.Contains("ui.trade_closed") && BrowserLines.Any(x=>x.StartsWith("station/"+name+"=")),
+                Check(access.Limits==TradeLimit.Closed && BrowserLines.Any(x=>x.StartsWith("station/"+name+"=")),
                     "current receipt does not grant trading rights "+name);
                 owner.Record.CanBeTraded=saved;
             }

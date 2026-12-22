@@ -738,3 +738,10 @@ ui.trade_mission_lock	Идёт миссия
 ui.trade_min_rep	Репутация от
 ui.trade_points_short	Не хватает торговых очков
 ui.trade_proxy	Обмен с вашей прокси-корпорацией недоступен
+ui.trade_rep_now	Реп. {0} / мин. {1}
+ui.trade_rep_detail	Репутация {0}, минимум {1}
+ui.trade_buy_blocked	Покупка недоступна
+ui.trade_sell_blocked	Продажа недоступна
+ui.trade_shuttle_limit	{0} · нет обмена
+ui.trade_limits	Условия
+ui.trade_keys	[Вверх/вниз] [LB/RB] Условия сделки

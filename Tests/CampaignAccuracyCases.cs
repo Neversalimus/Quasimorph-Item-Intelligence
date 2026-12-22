@@ -184,7 +184,7 @@ namespace ItemIntelligence
             public static StationStatus status = StationStatus.Peaceful;
             public static StationStatus GetStationStatus(Missions m,Factions f,SpaceTime t,Station s) => status;
         }
-        private sealed record LiveMarketEntry(string StationId,string OwnerFactionId,int? StationSellPrice);
+        private sealed record LiveMarketEntry(string StationId,string OwnerFactionId,int? StationSellPrice, int OwnerRelation=0, string Label="");
         private static object _stationsState = new Stations(), _factionsState = new Factions();
         private static object _tradeSpaceTimeState = new SpaceTime(), _tradeMissionsState = new Missions();
 
@@ -391,25 +391,30 @@ namespace ItemIntelligence
         {
             var f=(Faction)ResolveFactionById("AnCom");
             var entry=new LiveMarketEntry("control","AnCom",20);
+            Check(Data.Global.TradeMinReputationToBuy==0 && Data.Global.TradeMinReputationToSell==0 &&
+                Data.Global.TradeMinReputationToExchange==-35,"baseline fixture");
             foreach(var rep in new[]{-36,-35,-10,-1,0,1})
             foreach(var flag in new[]{false,true})
             foreach(var buys in new[]{false,true})
             {
                 f.PlayerReputation=rep; ship.TradeShuttleContraband=flag;
-                BrowserLines.Clear(); AddTradeRestrictions(entry,buys);
-                Check(BrowserLines.Contains("ui.trade_min_rep 0")== (rep<0),"direct trade "+rep);
-                Check(BrowserLines.Any(x=>x.EndsWith("ui.trade_min_rep -35"))==(buys&&rep< -35&&!flag),"shuttle "+rep);
+                BrowserLines.Clear();
+                var a=ReadTradeAccess(entry,buys);
+                Check(a.Has(TradeLimit.Reputation)==(rep<0) && a.Minimum==0,"direct trade "+rep);
+                Check(a.Has(TradeLimit.ShuttleReputation)==(buys&&rep< -35&&!flag),"shuttle "+rep);
+                Check(BrowserLines.Count==0,"access checks must not append notes");
             }
-            f.Record.CanBeTraded=false;BrowserLines.Clear();AddTradeRestrictions(entry,false);
-            Check(BrowserLines.Single()=="ui.trade_closed","nontrading owner");
-            f.Record.CanBeTraded=true;f.PlayerTradePoints=19;BrowserLines.Clear();AddTradeRestrictions(entry,false);
-            Check(BrowserLines.Single()=="ui.trade_points_short","trade wallet");
-            f.PlayerTradePoints=20;BrowserLines.Clear();AddTradeRestrictions(entry,false);
-            Check(BrowserLines.Count==0,"exact wallet");
-            ship.proxy.ProxyFactionId=f.Id;BrowserLines.Clear();AddTradeRestrictions(entry,true);
-            Check(BrowserLines.Single().EndsWith("ui.trade_proxy"),"proxy exclusion");
-            _compatAssemblySha256="unknown"; BrowserLines.Clear();AddTradeRestrictions(entry,false);
-            Check(BrowserLines.Single().EndsWith("ui.state_unknown"),"unverified contract");
+            f.Record.CanBeTraded=false;
+            Check(ReadTradeAccess(entry,false).Limits==TradeLimit.Closed,"nontrading owner");
+            f.Record.CanBeTraded=true; f.PlayerTradePoints=19;
+            Check(ReadTradeAccess(entry,false).Limits==TradeLimit.Points,"trade wallet");
+            f.PlayerTradePoints=20;
+            Check(ReadTradeAccess(entry,false).Limits==TradeLimit.None,"exact wallet");
+            ship.proxy.ProxyFactionId=f.Id;
+            var proxy=ReadTradeAccess(entry,true);
+            Check(proxy.Limits==TradeLimit.Proxy && proxy.ColorRelation(0)==0,"only shuttle barter is blocked");
+            _compatAssemblySha256="unknown";
+            Check(ReadTradeAccess(entry,false).Limits==TradeLimit.Unknown,"unverified contract");
         }
 
         public static string CrossCheckModes(string[] tsv)

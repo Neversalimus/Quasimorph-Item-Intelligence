@@ -116,7 +116,7 @@ namespace ItemIntelligence
                 EnsureExternalUiTranslations();
                 Verify(GetLanguageSignature() == languages[i, 0], "exact game metadata " + languages[i, 0]);
                 Verify(UiText.FileName == languages[i, 1], "Auto file " + languages[i, 0]);
-                Verify(UiText.ActiveCount == 725, "complete language " + languages[i, 0]);
+                Verify(UiText.ActiveCount == 732, "complete language " + languages[i, 0]);
                 string heading=Ui("ui.station_production_used_to_produce");
                 string[] recipeWords={"recipes","рецепт","rezept","przepis","配方","receta","receita","recette","レシピ","제작법","tarif"};
                 Verify(heading.IndexOf(recipeWords[i], StringComparison.OrdinalIgnoreCase)>=0,

@@ -726,3 +726,10 @@ ui.trade_mission_lock	Mission en cours
 ui.trade_min_rep	Réputation minimale
 ui.trade_points_short	Points de commerce insuffisants
 ui.trade_proxy	Troc impossible avec votre société de proximité
+ui.trade_rep_now	Rép. {0} / min. {1}
+ui.trade_rep_detail	Réputation {0}, minimum requis {1}
+ui.trade_buy_blocked	Achat impossible
+ui.trade_sell_blocked	Vente impossible
+ui.trade_shuttle_limit	{0} · troc impossible
+ui.trade_limits	Conditions
+ui.trade_keys	[Haut/bas] [LB/RB] Conditions

@@ -34,9 +34,10 @@ namespace ItemIntelligence
                 : Ui("ui.trade_stock_short") + " " + (entry.Stock.HasValue ? entry.Stock.Value.ToString(CultureInfo.InvariantCulture) : "—");
             string travelMissionLine = Ui("ui.travel") + ": " + SafeTradeText(GetTradeTravelDisplay(entry)) + "\n" + Ui("ui.mission") + ": " + SafeTradeText(GetTradeMissionDisplay(entry));
 
-            BrowserLines.Add(BrowserLine.TradeStationCard103(
-                entry.Label, priceLine, middleLine, travelMissionLine, entry.SpaceObjectId,
-                entry.OwnerFactionId, entry.OwnerRelation, entry.MissionArrivalState));
+            TradeRowInfo row = new TradeRowInfo(entry, stationBuys);
+            AddTradeRow(row, BrowserLine.TradeStationCard103(
+                entry.Label, row.Label(priceLine, true), middleLine, travelMissionLine, entry.SpaceObjectId,
+                entry.OwnerFactionId, row.Relation, entry.MissionArrivalState));
         }
     }
 }

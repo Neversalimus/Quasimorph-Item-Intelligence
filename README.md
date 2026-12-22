@@ -4,7 +4,7 @@
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Quasimorph 1.0.4 archive](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) · [Changelog](CHANGELOG.md)
 
-This branch targets **Item Intelligence 1.8.0.3** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.3.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
+This branch targets **Item Intelligence 1.8.0.4** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.4.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
 
 The catalog accepts translated weapon classes, built-in perks and combined filters such as `weapon:AssaultRifle perk:suppressor`. Press F2 over a chip to see its result in the preview tooltip. To browse possible results, open the chip type from the catalog or select a chip icon in Recipes. Esc closes the browser without triggering Back in the underlying screen.
 
@@ -34,7 +34,7 @@ For diagnostics, enable **MCM → Logging → Verbose logging** and check `Playe
 - Upgrade material uses and clickable equipment targets, separate from finite ship-research totals.
 - Spoilage results and sources, including food and perishable quasimorph equipment, with shelf lives for fresh items.
 - Live station trade information, stock-sensitive prices and batch totals on supported game builds, with direct navigation to the starmap.
-- Cards and table layouts for Trade, selectable inside the tab.
+- Trade cards and tables show restrictions beside the station. Hover over the row or use Up/Down (LB/RB on Xbox controllers) to read the details. Click the station to open the map.
 - Loot sources grouped by containers, enemies, faction rewards, mission pools and special sources.
 - Container chance estimates and a loot-modifier calculator for Marauder, Thrift and Field Medic.
 - Enemy implant sources that account for body slots, tissue compatibility, preset implants and socket competition.
@@ -62,7 +62,7 @@ The **On ship** row in Overview counts the inspected item across cargo tabs, the
 
 ## Languages
 
-Each translation has 725 keys. The 11 supported languages are English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
+Each translation has 732 keys. The 11 supported languages are English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
 
 Choose **Auto (Game)** in MCM to follow Quasimorph's language, or select a language for Item Intelligence separately. Item, enemy, faction and location names—and searches for those names—continue to follow the game language. The browser updates after saving settings; MCM captions refresh after restarting the game.
 

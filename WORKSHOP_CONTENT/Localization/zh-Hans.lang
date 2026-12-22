@@ -730,3 +730,10 @@ ui.trade_mission_lock	任务进行中
 ui.trade_min_rep	最低声望
 ui.trade_points_short	交易点数不足
 ui.trade_proxy	无法与代理公司易货
+ui.trade_rep_now	声望 {0} / 最低 {1}
+ui.trade_rep_detail	当前声望 {0}，至少需要 {1}
+ui.trade_buy_blocked	无法购买
+ui.trade_sell_blocked	无法出售
+ui.trade_shuttle_limit	{0} · 无法易货
+ui.trade_limits	交易条件
+ui.trade_keys	[上/下] [LB/RB] 交易条件

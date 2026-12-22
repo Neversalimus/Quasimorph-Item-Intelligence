@@ -730,3 +730,10 @@ ui.trade_mission_lock	Trwa misja
 ui.trade_min_rep	Minimalna reputacja
 ui.trade_points_short	Za mało punktów handlu
 ui.trade_proxy	Brak wymiany z firmą pośredniczącą
+ui.trade_rep_now	Reputacja {0} / min. {1}
+ui.trade_rep_detail	Reputacja {0}, wymagane minimum {1}
+ui.trade_buy_blocked	Zakup niedostępny
+ui.trade_sell_blocked	Sprzedaż niedostępna
+ui.trade_shuttle_limit	{0} · brak wymiany
+ui.trade_limits	Warunki
+ui.trade_keys	[Góra/dół] [LB/RB] Warunki handlu
