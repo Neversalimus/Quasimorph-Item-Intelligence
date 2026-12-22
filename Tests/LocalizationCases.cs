@@ -116,7 +116,17 @@ namespace ItemIntelligence
                 EnsureExternalUiTranslations();
                 Verify(GetLanguageSignature() == languages[i, 0], "exact game metadata " + languages[i, 0]);
                 Verify(UiText.FileName == languages[i, 1], "Auto file " + languages[i, 0]);
-                Verify(UiText.ActiveCount == 724, "complete language " + languages[i, 0]);
+                Verify(UiText.ActiveCount == 725, "complete language " + languages[i, 0]);
+                string heading=Ui("ui.station_production_used_to_produce");
+                string[] recipeWords={"recipes","рецепт","rezept","przepis","配方","receta","receita","recette","レシピ","제작법","tarif"};
+                Verify(heading.IndexOf(recipeWords[i], StringComparison.OrdinalIgnoreCase)>=0,
+                    "reverse heading also applies to recipes without products "+languages[i,0]);
+                if(languages[i,0]=="Korean")
+                    Verify(!Ui("ui.station_consumption").Contains("재료만") &&
+                        Ui("ui.station_consumption").Contains("아이템은 생산하지"), "no exclusive resource claim");
+                Verify(!string.IsNullOrEmpty(Ui("ui.recipe_source_loading")) &&
+                    Ui("ui.recipe_source_loading") != Ui("ui.state_unknown") &&
+                    Ui("ui.recipe_source_loading") != Ui("ui.recipe_not_learned"), "pending is not absent or locked");
                 Verify(!string.IsNullOrEmpty(Ui("ui.recipe_not_learned")) &&
                     Ui("ui.recipe_not_learned") != Ui("ui.recipe_source") &&
                     Ui("ui.recipe_not_learned") != Ui("ui.state_unknown"),"condition and source are distinct");

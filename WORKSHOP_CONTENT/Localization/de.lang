@@ -525,7 +525,7 @@ ui.final_chance	GESAMT
 ui.mode_damage_per_ap_default	Basisschaden/AP
 loot.note.unknown_container_rolls	? = Die Wurfzahl ist nicht exakt bekannt; die Gesamtchance wird nicht berechnet.
 ui.station_production_produced_from	Hergestellt aus
-ui.station_production_used_to_produce	Verwendet für
+ui.station_production_used_to_produce	In Stationsrezepten verwendet
 ui.station_production_note	Die Produktionszeit hängt von den Bedingungen auf der Station ab.
 ui.station_production_output	Produkte
 ui.station_production_input	Materialien
@@ -713,6 +713,7 @@ ui.recipe_stations	Stationen mit diesem Rezept
 ui.recipe_needs	Benötigt
 ui.recipe_not_learned	Rezept nicht erlernt
 ui.recipe_source	Rezeptquelle
+ui.recipe_source_loading	Wird geladen…
 ui.full_stack	1 voller Stapel
 ui.grant_packs	Munitionspakete
 ui.on_enemy	zu Beginn

@@ -108,12 +108,13 @@ namespace ItemIntelligence
                     _browserViewport=CalculateBrowserViewport(width,height,wide,150,false);
                     ShowInterfaceIcons=glyphs;
                     foreach(string key in new[]{"ui.recipe_needs","ui.recipe_source","ui.recipe_stations",
-                        "ui.recipe_duration","ui.recipe_not_learned","ui.trade_proxy","ui.recipe_queue_full","ui.grant_packs"})
+                        "ui.recipe_source_loading","ui.recipe_duration",
+                        "ui.recipe_not_learned","ui.trade_proxy","ui.recipe_queue_full","ui.grant_packs"})
                     {
                         bool chip=key=="ui.recipe_source";
                         string value=key=="ui.recipe_needs"?rank:values[key];
                         TMP_Text left=new TMP_Text {fontSize=18f,fontStyle=FontStyles.Bold,
-                            text=chip?new string('W',42):values["ui.recipe_needs"]};
+                            text=chip?new string('W',42):values[key=="ui.recipe_source_loading"?"ui.recipe_source":"ui.recipe_needs"]};
                         TMP_Text right=new TMP_Text {fontSize=16f,text=value};
                         var context=new BrowserRowRenderContext { Left=left, Right=right, LeftRt=left.rectTransform,
                             RightRt=right.rectTransform,Line=chip?BrowserLine.RecipeChipSource("low_chip",value,"stationary_turret"):
@@ -131,6 +132,18 @@ namespace ItemIntelligence
                                 right.GetPreferredValues(rank,4096f,4096f).x,"unabridged rank "+lang);
                         if(chip) CheckReadability(context.Line.Action.Payload=="low_chip" &&
                             context.Line.ChipUnlockId=="stationary_turret","source chip binding");
+                    }
+                    foreach(string title in new[]{"ui.station_production_used_to_produce","ui.station_production_produced_from"})
+                    {
+                        string caption=values[title]+"  /  101";
+                        var label=new TMP_Text {fontSize=17f,fontStyle=FontStyles.Bold,text=caption};
+                        label.rectTransform.sizeDelta=new Vector2(
+                            BrowserColumnCoordinate(BrowserFullNoteWidth,_browserViewport.Width),37f);
+                        var row=new BrowserRowRenderContext {Line=BrowserLine.FullSection(caption),
+                            Left=label,LeftRt=label.rectTransform};
+                        FitBrowserRowText(ref row);
+                        CheckReadability(row.Line.RowKind==BrowserRowKind.FullSection && label.text==caption &&
+                            BrowserRunWidth(label)<=label.rectTransform.sizeDelta.x,"full station heading "+lang);
                     }
                     var table=new TMP_Text {fontSize=14.5f,text="IbsaPrison\n"+values["ui.mission_defend"]};
                     FitBrowserCell(table,BrowserRunWidth(table));

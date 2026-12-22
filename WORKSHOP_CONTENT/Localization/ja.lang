@@ -523,7 +523,7 @@ ui.final_chance	合計
 ui.mode_damage_per_ap_default	基本ダメージ/AP
 loot.note.unknown_container_rolls	? は抽選回数が不明なため、合計確率を計算できないことを示します。
 ui.station_production_produced_from	生産に必要な素材
-ui.station_production_used_to_produce	これで作れるもの
+ui.station_production_used_to_produce	この素材を使うステーションのレシピ
 ui.station_production_note	生産時間はステーションの状況によって変わります。
 ui.station_production_output	生産物
 ui.station_production_input	素材
@@ -709,6 +709,7 @@ ui.recipe_stations	このレシピがあるステーション
 ui.recipe_needs	必要条件
 ui.recipe_not_learned	レシピ未習得
 ui.recipe_source	レシピの入手先
+ui.recipe_source_loading	読み込み中…
 ui.full_stack	1スタック（最大数）
 ui.grant_packs	弾薬パック
 ui.on_enemy	出現時

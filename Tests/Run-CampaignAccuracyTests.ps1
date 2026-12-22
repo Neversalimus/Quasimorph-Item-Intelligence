@@ -20,6 +20,7 @@ function Get-QiiCampaignMember([string]$file, [string]$name) {
 # Compile unmodified production declarations against small 1.1 API stand-ins.
 # Files are local game table exports. No Unity process or save data is used.
 $parts = [ordered]@{
+    Ammo = 'RecipeChipSourcesReady RecipeChipSourcesPending'
     Runtime = 'DisassemblyOutput RecipeDef RecipeUse AddToList FactionTechUnlock FactionRewardView'
     CoreIndexes = 'UsedInRecipes CraftedFromRecipes RecipesById KnownItemIds BuildRecipeIndex BuildStationProductionIndex'
     DataAccess = 'ExtractItemQuantities ExtractItemQuantitiesInto ExtractSingleItemQuantity AddQuantity'

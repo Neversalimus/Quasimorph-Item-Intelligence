@@ -7,8 +7,16 @@ namespace ItemIntelligence
     {
         internal readonly string ItemId, RecipeUnlockId;
         internal readonly int Tab, ScrollOffset;
-        internal BrowserNavigationSnapshot(string itemId, int tab, int scrollOffset, string recipeUnlockId = "")
+        // Only an explicit Back entry can recover the physical F2 item. A
+        // history entry must not keep an item alive across storage changes.
+        private readonly WeakReference origin;
+        internal object LiveOrigin { get { return origin == null ? null : origin.Target; } }
+
+        internal BrowserNavigationSnapshot(string itemId, int tab, int scrollOffset, string recipeUnlockId = "",
+            object liveOrigin = null)
         {
+            if (liveOrigin != null && string.IsNullOrEmpty(recipeUnlockId))
+                origin = new WeakReference(liveOrigin);
             ItemId = itemId ?? string.Empty;
             RecipeUnlockId = recipeUnlockId ?? string.Empty;
             Tab = tab;
@@ -81,10 +89,10 @@ namespace ItemIntelligence
             SetScrollOffset(Math.Min(ScrollOffset, Math.Max(0, rowCount - visibleRows)));
         }
 
-        internal void Push(string itemId)
+        internal void Push(string itemId, object liveOrigin = null)
         {
             if (string.IsNullOrEmpty(itemId)) return;
-            history.Add(new BrowserNavigationSnapshot(itemId, Tab, ScrollOffset, RecipeUnlockId));
+            history.Add(new BrowserNavigationSnapshot(itemId, Tab, ScrollOffset, RecipeUnlockId, liveOrigin));
             if (history.Count > historyLimit) history.RemoveAt(0);
         }
 

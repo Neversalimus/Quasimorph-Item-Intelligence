@@ -529,7 +529,7 @@ ui.final_chance	ИТОГО
 ui.mode_damage_per_ap_default	Базовый урон/ОД
 loot.note.unknown_container_rolls	? = число бросков точно не определено; общий шанс не рассчитывается.
 ui.station_production_produced_from	Производится из
-ui.station_production_used_to_produce	Используется для
+ui.station_production_used_to_produce	Используется в рецептах станций
 ui.station_production_note	Время производства зависит от условий на станции.
 ui.station_production_output	Результат
 ui.station_production_input	Материалы
@@ -721,6 +721,7 @@ ui.recipe_stations	Станции с рецептом
 ui.recipe_needs	Требуется
 ui.recipe_not_learned	Рецепт не изучен
 ui.recipe_source	Источник рецепта
+ui.recipe_source_loading	Загрузка…
 ui.full_stack	1 полный стак
 ui.grant_packs	упаковки патронов
 ui.on_enemy	при появлении

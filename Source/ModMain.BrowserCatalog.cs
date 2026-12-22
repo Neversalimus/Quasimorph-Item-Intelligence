@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using MGSC;
 
 namespace ItemIntelligence
 {
@@ -148,7 +149,7 @@ namespace ItemIntelligence
 
         private static void PushBrowserNavigationState()
         {
-            BrowserNavigation.Push(_inspectorItemId);
+            BrowserNavigation.Push(_inspectorItemId, _browserPreviewLiveItem);
         }
 
         private static bool NavigateBrowserToItem(string itemId, bool resetToOverview, string source, string recipeUnlockId = "")
@@ -159,10 +160,15 @@ namespace ItemIntelligence
             float navigationStarted = Time.realtimeSinceStartup;
             bool changed = !string.Equals(_inspectorItemId, itemId, StringComparison.OrdinalIgnoreCase);
             bool wasLandingContext = BrowserNavigation.Tab == (int)BrowserTabId.Overview;
-            if (changed) PushBrowserNavigationState();
+            bool previewChanged = _browserPreviewLiveItem != null ||
+                !string.Equals(BrowserNavigation.RecipeUnlockId, recipeUnlockId ?? string.Empty, StringComparison.Ordinal);
+            if (changed || previewChanged) PushBrowserNavigationState();
 
             CloseBrowserCatalog();
             HideBrowserPreviewTooltip();
+            // Even a same-ID catalog, favorite or search result means a type,
+            // not the instance that was under the pointer on the original F2.
+            _browserPreviewLiveItem = null;
             _inspectorItemId = itemId;
             BrowserNavigation.StartItem(resetToOverview || (changed && wasLandingContext)
                 ? (int)ResolveAdaptiveEntryTab(itemId) : BrowserNavigation.Tab, recipeUnlockId);
@@ -192,6 +198,8 @@ namespace ItemIntelligence
                 CloseBrowserCatalog();
                 HideBrowserPreviewTooltip();
                 _inspectorItemId = snapshot.ItemId;
+                BasePickupItem origin = snapshot.LiveOrigin as BasePickupItem;
+                _browserPreviewLiveItem = origin != null && origin.Id == snapshot.ItemId ? origin : null;
                 BrowserNavigation.Restore(snapshot);
                 _secretDataSelectedFactionId = string.Empty;
                 _marketScanActive = false;

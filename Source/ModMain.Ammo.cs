@@ -129,14 +129,36 @@ namespace ItemIntelligence
             }
         }
 
+        private static bool RecipeChipSourcesPending()
+        {
+            return _compatAmmo && _ammoWarmupActive;
+        }
+
+        private static bool RecipeChipSourcesReady()
+        {
+            return _compatAmmo && _ammoWarmupComplete && !_ammoWarmupActive;
+        }
+
         private static void TickAmmoFeatureFrameWork()
         {
-            if (!_compatAmmo) return;
+            if (!_compatAmmo || !_ammoWarmupActive) return;
             try { TickAmmoIndexWarmup(); }
             catch (Exception ex)
             {
                 StopAmmoFeatureFrameWork();
                 TripCompatibilityFeatureRuntime("Ammo", ex);
+            }
+
+            // The same pass builds the chip graph. Only its last tick can
+            // replace a pending page. A stopped pass must clear its wait too.
+            if (_ammoWarmupActive || !_inspectorOpen || string.IsNullOrEmpty(_inspectorItemId)) return;
+            int tab = BrowserNavigation.Tab;
+            if (tab != (int)BrowserTabId.Recipes && tab != (int)BrowserTabId.Ammo &&
+                tab != (int)BrowserTabId.Overview) return;
+            try { RenderBrowser(_inspectorItemId); }
+            catch (Exception ex)
+            {
+                VerboseLog("[ItemIntelligence] Could not refresh the item after indexing: " + ex.Message);
             }
         }
 
@@ -268,9 +290,6 @@ namespace ItemIntelligence
             _ammoWarmupIndex = 0;
             _ammoWarmupPhase = 0;
             _ammoFinalizeWeaponIndex = 0;
-
-            if (_inspectorOpen && (BrowserNavigation.Tab == (int)BrowserTabId.Ammo || BrowserNavigation.Tab == (int)BrowserTabId.Overview))
-                RenderBrowser(_inspectorItemId);
         }
 
         private static void AnalyzeAmmoItemGraph(string itemId, object record)

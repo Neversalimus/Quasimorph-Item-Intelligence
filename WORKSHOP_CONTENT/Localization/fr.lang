@@ -523,7 +523,7 @@ ui.final_chance	FINALE
 ui.mode_damage_per_ap_default	Dégâts de base/PA
 loot.note.unknown_container_rolls	? = le nombre exact de tirages est inconnu ; la probabilité totale n’est pas calculée.
 ui.station_production_produced_from	Fabriqué à partir de
-ui.station_production_used_to_produce	Sert à fabriquer
+ui.station_production_used_to_produce	Utilisation dans les recettes des stations
 ui.station_production_note	Le temps de production dépend des conditions de la station.
 ui.station_production_output	Produits
 ui.station_production_input	Matériaux
@@ -709,6 +709,7 @@ ui.recipe_stations	Stations disposant de cette recette
 ui.recipe_needs	Prérequis
 ui.recipe_not_learned	Recette non apprise
 ui.recipe_source	Source de la recette
+ui.recipe_source_loading	Chargement…
 ui.full_stack	1 pile complète
 ui.grant_packs	boîtes de munitions
 ui.on_enemy	au départ

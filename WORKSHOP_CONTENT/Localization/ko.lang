@@ -523,7 +523,7 @@ ui.final_chance	최종
 ui.mode_damage_per_ap_default	기본 피해/AP
 loot.note.unknown_container_rolls	?는 정확한 추첨 횟수를 알 수 없어 전체 확률을 계산하지 않는다는 뜻입니다.
 ui.station_production_produced_from	생산 재료
-ui.station_production_used_to_produce	이 재료로 만드는 물품
+ui.station_production_used_to_produce	이 재료를 쓰는 정거장 제작법
 ui.station_production_note	생산 시간은 정거장 상황에 따라 달라집니다.
 ui.station_production_output	생산품
 ui.station_production_input	재료
@@ -709,13 +709,14 @@ ui.recipe_stations	이 제작법을 보유한 정거장
 ui.recipe_needs	필요 조건
 ui.recipe_not_learned	제작법 미습득
 ui.recipe_source	제작법 획득처
+ui.recipe_source_loading	불러오는 중…
 ui.full_stack	1스택(최대 수량)
 ui.grant_packs	탄약 팩
 ui.on_enemy	등장 시
 ui.mission_attack	공격
 ui.mission_defend	방어
 loot.note.issued	적이 지급받은 아이템을 소모할 수 있습니다. 탄약은 팩 단위로 표시됩니다.
-ui.station_consumption	정거장에서 재료만 소모하고 아이템은 생산하지 않습니다.
+ui.station_consumption	정거장은 재료를 소모하지만 아이템은 생산하지 않습니다.
 ui.recipe_queue_full	생산 대기열이 가득 참
 ui.recipe_shortage	부족 수량
 ui.trade_access	정거장 접근

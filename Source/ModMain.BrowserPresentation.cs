@@ -1467,7 +1467,8 @@ namespace ItemIntelligence
                     if (group.Variants > 1)
                         right += "  /  " + group.Variants.ToString(CultureInfo.InvariantCulture) + (Ui("ui.var"));
 
-                    string chipItemId = group.Kind == "Production" ? GetFamilyPrimaryDatadisk(group.OutputItemIds) : string.Empty;
+                    string chipItemId = group.Kind == "Production" && RecipeChipSourcesReady()
+                        ? GetFamilyPrimaryDatadisk(group.OutputItemIds) : string.Empty;
                     int chipStatus = GetFamilyDatadiskStatus(group.OutputItemIds, chipItemId);
                     string unlock = RecipeChipUnlockId(chipItemId, group.OutputItemId);
                     if (string.IsNullOrEmpty(unlock) && !string.IsNullOrEmpty(chipItemId))
@@ -1542,7 +1543,7 @@ namespace ItemIntelligence
 
                 if (hasStationProduced)
                 {
-                    BrowserLines.Add(BrowserLine.Section(
+                    BrowserLines.Add(BrowserLine.FullSection(
                         Ui("ui.station_production_produced_from") + "  /  " +
                         stationProduced.Count.ToString(CultureInfo.InvariantCulture)));
                     AddBrowserStationProductionRelations(stationProduced, true);
@@ -1550,7 +1551,7 @@ namespace ItemIntelligence
 
                 if (hasStationUsed)
                 {
-                    BrowserLines.Add(BrowserLine.Section(
+                    BrowserLines.Add(BrowserLine.FullSection(
                         Ui("ui.station_production_used_to_produce") + "  /  " +
                         stationUsed.Count.ToString(CultureInfo.InvariantCulture)));
                     AddBrowserStationProductionRelations(stationUsed, false);

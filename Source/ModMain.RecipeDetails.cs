@@ -72,9 +72,14 @@ namespace ItemIntelligence
 
         private static void AddRecipeChipSources(string output, bool? learned)
         {
+            if (RecipeChipSourcesPending())
+            {
+                BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe_source"), Ui("ui.recipe_source_loading")));
+                return;
+            }
             List<string> chips;
             bool found = false;
-            if (DatadisksByUnlockedItem.TryGetValue(output, out chips))
+            if (RecipeChipSourcesReady() && DatadisksByUnlockedItem.TryGetValue(output, out chips))
             {
                 foreach (string chip in chips)
                 {
@@ -97,7 +102,8 @@ namespace ItemIntelligence
         private static void AddRecipeDetails(RecipeDef recipe, int number, bool ru)
         {
             bool production = recipe.Kind == "Production";
-            string chip = production ? GetPrimaryDatadiskForItem(recipe.OutputItemId) : string.Empty;
+            string chip = production && RecipeChipSourcesReady()
+                ? GetPrimaryDatadiskForItem(recipe.OutputItemId) : string.Empty;
             MagnumCargo cargo = null;
             CreatureData player = null;
             List<ItemStorage> stores = null;

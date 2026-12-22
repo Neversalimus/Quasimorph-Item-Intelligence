@@ -525,7 +525,7 @@ ui.final_chance	WYNIK
 ui.mode_damage_per_ap_default	Bazowe obrażenia/PD
 loot.note.unknown_container_rolls	? = liczba losowań nie jest dokładnie znana; łączna szansa nie jest obliczana.
 ui.station_production_produced_from	Wytwarzane z
-ui.station_production_used_to_produce	Służy do produkcji
+ui.station_production_used_to_produce	Używane w przepisach stacji
 ui.station_production_note	Czas produkcji zależy od warunków na stacji.
 ui.station_production_output	Produkty
 ui.station_production_input	Materiały
@@ -713,6 +713,7 @@ ui.recipe_stations	Stacje z tym przepisem
 ui.recipe_needs	Wymagania
 ui.recipe_not_learned	Przepis nieodblokowany
 ui.recipe_source	Źródło przepisu
+ui.recipe_source_loading	Wczytywanie…
 ui.full_stack	1 pełny stos
 ui.grant_packs	paczki amunicji
 ui.on_enemy	na starcie

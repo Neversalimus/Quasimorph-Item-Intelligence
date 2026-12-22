@@ -523,7 +523,7 @@ ui.final_chance	SONUÇ
 ui.mode_damage_per_ap_default	Temel hasar/EP
 loot.note.unknown_container_rolls	? = çekiliş sayısı kesin bilinmediğinden toplam olasılık hesaplanmaz.
 ui.station_production_produced_from	Üretim malzemeleri
-ui.station_production_used_to_produce	Kullanıldığı tarifler
+ui.station_production_used_to_produce	Kullanıldığı istasyon tarifleri
 ui.station_production_note	Üretim süresi istasyonun koşullarına bağlıdır.
 ui.station_production_output	Ürünler
 ui.station_production_input	Malzemeler
@@ -709,6 +709,7 @@ ui.recipe_stations	Bu tarife sahip istasyonlar
 ui.recipe_needs	Gereken
 ui.recipe_not_learned	Tarif öğrenilmedi
 ui.recipe_source	Tarifin kaynağı
+ui.recipe_source_loading	Yükleniyor…
 ui.full_stack	1 tam yığın
 ui.grant_packs	cephane paketleri
 ui.on_enemy	başlangıçta

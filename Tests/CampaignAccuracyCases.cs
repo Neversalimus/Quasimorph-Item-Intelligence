@@ -101,6 +101,7 @@ namespace ItemIntelligence
             public static string ScavengerMissionHeader(params string[] labels) => labels[0];
         }
         private static string _compatAssemblySha256 = "fixture";
+        private static bool _compatAmmo = true, _ammoWarmupComplete = true, _ammoWarmupActive = false;
         private static class Game11
         {
             public enum Feature { Recipes, TradeAccess, StationLinks, GiftStack }

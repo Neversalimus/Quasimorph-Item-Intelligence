@@ -18,7 +18,7 @@ namespace ItemIntelligence
         private static string _secretDataSelectedFactionId = "selected";
         private static bool _marketScanActive = true, _marketScanComplete = true;
         private static bool ShowSources = true, ShowTradeInformation = false;
-        private static readonly List<int> BrowserLines = new List<int>();
+        private static readonly List<string> BrowserLines = new List<string>();
         private static int BrowserVisibleRows = 10;
         private static readonly Dictionary<string, bool> LootSectionExpanded = new Dictionary<string, bool>();
         private static readonly HashSet<string> KnownItems = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -46,7 +46,16 @@ namespace ItemIntelligence
         }
         private static void RecordBrowserItemVisit(string id) { VisitedItems.Add(id); }
         private static void StartMarketScan(string id, bool force = false) { marketScans++; lastForceScan = force; }
-        private static void RenderBrowser(string id) { RenderedItems.Add(id); }
+        private static void RenderBrowser(string id)
+        {
+            RenderedItems.Add(id);
+            if (id == "low_chip") UpdateBrowserPreview(id);
+            if (id == "stationary_turret" && BrowserNavigation.Tab == (int)BrowserTabId.Recipes)
+            {
+                BrowserLines.Clear();
+                AddRecipeChipSources(id, false);
+            }
+        }
         private static void RenderBrowserRowsOnly() { rowRenders++; }
         private static void UpdateBrowserHeaderActions() { headerUpdates++; }
         private static void ReportBrowserPerformanceBudget(string id, bool cold, float total, float render) { }
@@ -69,7 +78,7 @@ namespace ItemIntelligence
                 RenderedItems[0] == "weapon", "item navigation closes overlays and visits/renders the selected item");
             CheckNavigationAdapter(_secretDataSelectedFactionId == "" && !_marketScanActive && !_marketScanComplete,
                 "item navigation invalidates item-specific panel state");
-            for (int i = 0; i < 40; i++) BrowserLines.Add(i);
+            for (int i = 0; i < 40; i++) BrowserLines.Add(i.ToString());
             ScrollBrowserRows(100);
             CheckNavigationAdapter(BrowserNavigation.ScrollOffset == 30 && rowRenders == 1,
                 "wheel clamps to visible rows and renders once");
@@ -140,6 +149,7 @@ namespace ItemIntelligence
             previousRenders = RenderedItems.Count;
             HandleLootSectionToggleAction("", 18);
             CheckNavigationAdapter(RenderedItems.Count == previousRenders, "empty loot section does not navigate or redraw");
+            RecipeLifecycleCases();
             return assertions;
         }
     }

@@ -121,10 +121,22 @@ namespace ItemIntelligence
                 ["device_tool"]="AliJinnah KrakensHub", ["device_weapon"]="Jinxing CenterDefense",
                 ["lab_engineer"]="GammaHydra Fortuna Skylab"};
             int quantities=0,multiple=0;
+            var growthWithoutProducts = new HashSet<string>();
+            bool clothingUse = false;
             foreach(var raw in Rows("barter","barter_receipts"))
             {
                 var inputs=Tokens(raw[1]).Chunk(2).ToDictionary(x=>x[0],x=>int.Parse(x[1]));
                 var outputs=Tokens(raw[3]).Chunk(2).ToDictionary(x=>x[0],x=>int.Parse(x[1]));
+                // Positive InputPopulation is a potential population gain. It
+                // must never be turned into a cost, an item or a crafted output.
+                bool growth = inputs.Count>0 && outputs.Count==0 &&
+                    int.TryParse(raw[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int population) &&
+                    population==700;
+                if (growth)
+                {
+                    growthWithoutProducts.Add(raw[0]);
+                    if (inputs.ContainsKey("regular_clothing_container")) clothingUse=true;
+                }
                 if(raw[0]=="device_armor") Check(inputs.GetValueOrDefault("prototype_schematics")==3,"real blueprint resource x3");
                 quantities+=inputs.Count+outputs.Count;
                 if(outputs.Count>1) multiple++;
@@ -137,6 +149,11 @@ namespace ItemIntelligence
                     Check(BrowserLines.Count(s=>s.StartsWith("ui.recipe_duration="))==1,"time once "+raw[0]);
                     Check(BrowserLines.Contains("ui.recipe_no_inputs")== (inputs.Count==0),"empty "+raw[0]);
                     Check(BrowserLines.Contains("ui.station_consumption")== (outputs.Count==0),"consumption "+raw[0]);
+                    if (growth)
+                        Check(!direct && relation.Inputs.Count==inputs.Count && relation.Outputs.Count==0 &&
+                            BrowserLines.Count(s=>s.Contains("=x"))==inputs.Count &&
+                            !BrowserLines.Any(s=>s.StartsWith("ui.station_production_output")),
+                            "population is not an item "+raw[0]);
                     foreach(var pair in inputs.Concat(outputs))
                         Check(BrowserLines.Contains((pair.Key==id?"*":"")+pair.Key+"=x"+pair.Value),"quantity "+raw[0]+"/"+pair.Key);
                     if(id!=selected) continue;
@@ -149,6 +166,8 @@ namespace ItemIntelligence
                     }
                 }
             }
+            Check(growthWithoutProducts.SetEquals(new[] {"growth_basic","growth_mine","growth_industrial",
+                "growth_lab","growth_military","growth_luxury"}) && clothingUse, "growth and clothing control");
             Console.WriteLine("Quantities: "+quantities+"; multi-output: "+multiple);
             Check(quantities==245 && multiple==22 &&
                 StationProductionByInputItem.Count(x=>x.Value.Any(v=>v.Outputs.Count>0))==22 &&
