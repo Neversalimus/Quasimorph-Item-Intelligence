@@ -836,12 +836,18 @@ namespace ItemIntelligence
 
         private static string ResolveFactionDisplayName(string factionId)
         {
-            if (IsRussian() && !string.IsNullOrEmpty(factionId))
-            {
-                string exactRussian = InvokeLocalizationRaw("faction." + factionId + ".name");
-                if (!string.IsNullOrEmpty(exactRussian) && ContainsCyrillic(exactRussian))
-                    return NormalizeGameText(exactRussian);
-            }
+            if (string.IsNullOrEmpty(factionId)) return string.Empty;
+            string key = "faction." + factionId + ".name";
+#if QII_UNITY_6000_6
+            // Use the game's language even when QII has a separate UI language.
+            // Official names can be identical to their IDs (SBN, RealWare).
+            var localization = MGSC.Singleton<MGSC.Localization>.Instance;
+            if (localization != null && MGSC.Localization.HasKey(key))
+                return MGSC.Localization.Get(key, localization.CurrentLang) ?? string.Empty;
+#else
+            string exact = InvokeLocalizationRaw(key);
+            if (!string.IsNullOrEmpty(exact)) return exact;
+#endif
 
             object runtime = ResolveFactionById(factionId);
             object record = FindDataFactionRecord(factionId);

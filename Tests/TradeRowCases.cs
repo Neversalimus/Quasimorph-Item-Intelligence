@@ -156,7 +156,6 @@ namespace ItemIntelligence
         static void AddTradePriceNote(string s)=>BrowserLines.Add(BrowserLine.Note(s));
         static string GetTradeMissionDisplay(LiveMarketEntry e)=>"6h";
         static string GetTradeTravelDisplay(LiveMarketEntry e)=>"9h";
-        static string ResolveFactionDisplayName(string id)=>id=="UnchainedBelt"?"Пираты":id;
         static string NormalizeModUiText(string s)=>s;
         static string LocalizeCandidates(string[] keys,string fallback)=>"Shuttle";
         static CultureInfo GetUiNumberCulture()=>CultureInfo.InvariantCulture;
@@ -256,7 +255,7 @@ namespace ItemIntelligence
                     Check(line.Left.StartsWith(r.Entry.Label) && line.Left.Count(c=>c=='\n')==(table&&!limited?0:1),"line count");
                     if(limited) {
                         Check(r.Badge.Contains("-12") && line.Left.EndsWith(r.Badge) && !r.Badge.Contains("{"),"bound status "+lang);
-                        Check(r.Detail("Пираты").Contains("Пираты") && r.Detail("Пираты").Contains(r.Entry.Label),"owner and station");
+                        Check(r.Detail(ResolveFactionDisplayName(r.Access.Owner)).Contains("Пираты") && r.Detail(ResolveFactionDisplayName(r.Access.Owner)).Contains(r.Entry.Label),"owner and station");
                     } else Check(r.Badge=="" && r.Detail("owner")=="","normal row");
                     string price=selling?"19":"25";
                     if(table) {
@@ -335,7 +334,8 @@ namespace ItemIntelligence
             Check(rescans==1,"capture does not trigger a scan loop");
         }
 
-        public static string Run(string path) {
+        public static string Run(string path,string table) {
+            CheckFactionNames(path,table);
             var f=factions["UnchainedBelt"]=new(){Id="UnchainedBelt",PlayerReputation=-12};
             factions["AnCom"]=new(){Id="AnCom",PlayerReputation=10};
             for(int i=0;i<9;i++) {
@@ -352,6 +352,7 @@ namespace ItemIntelligence
                 Boundaries(MarketEntries[0],f);
                 Layouts(Path.GetFileName(file),f);
             }
+            CheckTradeOwnerText(path);
             Interaction(f);
             return "PASS "+checks+" trade assertions (mock API, input callbacks and synthetic glyph metrics)";
         }
