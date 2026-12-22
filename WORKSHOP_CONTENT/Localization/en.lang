@@ -728,4 +728,4 @@ ui.trade_after_capture	Station closed after capture
 ui.trade_mission_lock	Mission in progress
 ui.trade_min_rep	Minimum reputation
 ui.trade_points_short	Insufficient trade points
-ui.trade_proxy	Barter unavailable with proxy
+ui.trade_proxy	No barter with your proxy corporation

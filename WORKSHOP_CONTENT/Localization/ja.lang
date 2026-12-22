@@ -716,4 +716,4 @@ ui.trade_after_capture	占領直後のため閉鎖中
 ui.trade_mission_lock	ミッション進行中
 ui.trade_min_rep	必要な評判
 ui.trade_points_short	取引ポイント不足
-ui.trade_proxy	代理企業とは物々交換できません
+ui.trade_proxy	傀儡企業とは物々交換できません

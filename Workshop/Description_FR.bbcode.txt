@@ -29,3 +29,6 @@ Abonnez-vous au mod, activez-le et redémarrez Quasimorph. La touche par défaut
 Le [b]Mode créateur de mods[/b] facultatif ajoute des informations techniques, des filtres avancés et des actions permettant de créer de véritables objets dans la partie actuelle. Ces actions ne s’exécutent que lorsque vous les utilisez explicitement.
 
 Si vous remarquez une traduction étrange ou un libellé tronqué, indiquez l’écran concerné, la langue, la résolution et le zoom ; une capture et le fichier Player.log aideront à reproduire le problème.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Archive pour Quasimorph 1.0.4 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Soutenir Neversalimus Mods[/url]

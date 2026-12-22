@@ -185,7 +185,7 @@ ui.page	SAYFA
 ui.pirates	Korsanlar
 ui.possible_outcomes	Olası sonuçlar
 ui.price	FİYAT
-ui.trade_repricing_note	İlk ve son birimin tahmini fiyatları. Fiyatlar ve stok değişebilir.
+ui.trade_repricing_note	İlk ve son birimin tahmini fiyatı. Fiyat her birim için yeniden hesaplanır. Stok, varışa kadar değişebilir.
 ui.next	SONRAKİ
 ui.batch	PARTİ
 ui.trade_previous_note	Sonraki birimin fiyatı ve en fazla 5 birimin toplamı. Her birim ayrı fiyatlandırılır.
@@ -708,7 +708,7 @@ ui.recipe_no_inputs	Malzeme gerekmez
 ui.recipe_stations	Bu tarifi kullanan istasyon sayısı
 ui.recipe_needs	Gereken
 ui.recipe_blueprint	Plan
-ui.recipe_queue_full	Üretim sırası dolu
+ui.recipe_queue_full	Üretim kuyruğu dolu
 ui.recipe_shortage	Eksik
 ui.trade_access	İstasyona erişim
 ui.trade_closed	Bu grup ticaret yapmıyor.
@@ -716,4 +716,4 @@ ui.trade_after_capture	İstasyon ele geçirildiği için kapalı
 ui.trade_mission_lock	Görev sürüyor
 ui.trade_min_rep	Gereken itibar
 ui.trade_points_short	Ticaret puanı yetersiz
-ui.trade_proxy	Paravan şirketle takas yapılamaz
+ui.trade_proxy	Vekil şirketinizle takas yapılamaz

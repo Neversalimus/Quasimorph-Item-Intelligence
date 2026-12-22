@@ -185,7 +185,7 @@ ui.page	PÁGINA
 ui.pirates	Piratas
 ui.possible_outcomes	Resultados possíveis
 ui.price	PREÇO
-ui.trade_repricing_note	Preços da primeira e da última unidade. Preços e estoque podem mudar.
+ui.trade_repricing_note	Preços estimados da primeira e da última unidade. O preço é recalculado a cada unidade. O estoque pode mudar até a chegada.
 ui.next	PRÓXIMA
 ui.batch	LOTE
 ui.trade_previous_note	Preço da próxima unidade e total de até 5 unidades, calculadas uma a uma.
@@ -716,4 +716,4 @@ ui.trade_after_capture	Estação fechada após a captura
 ui.trade_mission_lock	Missão em andamento
 ui.trade_min_rep	Reputação mínima
 ui.trade_points_short	Pontos de comércio insuficientes
-ui.trade_proxy	Sem troca com a empresa intermediária
+ui.trade_proxy	Sem troca com sua corporação proxy

@@ -185,7 +185,7 @@ ui.page	페이지
 ui.pirates	해적
 ui.possible_outcomes	가능한 결과
 ui.price	가격
-ui.trade_repricing_note	첫 번째와 마지막 물품의 예상 가격입니다. 가격과 재고는 도착 전에 바뀔 수 있습니다.
+ui.trade_repricing_note	첫 번째와 마지막 물품의 예상 가격입니다. 가격은 물품마다 다시 계산되며, 재고는 도착 전에 달라질 수 있습니다.
 ui.next	다음 1개
 ui.batch	묶음
 ui.trade_previous_note	다음 1개의 예상 가격과 최대 5개의 예상 총액입니다. 가격은 개별 물품마다 계산됩니다.

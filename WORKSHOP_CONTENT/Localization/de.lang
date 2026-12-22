@@ -185,7 +185,7 @@ ui.page	SEITE
 ui.pirates	Piraten
 ui.possible_outcomes	Mögliche Ergebnisse
 ui.price	PREIS
-ui.trade_repricing_note	Preise der ersten und letzten Einheit. Preise und Bestand können sich ändern.
+ui.trade_repricing_note	Geschätzte Preise der ersten und letzten Einheit. Der Preis wird je Einheit neu berechnet. Der Bestand kann sich bis zur Ankunft ändern.
 ui.next	NÄCHSTE
 ui.batch	STAPEL
 ui.trade_previous_note	Preis der nächsten Einheit und Summe für bis zu 5 einzeln berechnete Einheiten.
@@ -720,4 +720,4 @@ ui.trade_after_capture	Nach Eroberung gesperrt
 ui.trade_mission_lock	Mission läuft
 ui.trade_min_rep	Mindestruf
 ui.trade_points_short	Zu wenig Handelspunkte
-ui.trade_proxy	Kein Tausch mit der Proxyfirma
+ui.trade_proxy	Kein Tausch mit der eigenen Proxy-Organisation

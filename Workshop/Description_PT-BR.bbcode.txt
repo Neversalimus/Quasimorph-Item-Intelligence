@@ -29,3 +29,6 @@ Inscreva-se no mod, ative-o e reinicie Quasimorph. A tecla padrão é [b]F2[/b] 
 O [b]Modo criador de mods[/b] opcional adiciona informações técnicas, filtros avançados e ações para criar itens reais na partida atual. Essas ações só são executadas quando você as utiliza explicitamente.
 
 Se encontrar uma tradução estranha ou um texto cortado, informe a tela, o idioma, a resolução e o zoom; uma captura de tela e o Player.log ajudam a reproduzir o problema.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Arquivo para Quasimorph 1.0.4 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Apoie Neversalimus Mods[/url]

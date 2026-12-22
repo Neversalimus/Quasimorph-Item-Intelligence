@@ -29,3 +29,6 @@ Suscríbete al mod, actívalo y reinicia Quasimorph. La tecla predeterminada es 
 El [b]Modo creador de mods[/b] opcional añade información técnica, filtros avanzados y acciones para crear objetos reales en la partida actual. Estas acciones se ejecutan únicamente al usarlas expresamente.
 
 Si encuentras una traducción extraña o una etiqueta recortada, indica la pantalla, el idioma, la resolución y el zoom; una captura y Player.log ayudan a reproducir el problema.
+
+[url=https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5]Archivo para Quasimorph 1.0.4 · v1.7.43.5[/url]
+[url=https://boosty.to/neversalimus]Apoya a Neversalimus Mods[/url]

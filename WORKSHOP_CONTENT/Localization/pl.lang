@@ -185,7 +185,7 @@ ui.page	STRONA
 ui.pirates	Piraci
 ui.possible_outcomes	Możliwe wyniki
 ui.price	CENA
-ui.trade_repricing_note	Ceny pierwszej i ostatniej sztuki. Ceny i zapasy mogą się zmienić.
+ui.trade_repricing_note	Szacunkowe ceny pierwszej i ostatniej sztuki. Cena jest przeliczana dla każdej sztuki. Zapas może się zmienić do czasu dotarcia.
 ui.next	NAST.
 ui.batch	PARTIA
 ui.trade_previous_note	Cena następnej sztuki i suma za maks. 5 sztuk. Każda jest wyceniana oddzielnie.

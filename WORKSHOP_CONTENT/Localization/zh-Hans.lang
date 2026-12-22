@@ -651,7 +651,7 @@ loot.special.kind_random_pool	随机池
 loot.special.cond_no_extra_requirement	无额外要求
 loot.special.cond_random_start_enabled	随机装备开启
 loot.special.cond_fixed_start_enabled	随机装备关闭
-loot.note.faction_reward_sources	勾选标记表示有机会获得该奖励。奖励范围取决于阵营科技等级和声望。空间站奖励还取决于生产项目和任务预算。
+loot.note.faction_reward_sources	对勾表示可能获得的奖励。奖励范围取决于阵营科技等级和声望。空间站奖励还取决于生产项目和任务预算。
 loot.note.starting_sources	仅限开始新游戏时：固定装备会给予该物品；随机装备则可能包含它。
 loot.general_spawn.placement	放置
 loot.column.container	容器
