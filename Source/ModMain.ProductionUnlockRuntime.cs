@@ -121,29 +121,34 @@ namespace ItemIntelligence
             if (string.IsNullOrEmpty(datadiskItemId)) return 0;
             if (outputItemIds == null || outputItemIds.Count == 0) return 2;
 
-            bool sawKnown = false;
-            for (int i = 0; i < outputItemIds.Count; i++)
-            {
-                bool? unlocked = IsProductionItemUnlocked(outputItemIds[i]);
-                if (!unlocked.HasValue) continue;
-                sawKnown = true;
-                if (unlocked.Value) return 1;
-            }
-
-            return sawKnown ? -1 : 2;
+            bool? first = IsProductionItemUnlocked(outputItemIds[0]);
+            if (!first.HasValue) return 2;
+            for (int i = 1; i < outputItemIds.Count; i++)
+                if (IsProductionItemUnlocked(outputItemIds[i]) != first) return 2;
+            return first.Value ? 1 : -1;
         }
 
         private static BrowserLine ItemWithProductionChip(string itemId, string right)
         {
             string chipItemId = GetPrimaryDatadiskForItem(itemId);
             int chipStatus = GetDatadiskStatus(itemId, chipItemId);
-            return BrowserLine.RecipeItem(itemId, right, chipItemId, chipStatus);
+            return BrowserLine.RecipeItem(itemId, right, chipItemId, chipStatus, RecipeChipUnlockId(chipItemId, itemId));
         }
 
         private static void EnsureUnlockedProductionItemsResolved()
         {
             if (_unlockedProductionResolveAttempted) return;
             _unlockedProductionResolveAttempted = true;
+#if QII_UNITY_6000_6
+            // One lookup per page, including misses. Use the same cargo and
+            // Shield check as the production detail, never a previous save.
+            if (Game11.Allows(_compatAssemblySha256, Game11.Feature.Recipes))
+            {
+                var cargo = ResolveStateModule(typeof(MGSC.MagnumCargo)) as MGSC.MagnumCargo;
+                _unlockedProductionItems = cargo == null ? null : cargo.UnlockedProductionItems;
+            }
+            return;
+#else
 
             try
             {
@@ -174,6 +179,7 @@ namespace ItemIntelligence
             {
                 Debug.LogWarning("[ItemIntelligence] Production unlock state resolver failed: " + ex.Message);
             }
+#endif
         }
 
         private static object FindNamedStateValue(object value, string memberName, int depth, HashSet<object> visited, int[] inspected)
@@ -228,6 +234,8 @@ namespace ItemIntelligence
             if (string.IsNullOrEmpty(itemId)) return null;
             EnsureUnlockedProductionItemsResolved();
             if (_unlockedProductionItems == null) return null;
+            List<string> exact = _unlockedProductionItems as List<string>;
+            if (exact != null) return exact.Contains(itemId);
 
             try
             {
@@ -311,46 +319,5 @@ namespace ItemIntelligence
             if (!unlocked.HasValue) return 2; // unknown state: neutral marker
             return unlocked.Value ? 1 : -1;
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
 }

@@ -419,7 +419,7 @@ ui.chip_unlocks	DESBLOQUEIA
 ui.back_to	VOLTAR A
 compat.module	Módulo
 compat.reason	Motivo:
-ui.chip_unlock_chance_note	Chance por chip; itens já desbloqueados continuam no sorteio. Algumas receitas são desbloqueadas juntas, então suas chances se sobrepõem.
+ui.chip_unlock_chance_note	Chance por chip. Receitas conhecidas podem sair de novo. Um chip pode liberar várias receitas de uma vez. As chances não se somam.
 ui.chip_summary_unlocked	desbloqueado
 ui.chip_summary_locked	bloqueado
 ui.chip_summary_unknown	desconhecido
@@ -522,12 +522,12 @@ ui.per_roll	POR SORTEIO
 ui.final_chance	FINAL
 ui.mode_damage_per_ap_default	Dano base/PA
 loot.note.unknown_container_rolls	? = o número exato de sorteios é desconhecido; a chance total não é calculada.
-ui.station_production_produced_from	PRODUÇÃO DA ESTAÇÃO — PRODUZIDO A PARTIR DE
-ui.station_production_used_to_produce	PRODUÇÃO DA ESTAÇÃO — USADO PARA PRODUZIR
+ui.station_production_produced_from	Produzido a partir de
+ui.station_production_used_to_produce	Usado para produzir
 ui.station_production_note	O tempo de produção depende das condições da estação.
-ui.station_production_output	PRODUTO
-ui.station_production_input	INSUMO
-ui.station_production_recipe	RECEITA DE ESTAÇÃO
+ui.station_production_output	Produtos
+ui.station_production_input	Materiais
+ui.station_production_recipe	Variante
 ui.no_active_faction_reward_in_current_save	Este item está apenas nos conjuntos de recompensas de facções indisponíveis nesta partida.
 loot.note.enemy_bonus_separate	Saqueador e Parcimônia não alteram a chance de equipamento inimigo; adicionam sorteios separados de saque de cadáveres.
 ui.mode_critical_damage_per_ap_default	Dano crítico base/PA
@@ -707,7 +707,15 @@ ui.recipe_duration	Tempo base de produção
 ui.recipe_no_inputs	Não requer materiais
 ui.recipe_stations	Estações com esta receita
 ui.recipe_needs	Requer
-ui.recipe_blueprint	Projeto
+ui.recipe_not_learned	Receita não aprendida
+ui.recipe_source	Origem da receita
+ui.full_stack	1 pilha completa
+ui.grant_packs	pacotes de munição
+ui.on_enemy	ao surgir
+ui.mission_attack	Ataque
+ui.mission_defend	Defesa
+loot.note.issued	Os inimigos podem consumir os itens recebidos. A munição é contada em pacotes.
+ui.station_consumption	A estação consome os materiais sem produzir itens.
 ui.recipe_queue_full	Fila de produção cheia
 ui.recipe_shortage	Em falta
 ui.trade_access	Acesso à estação

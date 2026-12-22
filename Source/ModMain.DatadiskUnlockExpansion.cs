@@ -11,10 +11,23 @@ namespace ItemIntelligence
         private static readonly Dictionary<string, List<string>> DatadiskArmorSetsByItem =
             new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         private static bool _datadiskArmorSetsReady;
+        private static readonly Dictionary<string, Dictionary<string, List<string>>> DatadiskVariants =
+            new Dictionary<string, Dictionary<string, List<string>>>(StringComparer.OrdinalIgnoreCase);
+
+        private static string RecipeChipUnlockId(string chip, string output)
+        {
+            Dictionary<string, List<string>> byOutput;
+            List<string> variants;
+            if (string.IsNullOrEmpty(chip) || string.IsNullOrEmpty(output) ||
+                !DatadiskVariants.TryGetValue(chip, out byOutput) ||
+                !byOutput.TryGetValue(output, out variants) || variants.Count == 0) return string.Empty;
+            return variants.Contains(output) ? output : variants[0];
+        }
 
         private static void ResetDatadiskUnlockExpansion()
         {
             DatadiskOutputsByUnlockId.Clear();
+            DatadiskVariants.Clear();
             DatadiskArmorSetsByItem.Clear();
             _datadiskArmorSetsReady = false;
         }

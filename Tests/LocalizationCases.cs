@@ -63,6 +63,42 @@ namespace ItemIntelligence
         private static void ReloadUi()
         { UiText.Reset(); }
 
+        public static int CheckVanillaItemNames(string path)
+        {
+            string[] controls = { "prototype_schematics","microelectronics_parts","low_chip","stationary_turret" };
+            var items = new Dictionary<string,string[]>();
+            foreach(string row in File.ReadLines(path))
+            {
+                if(!row.StartsWith("item.",StringComparison.Ordinal)) continue;
+                int end = row.IndexOf('\t');
+                if(end < 0) continue;
+                string key = row.Substring(0,end);
+                if(!key.EndsWith(".name",StringComparison.Ordinal)) continue;
+                string[] cells = row.Split('\t');
+                if(cells.Length < 12 || cells[2].Length == 0) continue;
+                string id = key.Substring(5,key.Length-10);
+                if(cells[2].IndexOf("схем",StringComparison.OrdinalIgnoreCase)>=0 ||
+                   cells[2].IndexOf("чертеж",StringComparison.OrdinalIgnoreCase)>=0 ||
+                   cells[2].IndexOf("чертёж",StringComparison.OrdinalIgnoreCase)>=0 ||
+                   Array.IndexOf(controls,id)>=0) items[key]=cells;
+            }
+            foreach(string id in controls)
+                Verify(items.ContainsKey("item."+id+".name"),"missing real item "+id);
+            int compared=0;
+            for(int c=1;c<=11;c++)
+            {
+                var text=new GameLocalization(()=>c.ToString(),key=>items.TryGetValue(key,out string[] row)?row[c]:"",
+                    ()=>0,NormalizeGameText,message=>{});
+                foreach(var pair in items)
+                {
+                    string id=pair.Key.Substring(5,pair.Key.Length-10);
+                    Verify(text.LocalizeItem(id)==pair.Value[c],"native item name changed "+id+" column "+c);
+                    compared++;
+                }
+            }
+            return compared;
+        }
+
         public static int RunLocalizationCases(string root)
         {
             string dir = Path.Combine(root, "Localization");
@@ -80,7 +116,10 @@ namespace ItemIntelligence
                 EnsureExternalUiTranslations();
                 Verify(GetLanguageSignature() == languages[i, 0], "exact game metadata " + languages[i, 0]);
                 Verify(UiText.FileName == languages[i, 1], "Auto file " + languages[i, 0]);
-                Verify(UiText.ActiveCount == 716, "complete language " + languages[i, 0]);
+                Verify(UiText.ActiveCount == 724, "complete language " + languages[i, 0]);
+                Verify(!string.IsNullOrEmpty(Ui("ui.recipe_not_learned")) &&
+                    Ui("ui.recipe_not_learned") != Ui("ui.recipe_source") &&
+                    Ui("ui.recipe_not_learned") != Ui("ui.state_unknown"),"condition and source are distinct");
                 foreach (string key in UiText.EnglishKeys)
                 {
                     Verify(Ui(key) == NormalizeGameText(UiText.GetActiveValue(key)), "active value " + key);

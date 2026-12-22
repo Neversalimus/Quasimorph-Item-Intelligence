@@ -278,7 +278,7 @@ namespace ItemIntelligence
             if (string.IsNullOrEmpty(itemId) || record == null) return;
 
             List<object> graph = BuildRelevantItemGraph(record, 4, 72);
-            AnalyzeDatadiskGraph(itemId, graph);
+            AnalyzeDatadiskGraph(itemId, record);
             IndexArmWeaponLinks(itemId);
 
             object weaponPayload = null;

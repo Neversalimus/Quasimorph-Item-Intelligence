@@ -419,7 +419,7 @@ ui.chip_unlocks	잠금 해제
 ui.back_to	돌아가기:
 compat.module	모듈
 compat.reason	이유:
-ui.chip_unlock_chance_note	칩 1개 기준 확률입니다. 이미 해제한 아이템도 추첨 대상에 남습니다. 일부 제작법은 함께 해제되므로 확률이 겹칩니다.
+ui.chip_unlock_chance_note	칩 1개당 확률입니다. 이미 배운 제작법도 나올 수 있습니다. 한 번에 여러 제작법을 배울 수 있으므로 확률을 단순히 더할 수 없습니다.
 ui.chip_summary_unlocked	해제됨
 ui.chip_summary_locked	잠김
 ui.chip_summary_unknown	알 수 없음
@@ -522,12 +522,12 @@ ui.per_roll	1회당
 ui.final_chance	최종
 ui.mode_damage_per_ap_default	기본 피해/AP
 loot.note.unknown_container_rolls	?는 정확한 추첨 횟수를 알 수 없어 전체 확률을 계산하지 않는다는 뜻입니다.
-ui.station_production_produced_from	정거장 생산 — 재료
-ui.station_production_used_to_produce	정거장 생산 — 이 재료의 용도
+ui.station_production_produced_from	생산 재료
+ui.station_production_used_to_produce	이 재료로 만드는 물품
 ui.station_production_note	생산 시간은 정거장 상황에 따라 달라집니다.
 ui.station_production_output	생산품
 ui.station_production_input	재료
-ui.station_production_recipe	정거장 제작법
+ui.station_production_recipe	제작법
 ui.no_active_faction_reward_in_current_save	이 아이템을 보상으로 주는 팩션은 현재 저장 파일에서 이용할 수 없습니다.
 loot.note.enemy_bonus_separate	약탈자와 절약은 적 장비 확률을 바꾸지 않고 별도의 시체 전리품 추첨을 추가합니다.
 ui.mode_critical_damage_per_ap_default	기본 치명타 피해/AP
@@ -705,9 +705,17 @@ catalog.weapon_type	무기 종류
 catalog.weapon_throwing	투척 무기
 ui.recipe_duration	기본 생산 시간
 ui.recipe_no_inputs	재료 불필요
-ui.recipe_stations	이 제작법을 쓰는 정거장 수
+ui.recipe_stations	이 제작법을 보유한 정거장
 ui.recipe_needs	필요 조건
-ui.recipe_blueprint	설계도
+ui.recipe_not_learned	제작법 미습득
+ui.recipe_source	제작법 획득처
+ui.full_stack	1스택(최대 수량)
+ui.grant_packs	탄약 팩
+ui.on_enemy	등장 시
+ui.mission_attack	공격
+ui.mission_defend	방어
+loot.note.issued	적이 지급받은 아이템을 소모할 수 있습니다. 탄약은 팩 단위로 표시됩니다.
+ui.station_consumption	정거장에서 재료만 소모하고 아이템은 생산하지 않습니다.
 ui.recipe_queue_full	생산 대기열이 가득 참
 ui.recipe_shortage	부족 수량
 ui.trade_access	정거장 접근

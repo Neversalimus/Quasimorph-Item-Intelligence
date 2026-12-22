@@ -20,15 +20,34 @@ namespace MGSC
     public class AmmoRecord { }
     public class ConsumableRecord { }
     public class ModdedFuelRecord { }
+    public class BasePickupItemRecord {}
+    public class ItemRecord : BasePickupItemRecord { public int InventoryWidthSize=1; public int Weight=1; }
+    public class BasePickupItem {}
+    public class DatadiskComponent { public string UnlockId; public void SetUnlockId(string id) => UnlockId=id; }
+    public class PickupItem : BasePickupItem
+    {
+        public PickupItem(string id, int width, int weight) {}
+        public DatadiskComponent Component;
+        public void Add(BasePickupItemRecord part,bool primary) {}
+        public void Add(DatadiskComponent disk) => Component=disk;
+    }
+    public class ItemFactory { public BasePickupItem CreateForInventory(string id,bool a,bool b) { Calls++;return null; } public int Calls; }
+    public static class SingletonMonoBehaviour<T> where T:new() { public static T Instance = new T(); }
+    public class Disks
+    {
+        public CompositeItemRecord Disk;
+        public CompositeItemRecord GetRecord(string id, bool silent) => Disk;
+    }
     public class CompositeItemRecord
     {
+        public object PrimaryRecord => Records[0];
         public readonly List<object> Records;
         public CompositeItemRecord(params object[] values) { Records = new List<object>(values); }
         public T GetRecord<T>() where T : class { foreach(var record in Records) if (record is T) return (T)record; return null; }
     }
-    public class DatadiskRecord { public int UnlockType { get; set; } public List<string> UnlockIds { get; set; } }
+    public class DatadiskRecord : ItemRecord { public int UnlockType { get; set; } public List<string> UnlockIds { get; set; } }
     public class Sets { public readonly List<ArmorSetRecord> Records = new List<ArmorSetRecord>(); }
-    public static class Data { public static Sets ArmorSets = new Sets(); }
+    public static class Data { public static Disks Items = new Disks(); public static Sets ArmorSets = new Sets(); }
 }
 namespace ItemIntelligence
 {
@@ -38,6 +57,12 @@ namespace ItemIntelligence
         private static readonly Dictionary<string, object> ItemRecordsById = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, int> BrowserCatalogCategoryByItem = new Dictionary<string, int>();
         private static readonly Dictionary<string, int> levels = new Dictionary<string, int>();
+        private static string _compatAssemblySha256="fixture";
+        private static class Game11
+        {
+            public enum Feature { ChipPreview }
+            public static bool Allows(string sha, Feature f) => sha=="fixture";
+        }
         private static readonly Dictionary<string, bool> learned = new Dictionary<string, bool>();
         private static string language = "en";
         private static int _browserCatalogCategory, checks;
@@ -75,7 +100,7 @@ namespace ItemIntelligence
         private static void Put(string id, object record) { KnownItemIds.Add(id); ItemRecordsById[id] = record; }
         private static void Chip(string id, int type, params string[] pool)
         {
-            AnalyzeDatadiskGraph(id, new List<object> { new DatadiskRecord { UnlockType = type, UnlockIds = new List<string>(pool) } });
+            AnalyzeDatadiskGraph(id, new CompositeItemRecord(new DatadiskRecord { UnlockType = type, UnlockIds = new List<string>(pool) }));
         }
         private static void Chance(string chip, string item, int hits, int total)
         {
@@ -88,6 +113,60 @@ namespace ItemIntelligence
             int score;
             return BrowserAdvancedSearchMatches(item, NormalizeBrowserSearchText("Model Orion"), NormalizeBrowserSearchText(item), ParseBrowserAdvancedSearchQuery(query), out score);
         }
+        public static int VerifyDiskTable(string[] lines)
+        {
+            ProductionDatadiskItemIds.Clear(); DatadisksByUnlockedItem.Clear(); ItemsUnlockedByDatadisk.Clear();
+            UnlockHitCountsByDatadisk.Clear(); UnlockPoolSizeByDatadisk.Clear();
+            ResetDatadiskUnlockExpansion(); _chipUnlockChanceContractVerified=true;
+            bool section=false;
+            int count=0;
+            foreach(string line in lines)
+            {
+                string[] row=line.Split('\t');
+                if(row[0].StartsWith("#")) { section=row[0]=="#datadisks"; continue; }
+                if(!section || row.Length<11 || row[0]=="" || row[0]=="Id") continue;
+                count++;
+                var ids=new List<string>(row[10].Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries));
+                bool production=row[9]=="ProductionItem";
+                foreach(string item in ids) Put(item,new object());
+                var record=new DatadiskRecord { UnlockType=production?0:1, UnlockIds=ids };
+                var composite=new CompositeItemRecord(record);
+                if(row[0]=="low_chip")
+                    composite.Records.Add(new DatadiskRecord { UnlockType=0,UnlockIds=new List<string>{"rwa_military_pistol_1"} });
+                if(row[0]=="low_chip")
+                {
+                    Data.Items.Disk=composite;
+                    string other="worker_pistol_1";
+                    var a=CreateBrowserTooltipPreviewItem("low_chip","stationary_turret") as PickupItem;
+                    var b=CreateBrowserTooltipPreviewItem("low_chip",other) as PickupItem;
+                    Check(a?.Component.UnlockId=="stationary_turret" && b?.Component.UnlockId==other && a!=b,
+                        "each low chip preview carries its own exact roll");
+                    Check(CreateBrowserTooltipPreviewItem("low_chip","rwa_military_pistol_1")==null &&
+                        CreateBrowserTooltipPreviewItem("low_chip")==null && SingletonMonoBehaviour<ItemFactory>.Instance.Calls==0,
+                        "no duplicate slot, random chip or RNG side effect");
+                    _compatAssemblySha256="unknown";
+                    Check(CreateBrowserTooltipPreviewItem("low_chip","stationary_turret")==null,"preview shield");
+                    _compatAssemblySha256="fixture";
+                    record.UnlockType=1;
+                    Check(CreateBrowserTooltipPreviewItem("low_chip","stationary_turret")==null,"wrong kind");
+                    record.UnlockType=0;
+                }
+                AnalyzeDatadiskGraph(row[0],composite);
+                Check(ProductionDatadiskItemIds.Contains(row[0])==production,"disk type "+row[0]);
+                if(!production) continue;
+                foreach(string item in new HashSet<string>(ids))
+                {
+                    Chance(row[0],item,ids.FindAll(x=>x==item).Count,ids.Count);
+                    Check(RecipeChipUnlockId(row[0],item)==item && DatadisksByUnlockedItem[item].Contains(row[0]) &&
+                        ItemsUnlockedByDatadisk[row[0]].Contains(item),"round trip "+item);
+                }
+            }
+            Check(count==18 && ProductionDatadiskItemIds.Count==16,"all vanilla disk types");
+            Chance("low_chip","stationary_turret",1,57);
+            Check(!ItemsUnlockedByDatadisk["low_chip"].Contains("rwa_military_pistol_1"),"real pool ignores duplicate");
+            return count;
+        }
+
         public static int[] RunItemKnowledgeCases()
         {
             Put("chest", new CompositeItemRecord(new ArmorRecord())); Put("helmet", new HelmetRecord());
@@ -97,6 +176,23 @@ namespace ItemIntelligence
             Data.ArmorSets.Records.Add(new ArmorSetRecord { Items = new List<string> { "helmet", "unrelated" } });
             _chipUnlockChanceContractVerified = true;
             Chip("armor_chip", 0, "chest", "chest", "standalone");
+            Check(RecipeChipUnlockId("armor_chip", "boots") == "chest", "set points to the rolled piece");
+            Put("stationary_turret", new object()); Put("rwa_military_pistol_1", new object());
+            var first = new DatadiskRecord { UnlockType = 0, UnlockIds = new List<string> { "stationary_turret" } };
+            for (int n=1;n<57;n++) first.UnlockIds.Add("other_"+n);
+            var second = new DatadiskRecord { UnlockType = 0, UnlockIds = new List<string> { "rwa_military_pistol_1" } };
+            AnalyzeDatadiskGraph("low_chip", new CompositeItemRecord(new object(), first, second));
+            Chance("low_chip","stationary_turret",1,57);
+            Check(!DatadisksByUnlockedItem.ContainsKey("rwa_military_pistol_1") &&
+                !ItemsUnlockedByDatadisk["low_chip"].Contains("rwa_military_pistol_1") &&
+                RecipeChipUnlockId("low_chip","stationary_turret") == "stationary_turret", "secondary disk cannot add a link");
+            AnalyzeDatadiskGraph("non_production", new CompositeItemRecord(new DatadiskRecord {UnlockType=1}, first));
+            Check(!ProductionDatadiskItemIds.Contains("non_production"), "winner determines unlock type");
+            var prepended = new CompositeItemRecord(first);
+            prepended.Records.Insert(0, second);
+            AnalyzeDatadiskGraph("override", prepended);
+            Chance("override","rwa_military_pistol_1",1,1);
+            Check(!ItemsUnlockedByDatadisk["override"].Contains("stationary_turret"), "star override takes precedence");
             foreach (string id in new string[] { "chest", "helmet", "legs", "boots" })
             {
                 Check(GetPrimaryDatadiskForItem(id) == "armor_chip", "all set pieces link to the chip: " + id);
@@ -108,6 +204,13 @@ namespace ItemIntelligence
             learned["boots"] = true; learned["helmet"] = false;
             Check(GetDatadiskStatus("boots", "armor_chip") == 1 && GetDatadiskStatus("helmet", "armor_chip") == -1, "each recipe keeps its own learned state");
             Check(GetDatadiskStatus("legs", "armor_chip") == 2, "unknown learned state stays neutral");
+            var family=new List<string>{"boots","helmet"};
+            Check(GetFamilyDatadiskStatus(family,"armor_chip")==2, "partially learned group has no definitive marker");
+            learned["helmet"]=true;
+            Check(GetFamilyDatadiskStatus(family,"armor_chip")==1,"all variants known");
+            learned["boots"]=learned["helmet"]=false;
+            Check(GetFamilyDatadiskStatus(family,"armor_chip")==-1,"all variants locked");
+            learned["boots"]=true;
             Put("gun", new CompositeItemRecord(new WeaponRecord { WeaponClass = WeaponClass.Pistol, RequiredAmmo = "Bullets", DefaultAmmoId = "ammo" }));
             Put("launcher", new WeaponRecord { WeaponClass = WeaponClass.GrenadeLauncher, DefaultGrenadeId = "grenade", DefaultAmmoId = "ammo" });
             Put("implicit", new WeaponRecord { WeaponClass = WeaponClass.Axe, DefaultAmmoId = "ammo" });
@@ -124,6 +227,7 @@ namespace ItemIntelligence
             Data.ArmorSets.Records.Clear();
             Data.ArmorSets.Records.Add(new ArmorSetRecord { Items = new List<string> { "chest", "unrelated" } });
             ResetDatadiskUnlockExpansion();
+            Check(RecipeChipUnlockId("low_chip","stationary_turret") == "", "variant reset");
             Check(GetDatadiskUnlockOutputs("chest").Count == 2 && !GetDatadiskUnlockOutputs("chest").Contains("boots"), "reset drops stale armor expansion");
             int chipChecks = checks;
 

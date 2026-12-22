@@ -7,6 +7,22 @@ namespace ItemIntelligence
 {
     public static partial class ModMain
     {
+        // Keep the two price explanations within the dense note budget. Split
+        // approved longer translations at a sentence, then paginate by TMP width.
+        private static void AddTradePriceNote(string text)
+        {
+            if (text.Length > 90)
+            {
+                int split = text.LastIndexOf(". ", 89, StringComparison.Ordinal);
+                if (split >= 0 && text.Length - split - 2 <= 90)
+                {
+                    BrowserLines.Add(BrowserLine.FullNote(text.Substring(0, split + 1)));
+                    text = text.Substring(split + 2);
+                }
+            }
+            BrowserLines.Add(BrowserLine.FullNote(text));
+        }
+
         // Full-width browser notes still use the fixed 39px row pool. Split them into
         // rows before rendering, but use the actual TMP font metrics when the browser
         // exists instead of guessing line width from character count.

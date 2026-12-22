@@ -157,7 +157,8 @@ namespace ItemIntelligence
                 {
                     SetBrowserImageSpriteIfChanged(itemIconImage, icon);
                     SetBrowserImageEnabledIfChanged(itemIconImage, true);
-                    SetBrowserItemTooltipTarget(itemIconImage, line.Left, true, true);
+                    SetBrowserItemTooltipTarget(itemIconImage, line.Left, true, true,
+                        line.Left == line.ChipItemId ? line.ChipUnlockId : string.Empty);
                     showIcon = true;
                 }
             }
@@ -235,7 +236,7 @@ namespace ItemIntelligence
                     chipIconImage,
                     line.ChipItemId,
                     chipIconImage.enabled && !string.IsNullOrEmpty(line.ChipItemId),
-                    true);
+                    true, line.ChipUnlockId);
             }
             
             if (((showRecipeContext && !string.IsNullOrEmpty(line.ChipItemId)) || showChipUnlockStatus) && chipStatusImage != null)

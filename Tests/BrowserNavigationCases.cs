@@ -145,6 +145,17 @@ namespace ItemIntelligence
             navigation.SwitchTab(1);
             Check(navigation.ScrollOffset == 0 && navigation.HistoryCount == 0,
                 "reopening cannot restore the closed session's scroll or back entries");
+            navigation.StartItem(0, "stationary_turret");
+            navigation.Push("low_chip");
+            navigation.StartItem(2, "other");
+            Check(navigation.RecipeUnlockId == "other", "two rolls of the same chip differ");
+            Check(Back(navigation, delegate(string id) { return true; }, out itemId) && itemId == "low_chip" &&
+                navigation.RecipeUnlockId == "stationary_turret", "back restores the specific unlock");
+            navigation.StartItem(0);
+            Check(navigation.RecipeUnlockId == "", "no roll leaked to the generic pool");
+            navigation.StartItem(1, "stationary_turret");
+            navigation.Close();
+            Check(navigation.RecipeUnlockId == "", "no roll leaked into another campaign");
             bool missingLookup = false;
             try { Back(navigation, null, out itemId); }
             catch (ArgumentNullException) { missingLookup = true; }

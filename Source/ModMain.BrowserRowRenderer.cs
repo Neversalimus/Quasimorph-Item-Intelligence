@@ -49,6 +49,7 @@ namespace ItemIntelligence
                 PrepareBrowserRowForRender(ref context);
                 RenderBrowserRowContent(ref context);
                 ApplyBrowserRowFinalStyle(ref context);
+                FitBrowserRowText(ref context);
                 CaptureBrowserRowRenderStamp(i, line, renderLanguage);
             }
 

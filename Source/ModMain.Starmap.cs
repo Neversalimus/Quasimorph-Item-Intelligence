@@ -99,6 +99,10 @@ namespace ItemIntelligence
             // Restore any QII-owned visual suspension before dropping old-scene
             // references. This is a no-op in the normal settled path.
             RestoreStarmapSourceViewVisuals("session reset");
+            ClearRecipeStationFocus();
+            ForgetRecipeStations();
+            _watchRecipeStations = false;
+            _nextStationCheck = 0f;
             _pendingStarmapTargetId = string.Empty;
             _pendingStarmapFrames = 0;
             _pendingStarmapPhase = 0;
@@ -390,9 +394,10 @@ namespace ItemIntelligence
             if (!_qiiStarmapSessionOwned) return;
             _qiiStarmapSessionOwned = false;
             _qiiStarmapShowFailedUnsafe = false;
+            ClearRecipeStationFocus();
         }
 
-        private static void BeginStarmapNavigation(string spaceObjectId)
+        private static void BeginStarmapNavigation(string spaceObjectId, string stationId = "", string receiptId = "")
         {
             if (string.IsNullOrEmpty(spaceObjectId)) return;
 
@@ -457,6 +462,8 @@ namespace ItemIntelligence
             }
 
             _pendingStarmapTargetId = spaceObjectId;
+            _pendingStationId = stationId;
+            _pendingReceiptId = receiptId;
             _pendingStarmapFallbackType = fallbackType;
             _pendingStarmapFallbackLabel = fallbackSummary ?? fallbackType.FullName;
             _pendingStarmapFrames = 0;
@@ -998,6 +1005,7 @@ namespace ItemIntelligence
             _pendingStarmapFrames = 0;
             _pendingStarmapPhase = 0;
             _pendingStarmapPhaseFrames = 0;
+            _pendingStationId = _pendingReceiptId = string.Empty;
             bool hadIssuedMap = _pendingStarmapOpenIssued;
             _pendingStarmapOpenIssued = false;
             _pendingStarmapFallbackType = null;
@@ -1067,15 +1075,26 @@ namespace ItemIntelligence
                         new Type[] { typeof(string) }, null);
                     if (select != null) select.Invoke(map, new object[] { _pendingStarmapTargetId });
                     if (zoom != null) zoom.Invoke(map, new object[] { _pendingStarmapTargetId });
+                    if (!string.IsNullOrEmpty(_pendingStationId))
+                    {
+                        if (!FocusRecipeStation(map as StarmapScreen))
+                        {
+                            CancelPendingStarmapNavigation("exact station panel or recipe unavailable");
+                            return;
+                        }
+                        VerboseLog("[ItemIntelligence][StarmapNav] Selected station=" + _pendingStationId +
+                            " body=" + _pendingStarmapTargetId + " recipe=" + _pendingReceiptId + ".");
+                    }
                     VerboseLog("[ItemIntelligence][StarmapNav] Starmap focused on " +
                         _pendingStarmapTargetId + "; Back fallback=" +
                         (_pendingStarmapFallbackType == null ? "<null>" : _pendingStarmapFallbackType.FullName) + ".");
 
                     _pendingStarmapTargetId = string.Empty;
+                    _pendingStationId = _pendingReceiptId = string.Empty;
                     _pendingStarmapFrames = 0;
                     _pendingStarmapPhase = 0;
                     _pendingStarmapPhaseFrames = 0;
-                            _pendingStarmapOpenIssued = false;
+                    _pendingStarmapOpenIssued = false;
                     _pendingStarmapFallbackType = null;
                     _pendingStarmapFallbackLabel = string.Empty;
                 }

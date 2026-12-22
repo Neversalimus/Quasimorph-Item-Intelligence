@@ -56,6 +56,20 @@ namespace ItemIntelligence
             return value * Math.Max(1f, (width - 28f) / 708f);
         }
 
+        // All inputs are already in canvas pixels. Keep a clean gap and pay for
+        // icon gutters before allocating space between the two text rectangles.
+        private static float BrowserValueWidth(float available, float preferredLeft, float preferredRight, float defaultRight)
+        {
+            if (available <= 0f || preferredRight <= 0f) return 0f;
+            if (preferredLeft <= 0f) return available;
+            float lower = Math.Min(available, preferredRight);
+            float upper = available - preferredLeft;
+            if (lower <= upper) return Math.Min(upper, Math.Max(lower, defaultRight));
+            // Two long localized fields share the remaining width in proportion
+            // to their measured runs, rather than starving one of them.
+            return available * preferredRight / (preferredLeft + preferredRight);
+        }
+
         private static float CalculateWeaponModeTooltipRowPitch(BrowserViewportGeometry view, int rows)
         {
             return Math.Min(32f, (view.Height - 232f) / Math.Max(1, rows));

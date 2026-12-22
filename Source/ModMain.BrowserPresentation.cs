@@ -1052,6 +1052,11 @@ namespace ItemIntelligence
 
             BrowserLines.Clear();
             VisibleRewardLimits.Clear();
+            _watchRecipeStations = false;
+#if QII_UNITY_6000_6
+            _unlockedProductionItems = null;
+            _unlockedProductionResolveAttempted = false;
+#endif
             if (!hasItem) BrowserLines.Add(BrowserLine.FullNote(Ui("ui.search_item")));
             else switch ((BrowserTabId)BrowserNavigation.Tab)
             {
@@ -1462,9 +1467,16 @@ namespace ItemIntelligence
                     if (group.Variants > 1)
                         right += "  /  " + group.Variants.ToString(CultureInfo.InvariantCulture) + (Ui("ui.var"));
 
-                    string chipItemId = GetFamilyPrimaryDatadisk(group.OutputItemIds);
+                    string chipItemId = group.Kind == "Production" ? GetFamilyPrimaryDatadisk(group.OutputItemIds) : string.Empty;
                     int chipStatus = GetFamilyDatadiskStatus(group.OutputItemIds, chipItemId);
-                    BrowserLines.Add(BrowserLine.RecipeItem(group.OutputItemId, right, chipItemId, chipStatus));
+                    string unlock = RecipeChipUnlockId(chipItemId, group.OutputItemId);
+                    if (string.IsNullOrEmpty(unlock) && !string.IsNullOrEmpty(chipItemId))
+                        foreach (string output in group.OutputItemIds)
+                        {
+                            unlock = RecipeChipUnlockId(chipItemId, output);
+                            if (!string.IsNullOrEmpty(unlock)) break;
+                        }
+                    BrowserLines.Add(BrowserLine.RecipeItem(group.OutputItemId, right, chipItemId, chipStatus, unlock));
                 }
             }
 

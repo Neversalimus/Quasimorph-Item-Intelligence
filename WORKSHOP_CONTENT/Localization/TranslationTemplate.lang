@@ -426,7 +426,7 @@ ui.back_to	BACK TO
 compat.module	Module
 compat.reason	Reason:
 
-ui.chip_unlock_chance_note	Chance per chip; learned items stay in the pool. Some recipes unlock together, so their chances overlap.
+ui.chip_unlock_chance_note	Chance per chip. You can get a recipe you already know. One chip can unlock several recipes together, so don't add their chances.
 ui.chip_summary_unlocked	unlocked
 ui.chip_summary_locked	locked
 ui.chip_summary_unknown	unknown
@@ -534,12 +534,12 @@ ui.per_roll	PER ROLL
 ui.final_chance	FINAL
 ui.mode_damage_per_ap_default	Base damage/AP
 loot.note.unknown_container_rolls	? = roll count is not known exactly; total chance is not calculated.
-ui.station_production_produced_from	STATION PRODUCTION — PRODUCED FROM
-ui.station_production_used_to_produce	STATION PRODUCTION — USED TO PRODUCE
+ui.station_production_produced_from	Produced from
+ui.station_production_used_to_produce	Used to make
 ui.station_production_note	Production times depend on station conditions.
-ui.station_production_output	PRODUCT
-ui.station_production_input	MATERIAL
-ui.station_production_recipe	STATION RECIPE
+ui.station_production_output	Products
+ui.station_production_input	Materials
+ui.station_production_recipe	Variant
 ui.no_active_faction_reward_in_current_save	This item is only in reward pools of factions unavailable in this save.
 loot.note.enemy_bonus_separate	Marauder and Thrift do not change enemy-equipment chance; they add separate corpse-loot rolls.
 ui.mode_critical_damage_per_ap_default	Base crit damage/AP
@@ -723,9 +723,17 @@ catalog.weapon_type	Weapon type
 catalog.weapon_throwing	Throwing weapons
 ui.recipe_duration	Base production time
 ui.recipe_no_inputs	No materials required
-ui.recipe_stations	Stations using this recipe
+ui.recipe_stations	Stations with this recipe
 ui.recipe_needs	Requires
-ui.recipe_blueprint	Blueprint
+ui.recipe_not_learned	Recipe not learned
+ui.recipe_source	Recipe source
+ui.full_stack	1 full stack
+ui.grant_packs	ammo packs
+ui.on_enemy	at spawn
+ui.mission_attack	Attack
+ui.mission_defend	Defense
+loot.note.issued	Enemies can use up the items they receive. Ammo is counted in packs.
+ui.station_consumption	The station consumes the materials without producing items.
 ui.recipe_queue_full	Production queue full
 ui.recipe_shortage	Missing
 ui.trade_access	Station access

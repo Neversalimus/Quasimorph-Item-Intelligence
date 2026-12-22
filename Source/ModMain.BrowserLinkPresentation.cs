@@ -52,6 +52,15 @@ namespace ItemIntelligence
             BrowserLine line = ctx.Line;
             if (line == null || line.Action.Kind != BrowserActionKind.OpenItem) return;
             SetBrowserFontStyleIfChanged(ctx.Left, FontStyles.Bold);
+            if (line.Style == BrowserLineStyle.Accent)
+            {
+                SetBrowserGraphicColorIfChanged(ctx.Left, new Color(1f, 0.90f, 0.54f, 1f));
+                if (ctx.Background != null)
+                    SetBrowserGraphicColorIfChanged(ctx.Background, new Color(0.15f, 0.135f, 0.05f, 0.96f));
+                if (ctx.RowOutline != null)
+                    SetBrowserOutlineColorIfChanged(ctx.RowOutline, new Color(0.94f, 0.82f, 0.39f, 0.95f));
+                return;
+            }
             SetBrowserGraphicColorIfChanged(ctx.Left, new Color(0.72f, 0.92f, 0.72f, 1f));
             SetBrowserGraphicColorIfChanged(ctx.Right, new Color(0.95f, 0.86f, 0.52f, 1f));
             if (ctx.Background != null)

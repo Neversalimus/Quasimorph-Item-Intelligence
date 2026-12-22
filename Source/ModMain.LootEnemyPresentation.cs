@@ -54,12 +54,14 @@ namespace ItemIntelligence
                 {
                 LootEnemyRegularPresentationBuffer.Sort(CompareLootEnemySourcesForPresentation);
 
+                bool hasGrants = false;
                 bool hasImplantRows = false;
                 bool hasAugmentationRows = false;
                 bool hasConditionalBodyRows = false;
                 for (int i = 0; i < LootEnemyRegularPresentationBuffer.Count; i++)
                 {
                     LootEnemySource source = LootEnemyRegularPresentationBuffer[i];
+                    if (source.Kind == "Granted") hasGrants = true;
                     if (source.MaxCount >= 0 && float.IsNaN(source.MaxPercent)) hasConditionalBodyRows = true;
                     if (!hasImplantRows &&
                         (string.Equals(source.Kind, "GrantedImplant", StringComparison.Ordinal) ||
@@ -76,6 +78,7 @@ namespace ItemIntelligence
                     "loot.note.enemy_chance",
                     "loot.note.corpse_transfer",
                     "loot.note.enemy_bonus_separate");
+                if (hasGrants) AddWrappedLootNote("loot.note.issued");
                 if (hasImplantRows) AddWrappedLootNote("loot.note.implants");
                 if (hasConditionalBodyRows) AddWrappedLootNote("loot.note.body_dependent");
                 if (hasAugmentationRows)
@@ -98,7 +101,7 @@ namespace ItemIntelligence
                     BrowserLines.Add(
                         BrowserLine.LootRow6(
                             ResolveLootSourceName(source.MobClassId, "MobClass"),
-                            GetEnemyLootKindLabel(source.Kind, ru),
+                            EnemySourceLabel(source, ru),
                             FormatEnemyLootChance(source, -1.0),
                             FormatEnemyLootMinTech(source),
                             FormatEnemyLootQuantity(source, -1.0, ru),

@@ -85,10 +85,12 @@ foreach ($token in @(
     if ($scavengerMissionRewardsText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current exact Scavengers predicate token missing: $token" }
 }
 foreach ($token in @(
-    'ResolveTradeMissionsState()',
-    'mission.IsStoryMission',
-    'mission.IsBlocked',
-    'IsScavengerMissionExpiredAtSnapshot(mission)',
+    'ResolveStateModule(typeof(Missions))',
+    'missions.Get(original.StationId, true)',
+    'original.IsStoryMission',
+    'original.IsBlocked',
+    'alternative.VictimFactionId != original.BeneficiaryFactionId',
+    'IsScavengerMissionExpiredAtSnapshot(side.Original)',
     '(int)mission.ProcMissionType == 12 && progression.HasProxyCompanyDepartment',
     'station.Record.StationType',
     'stationType.ItemDropCategories',
@@ -235,7 +237,7 @@ if ($ruLocalizationText.IndexOf('ШАНС ≥1',[StringComparison]::Ordinal) -ge
     $enLocalizationText.IndexOf('≥1 CHANCE',[StringComparison]::Ordinal) -ge 0) {
     throw 'current font-safety regression: unsupported Scavengers heading glyph returned.'
 }
-if ($runtimeText.IndexOf('public const string Version = "1.8.0.2";',[StringComparison]::Ordinal) -lt 0 -or
+if ($runtimeText.IndexOf('public const string Version = "1.8.0.3";',[StringComparison]::Ordinal) -lt 0 -or
     $runtimeText.IndexOf('Quasimorph11Stable',[StringComparison]::Ordinal) -lt 0) {
     throw 'current runtime version/marker contract missing.'
 }
@@ -258,10 +260,10 @@ foreach ($owner in @('ModMain.Runtime.cs','ModMain.LootBaronUltimateData.cs')) {
     }
 }
 $datadiskText = [IO.File]::ReadAllText((Join-Path $sourceDir 'ModMain.DatadiskRuntime.cs'))
-foreach ($token in @('MGSC.DatadiskRecord','SetCanonicalDatadiskUnlockPool','UnlockPoolSizeByDatadisk')) {
+foreach ($token in @('composite.GetRecord<DatadiskRecord>()','SetCanonicalDatadiskUnlockPool','UnlockPoolSizeByDatadisk')) {
     if ($datadiskText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current canonical datadisk contract missing: $token" }
 }
-foreach ($token in @('if (rawUnlockType == null) continue;','Convert.ToInt32(rawUnlockType, CultureInfo.InvariantCulture)','if (unlockType != 0) continue;','GetDatadiskUnlockOutputs(rawPool[n])','UnlockPoolSizeByDatadisk[datadiskItemId] = rawPool.Count;')) {
+foreach ($token in @('if (rawUnlockType == null) return;','Convert.ToInt32(rawUnlockType, CultureInfo.InvariantCulture)','if (unlockType != 0) return;','GetDatadiskUnlockOutputs(rawPool[n])','UnlockPoolSizeByDatadisk[datadiskItemId] = rawPool.Count;')) {
     if ($datadiskText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current production-datadisk exact contract missing: $token" }
 }
 if ($datadiskText.IndexOf('RecipesById.TryGetValue(unlockId',[StringComparison]::Ordinal) -ge 0) { throw 'current datadisk regression: vanilla production UnlockId must not be remapped through recipes.' }

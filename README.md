@@ -4,7 +4,7 @@
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Quasimorph 1.0.4 archive](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) · [Changelog](CHANGELOG.md)
 
-This branch targets **Item Intelligence 1.8.0.2** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.2.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
+This branch targets **Item Intelligence 1.8.0.3** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.3.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
 
 The catalog accepts translated weapon classes, built-in perks and combined filters such as `weapon:AssaultRifle perk:suppressor`. Select a chip icon in Recipes to open the full unlock list. Esc closes the browser without triggering Back in the underlying screen.
 
@@ -13,7 +13,10 @@ Overview and Recipes show what perishable items turn into and which items can sp
 ## Reading the results
 
 - Damage per AP uses the default load and the projectile for the selected firing mode. The game rounds each hit before applying critical damage. Armor, resistance, perks and hit chance affect combat results. Scatter matches the game's tooltip. Ammunition can change the spread when firing.
-- Recipes list the workbench and any missing skill ranks. Magnum production can require both a blueprint and Augmentics. A recipe with no materials still takes time. Station counts reflect each station's current recipe list.
+- Recipes list the workbench and missing skill ranks. Magnum production can require both a learned recipe and Augmentics. The chip link shows the specific unlock. A recipe with no materials still takes time.
+- Station recipes list all materials and products. Select a station to locate it on the map. Its recipe list indicates what it can make. Actual output and timing depend on local conditions.
+- Enemies may use up items before you reach them. Ammunition issued to enemies is counted in packs. Dismantling a death gift yields a full stack at your current stack size.
+- Scavengers show the odds for each side of an eligible mission. You can complete only one side.
 - A check mark in Loot means the item can be selected as a reward. Faction technology and reputation can change eligibility during the campaign.
 - Trade lists estimated prices. The station and trade shuttle use separate reputation checks. Inventory and prices can change while you travel.
 - In Modder Mode, combine `type:ammo` with `id:medium_basic_ammo` or use `type:consumable`. The type filter checks every component of a composite item.
@@ -59,7 +62,7 @@ The **On ship** row in Overview counts the inspected item across cargo tabs, the
 
 ## Languages
 
-Each translation has 716 keys. The 11 supported languages are English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
+Each translation has 724 keys. The 11 supported languages are English, Russian, German, Polish, Simplified Chinese, Spanish, Brazilian Portuguese, French, Japanese, Korean and Turkish.
 
 Choose **Auto (Game)** in MCM to follow Quasimorph's language, or select a language for Item Intelligence separately. Item, enemy, faction and location names—and searches for those names—continue to follow the game language. The browser updates after saving settings; MCM captions refresh after restarting the game.
 

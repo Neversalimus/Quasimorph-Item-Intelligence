@@ -434,7 +434,8 @@ namespace ItemIntelligence
                     "barter_" + i.ToString(CultureInfo.InvariantCulture));
                 object rawInputs = GetMember(record, "InputItems");
                 Dictionary<string, int> inputs = ExtractItemQuantities(rawInputs);
-                Dictionary<string, int> outputs = ExtractItemQuantities(GetMember(record, "OutputItems"));
+                object rawOutputs = GetMember(record, "OutputItems");
+                Dictionary<string, int> outputs = ExtractItemQuantities(rawOutputs);
                 // Despite the historical BarterReceipt name, vanilla StationSystem uses
                 // these records as station production recipes. Only exact InputItems /
                 // OutputItems are indexed; CurrentReceipts decides which recipes a live
@@ -442,16 +443,18 @@ namespace ItemIntelligence
                 // Keep only stable item ids in the long-lived core index. Localized
                 // names belong to presentation and must follow an in-session language
                 // switch instead of being frozen when this index was built.
-                if (outputs.Count == 0) continue;
+                // Some real station orders consume items for station growth.
+                // Unknown/filtered results must never be labelled as an empty list.
+                if (outputs.Count == 0 && (inputs.Count == 0 || !IsEmptyRecipeInput(rawOutputs))) continue;
                 bool inputsKnown = inputs.Count > 0 || IsEmptyRecipeInput(rawInputs);
                 float? hours = RecipeBaseHours(record);
 
                 foreach (KeyValuePair<string, int> input in inputs)
                     AddToList(StationProductionByInputItem, input.Key,
-                        new StationProductionRelation(id, input.Value, outputs, hours, true));
+                        new StationProductionRelation(id, input.Key, inputs, outputs, hours, true));
                 foreach (KeyValuePair<string, int> output in outputs)
                     AddToList(StationProductionByOutputItem, output.Key,
-                        new StationProductionRelation(id, output.Value, inputs, hours, inputsKnown));
+                        new StationProductionRelation(id, output.Key, inputs, outputs, hours, inputsKnown));
             }
         }
     }

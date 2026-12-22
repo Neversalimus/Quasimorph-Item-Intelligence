@@ -408,6 +408,7 @@ namespace ItemIntelligence
         private static string GetEnemyLootResultLabel(LootEnemySource source, bool ru)
         {
             if (source == null) return string.Empty;
+            if (source.Kind == "Granted") return Ui("ui.on_enemy");
             if (string.Equals(source.Kind, "GrantedAugmentation", StringComparison.Ordinal) ||
                 string.Equals(source.Kind, "RandomAugmentation", StringComparison.Ordinal) ||
                 string.Equals(source.Kind, "GrantedImplant", StringComparison.Ordinal) ||

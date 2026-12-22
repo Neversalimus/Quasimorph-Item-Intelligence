@@ -419,7 +419,7 @@ ui.chip_unlocks	解放されるもの
 ui.back_to	戻る：
 compat.module	モジュール
 compat.reason	理由：
-ui.chip_unlock_chance_note	チップ1個あたりの確率です。解放済みのアイテムも抽選対象に残ります。一度に複数のレシピが解放されることがあるため、確率には重複があります。
+ui.chip_unlock_chance_note	チップ1個あたりの確率です。習得済みのレシピも抽選対象です。複数のレシピが同時に解放されるため、確率は合算できません。
 ui.chip_summary_unlocked	解放済み
 ui.chip_summary_locked	未解放
 ui.chip_summary_unknown	不明
@@ -522,12 +522,12 @@ ui.per_roll	1回あたり
 ui.final_chance	合計
 ui.mode_damage_per_ap_default	基本ダメージ/AP
 loot.note.unknown_container_rolls	? は抽選回数が不明なため、合計確率を計算できないことを示します。
-ui.station_production_produced_from	ステーション生産 — 必要な素材
-ui.station_production_used_to_produce	ステーション生産 — これで作るもの
+ui.station_production_produced_from	生産に必要な素材
+ui.station_production_used_to_produce	これで作れるもの
 ui.station_production_note	生産時間はステーションの状況によって変わります。
-ui.station_production_output	生産品
+ui.station_production_output	生産物
 ui.station_production_input	素材
-ui.station_production_recipe	ステーションのレシピ
+ui.station_production_recipe	レシピ
 ui.no_active_faction_reward_in_current_save	このアイテムを報酬に含む派閥は、現在のセーブでは利用できません。
 loot.note.enemy_bonus_separate	「略奪者」と「倹約」は敵の装備確率を変えず、死体の戦利品抽選を別途追加します。
 ui.mode_critical_damage_per_ap_default	基本クリティカルダメージ/AP
@@ -705,9 +705,17 @@ catalog.weapon_type	武器種
 catalog.weapon_throwing	投擲武器
 ui.recipe_duration	基本生産時間
 ui.recipe_no_inputs	素材不要
-ui.recipe_stations	このレシピを使うステーション数
+ui.recipe_stations	このレシピがあるステーション
 ui.recipe_needs	必要条件
-ui.recipe_blueprint	設計図
+ui.recipe_not_learned	レシピ未習得
+ui.recipe_source	レシピの入手先
+ui.full_stack	1スタック（最大数）
+ui.grant_packs	弾薬パック
+ui.on_enemy	出現時
+ui.mission_attack	攻撃
+ui.mission_defend	防衛
+loot.note.issued	敵は支給品を使い切ることがあります。弾薬はパック単位で表示します。
+ui.station_consumption	ステーションで素材を消費します。アイテムは生産されません。
 ui.recipe_queue_full	生産待ちの枠がありません
 ui.recipe_shortage	不足数
 ui.trade_access	ステーションへの入港

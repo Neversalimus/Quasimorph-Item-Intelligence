@@ -1,6 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot))
+param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot), [string]$GameLocalizationTsv = '')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $verboseLoggingFixture = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'VerboseLoggingFixture.cs'))
@@ -69,6 +69,10 @@ try {
 Add-Type -TypeDefinition $code -OutputAssembly $dll -WarningAction Stop
     $assembly = [Reflection.Assembly]::LoadFrom($dll)
     $type = $assembly.GetType($identity + '.ModMain')
+    if ($GameLocalizationTsv) {
+        $preserved=$type::CheckVanillaItemNames((Resolve-Path -LiteralPath $GameLocalizationTsv).Path)
+        Write-Host "Vanilla item names: PASS ($preserved comparisons, 11 locales; prototype, circuitry, chips and MG-359)."
+    }
     $count = $type::RunLocalizationCases($fixtureRoot)
     Write-Host "Production localization behavior: PASS ($count assertions)." -ForegroundColor Green
 } finally {

@@ -13,7 +13,7 @@ namespace ItemIntelligence
     internal static class Game11
     {
         internal const string Sha = "DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E";
-        internal enum Feature { Trade, Cargo, Modifiers, Containers, Scavengers, StartingPools, Body, Upgrades, NpcAmmo, TooltipMore, Recipes, TradeAccess }
+        internal enum Feature { Trade, Cargo, Modifiers, Containers, Scavengers, StartingPools, Body, Upgrades, NpcAmmo, TooltipMore, Recipes, TradeAccess, GiftStack, ChipPreview, StationLinks }
         private static readonly Dictionary<Feature, bool> Results = new Dictionary<Feature, bool>();
 
         internal static bool Allows(string sha, Feature feature)
@@ -41,6 +41,29 @@ namespace ItemIntelligence
 #if QII_UNITY_6000_6
             switch (feature)
             {
+                case Feature.GiftStack:
+                    return Member(typeof(GlobalSettings), "DeathGiftId", typeof(string)) &&
+                        typeof(IStackableRecord).IsAssignableFrom(typeof(AmmoRecord)) &&
+                        Method(typeof(ItemFactory), "GetMaxStackSize", typeof(short), false, typeof(IStackableRecord));
+                case Feature.ChipPreview:
+                    return Member(typeof(DatadiskComponent), "UnlockId", typeof(string)) &&
+                        Method(typeof(DatadiskComponent), "SetUnlockId", typeof(void), false, typeof(string));
+                case Feature.StationLinks:
+                    return Member(typeof(Station), "Id", typeof(string)) &&
+                        Member(typeof(Station), "SpaceObjectId", typeof(string)) &&
+                        Member(typeof(Station), "OwnerFactionId", typeof(string)) &&
+                        Member(typeof(Station), "CurrentReceipts", typeof(List<string>)) &&
+                        Member(typeof(Stations), "Values", typeof(List<Station>)) &&
+                        Member(typeof(SpaceObjects), "Values", typeof(Dictionary<string, SpaceObject>)) &&
+                        Member(typeof(SpaceObject), "ID", typeof(string)) &&
+                        Member(typeof(SpaceObject), "Available", typeof(bool)) &&
+                        Member(typeof(SpaceObject), "IsDestroyed", typeof(bool)) &&
+                        Member(typeof(StarmapScreen), "SelectedDestinationId", typeof(string)) &&
+                        Member(typeof(SpaceStationsWindow), "SpaceStationPanels", typeof(IEnumerable<SpaceStationPanel>)) &&
+                        Member(typeof(SpaceStationPanel), "Station", typeof(Station)) &&
+                        Method(typeof(SpaceStationPanel), "Select", typeof(void), false) &&
+                        Method(typeof(SpaceStationPanel), "Diselect", typeof(void), false) &&
+                        Method(typeof(MGSC.Navigation), "Select", typeof(void), false, typeof(Navigable));
                 case Feature.Recipes:
                     return Member(typeof(WorkbenchReceiptRecord), "RequiredPerks", typeof(Dictionary<string, int>)) &&
                         Member(typeof(WorkbenchReceiptRecord), "AllowedWorkbenches", typeof(List<string>)) &&
@@ -105,7 +128,11 @@ namespace ItemIntelligence
                             typeof(RaidMetadata), typeof(MapObstacles), typeof(ItemsPrices), typeof(DebugData), typeof(int),
                             typeof(int).MakeByRefType(), typeof(List<ItemClass>), typeof(int).MakeByRefType(), typeof(float));
                 case Feature.Scavengers:
-                    return Method(typeof(MissionSystem), "MissionFinishedByPlayer", typeof(void), true,
+                    return Member(typeof(Missions), "Values", typeof(List<Mission>)) &&
+                        Member(typeof(Missions), "Reversed", typeof(List<Mission>)) &&
+                        Method(typeof(Missions), "Get", typeof(Mission), false, typeof(string), typeof(bool)) &&
+                        Method(typeof(Missions), "Get", typeof(Mission), false, typeof(string), typeof(string), typeof(bool)) &&
+                        Method(typeof(MissionSystem), "MissionFinishedByPlayer", typeof(void), true,
                         typeof(Missions), typeof(Stations), typeof(MagnumCargo), typeof(MagnumProgression), typeof(SpaceTime),
                         typeof(PopulationDebugData), typeof(TravelMetadata), typeof(Factions), typeof(ItemsPrices),
                         typeof(Difficulty), typeof(Mission)) &&

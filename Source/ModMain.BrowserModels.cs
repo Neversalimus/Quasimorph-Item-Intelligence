@@ -156,15 +156,19 @@ namespace ItemIntelligence
         {
             public readonly BrowserActionKind Kind;
             public readonly string Payload;
+            public readonly string StationId;
+            public readonly string ReceiptId;
             public readonly BrowserTabId Tab;
             public readonly BrowserLootModifierCommand LootModifierCommand;
 
             private BrowserAction(
                 BrowserActionKind kind, string payload, BrowserTabId tab,
-                BrowserLootModifierCommand lootModifierCommand)
+                BrowserLootModifierCommand lootModifierCommand, string stationId = "", string receiptId = "")
             {
                 Kind = kind;
                 Payload = payload ?? string.Empty;
+                StationId = stationId ?? string.Empty;
+                ReceiptId = receiptId ?? string.Empty;
                 Tab = tab;
                 LootModifierCommand = lootModifierCommand;
             }
@@ -178,6 +182,7 @@ namespace ItemIntelligence
             {
                 return Kind == other.Kind &&
                     string.Equals(Payload, other.Payload, StringComparison.Ordinal) &&
+                    StationId == other.StationId && ReceiptId == other.ReceiptId &&
                     Tab == other.Tab &&
                     LootModifierCommand == other.LootModifierCommand;
             }
@@ -187,10 +192,11 @@ namespace ItemIntelligence
                 return new BrowserAction(BrowserActionKind.None, string.Empty, BrowserTabId.Overview, BrowserLootModifierCommand.None);
             }
 
-            public static BrowserAction OpenStarmap(string spaceObjectId)
+            public static BrowserAction OpenStarmap(string spaceObjectId, string stationId = "", string receiptId = "")
             {
                 if (string.IsNullOrEmpty(spaceObjectId)) return None();
-                return new BrowserAction(BrowserActionKind.OpenStarmap, spaceObjectId, BrowserTabId.Overview, BrowserLootModifierCommand.None);
+                return new BrowserAction(BrowserActionKind.OpenStarmap, spaceObjectId, BrowserTabId.Overview,
+                    BrowserLootModifierCommand.None, stationId, receiptId);
             }
 
             public static BrowserAction OpenItem(string itemId)
@@ -281,6 +287,7 @@ namespace ItemIntelligence
             public readonly BrowserAction Action;
             public readonly bool ShowRecipeChipContext;
             public readonly string ChipItemId;
+            public readonly string ChipUnlockId;
             public readonly BrowserChipStatus ChipStatus;
             public readonly string FactionId;
             public readonly BrowserFactionRelation FactionRelation;
@@ -298,7 +305,7 @@ namespace ItemIntelligence
                 string factionId = "", BrowserFactionRelation factionRelation = BrowserFactionRelation.Neutral,
                 BrowserRowKind rowKind = BrowserRowKind.Default, string columnReward = "", string columnUnlock = "",
                 string columnCurrent = "", string columnState = "", string containerIconId = "",
-                BrowserTradeArrivalState tradeArrivalState = BrowserTradeArrivalState.None)
+                BrowserTradeArrivalState tradeArrivalState = BrowserTradeArrivalState.None, string chipUnlockId = "")
             {
                 Left = left ?? string.Empty;
                 Right = right ?? string.Empty;
@@ -307,6 +314,7 @@ namespace ItemIntelligence
                 Action = action;
                 ShowRecipeChipContext = showRecipeChipContext;
                 ChipItemId = chipItemId ?? string.Empty;
+                ChipUnlockId = chipUnlockId ?? string.Empty;
                 ChipStatus = chipStatus;
                 FactionId = factionId ?? string.Empty;
                 FactionRelation = factionRelation;
@@ -361,6 +369,12 @@ namespace ItemIntelligence
             {
                 return new BrowserLine(itemId, right, BrowserLineStyle.Normal, BrowserLeftContentKind.Item,
                     BrowserAction.None(), false, string.Empty, BrowserChipStatus.None);
+            }
+
+            public static BrowserLine SelectedRecipeItem(string itemId, string right)
+            {
+                return new BrowserLine(itemId, right, BrowserLineStyle.Accent, BrowserLeftContentKind.Item,
+                    BrowserAction.OpenItem(itemId), false, string.Empty, BrowserChipStatus.None);
             }
 
             public static BrowserLine ItemAction(string itemId, string right)
@@ -423,16 +437,24 @@ namespace ItemIntelligence
                     BrowserAction.CopyText(value), false, string.Empty, BrowserChipStatus.None);
             }
 
-            public static BrowserLine RecipeItem(string itemId, string right, string chipItemId, int chipStatus)
+            public static BrowserLine RecipeItem(string itemId, string right, string chipItemId, int chipStatus, string unlockId = "")
             {
                 return new BrowserLine(itemId, right, BrowserLineStyle.Normal, BrowserLeftContentKind.Item,
-                    BrowserAction.None(), true, chipItemId, ToBrowserChipStatus(chipStatus));
+                    BrowserAction.None(), !string.IsNullOrEmpty(chipItemId), chipItemId, ToBrowserChipStatus(chipStatus),
+                    chipUnlockId: unlockId);
             }
 
-            public static BrowserLine RecipeHeader(string left, string right, string chipItemId, int chipStatus)
+            public static BrowserLine RecipeHeader(string left, string right, string chipItemId, int chipStatus, string unlockId = "")
             {
                 return new BrowserLine(left, right, BrowserLineStyle.Accent, BrowserLeftContentKind.Text,
-                    BrowserAction.None(), true, chipItemId, ToBrowserChipStatus(chipStatus));
+                    BrowserAction.None(), !string.IsNullOrEmpty(chipItemId), chipItemId, ToBrowserChipStatus(chipStatus),
+                    chipUnlockId: unlockId);
+            }
+
+            public static BrowserLine RecipeChipSource(string chip, string unlockName, string unlockId)
+            {
+                return new BrowserLine(chip, unlockName, BrowserLineStyle.Normal, BrowserLeftContentKind.Item,
+                    BrowserAction.OpenItem(chip), false, chip, BrowserChipStatus.None, chipUnlockId: unlockId);
             }
 
             public static BrowserLine Perk(string perkId, string right)

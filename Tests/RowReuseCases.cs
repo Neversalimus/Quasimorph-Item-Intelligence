@@ -17,7 +17,7 @@ namespace ItemIntelligence
             return (BrowserLine)Activator.CreateInstance(typeof(BrowserLine),
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
                 null, new object[] { left, right, style, content, action, chipContext, chip,
-                    chipStatus, faction, relation, kind, reward, unlock, current, state, icon, arrival },
+                    chipStatus, faction, relation, kind, reward, unlock, current, state, icon, arrival, string.Empty },
                 CultureInfo.InvariantCulture);
         }
 

@@ -11,7 +11,7 @@ Set-StrictMode -Version 2.0
 
 $DevWorkshopId = '3781927679'
 $PublicWorkshopId = '3780078201'
-$ExpectedReleaseVersion = '1.8.0.2'
+$ExpectedReleaseVersion = '1.8.0.3'
 
 function Resolve-GameRoot {
     param([string]$ExplicitRoot)
@@ -173,7 +173,7 @@ $gameAssemblyHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $gameAssemblyPa
 Write-Host ('Game Assembly-CSharp SHA256: ' + $gameAssemblyHash) -ForegroundColor DarkGray
 
 if ($Mode -eq 'RELEASE' -and $gameAssemblyHash -ne 'DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E') {
-    throw 'Release 1.8.0.2 requires Quasimorph 1.1.624s.294610b. For 1.0.4 use v1.7.43.5.'
+    throw 'Release 1.8.0.3 requires Quasimorph 1.1.624s.294610b. For 1.0.4 use v1.7.43.5.'
 }
 $referenceNames = @(
     'Assembly-CSharp.dll','0Harmony.dll','UnityEngine.dll','UnityEngine.CoreModule.dll','UnityEngine.UI.dll',

@@ -5,11 +5,12 @@ namespace ItemIntelligence
 {
     internal sealed class BrowserNavigationSnapshot
     {
-        internal readonly string ItemId;
+        internal readonly string ItemId, RecipeUnlockId;
         internal readonly int Tab, ScrollOffset;
-        internal BrowserNavigationSnapshot(string itemId, int tab, int scrollOffset)
+        internal BrowserNavigationSnapshot(string itemId, int tab, int scrollOffset, string recipeUnlockId = "")
         {
             ItemId = itemId ?? string.Empty;
+            RecipeUnlockId = recipeUnlockId ?? string.Empty;
             Tab = tab;
             ScrollOffset = scrollOffset;
         }
@@ -31,12 +32,14 @@ namespace ItemIntelligence
             this.historyLimit = historyLimit;
         }
 
+        internal string RecipeUnlockId { get; private set; }
         internal int Tab { get; private set; }
         internal int ScrollOffset { get; private set; }
         internal int HistoryCount { get { return history.Count; } }
 
         internal void Begin(int tab)
         {
+            RecipeUnlockId = string.Empty;
             Array.Clear(scrollOffsets, 0, scrollOffsets.Length);
             history.Clear();
             Tab = ClampTab(tab);
@@ -45,12 +48,14 @@ namespace ItemIntelligence
 
         internal void Close()
         {
+            RecipeUnlockId = string.Empty;
             ScrollOffset = 0;
             history.Clear();
         }
 
-        internal void StartItem(int tab)
+        internal void StartItem(int tab, string recipeUnlockId = "")
         {
+            RecipeUnlockId = recipeUnlockId ?? string.Empty;
             Tab = ClampTab(tab);
             SetScrollOffset(0);
         }
@@ -79,7 +84,7 @@ namespace ItemIntelligence
         internal void Push(string itemId)
         {
             if (string.IsNullOrEmpty(itemId)) return;
-            history.Add(new BrowserNavigationSnapshot(itemId, Tab, ScrollOffset));
+            history.Add(new BrowserNavigationSnapshot(itemId, Tab, ScrollOffset, RecipeUnlockId));
             if (history.Count > historyLimit) history.RemoveAt(0);
         }
 
@@ -104,6 +109,7 @@ namespace ItemIntelligence
             if (snapshot == null) throw new ArgumentNullException("snapshot");
             // The adapter closes the previous item's overlays before applying this
             // snapshot, preserving the ordering of native UI callbacks.
+            RecipeUnlockId = snapshot.RecipeUnlockId;
             Tab = ClampTab(snapshot.Tab);
             SetScrollOffset(snapshot.ScrollOffset);
         }

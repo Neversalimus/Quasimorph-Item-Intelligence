@@ -26,7 +26,7 @@ namespace ItemIntelligence
             // Presentation choice is deliberately independent from the exact-pricing build gate.
             // The build gate controls only which price math we are allowed to claim as exact.
             if (exact103Pricing && ((ShowSources && sellToPlayerCount > 0) || (ShowTradeInformation && buyFromPlayerCount > 0)))
-                BrowserLines.Add(BrowserLine.FullNote(Ui(previousLayout ? "ui.trade_previous_note" : "ui.trade_repricing_note")));
+                AddTradePriceNote(Ui(previousLayout ? "ui.trade_previous_note" : "ui.trade_repricing_note"));
 
             if (ShowSources && sellToPlayerCount > 0)
             {

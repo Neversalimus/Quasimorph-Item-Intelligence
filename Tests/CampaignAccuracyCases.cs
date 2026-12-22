@@ -52,6 +52,7 @@ namespace ItemIntelligence
         {
             public static readonly List<DataEntry> ProduceReceipts = new(), WorkbenchReceipts = new(), BarterReceipts = new(), Factions = new();
             public static readonly Global Global = new();
+            public static readonly ItemsCollection Items = new();
         }
         private sealed class Global
         {
@@ -75,7 +76,11 @@ namespace ItemIntelligence
         private static string LocalizeMagnumPerk(string id) => id;
         private static string LocalizeCandidates(string[] keys, string raw) => keys[0];
         private static CultureInfo GetUiNumberCulture() => CultureInfo.InvariantCulture;
-        private static string GetPrimaryDatadiskForItem(string id) => "chip";
+        private static string GetPrimaryDatadiskForItem(string id) => DatadisksByUnlockedItem.GetValueOrDefault(id)?.FirstOrDefault() ?? "";
+        private static string RecipeChipUnlockId(string chip,string output) =>
+            DatadiskVariants.GetValueOrDefault(chip)?.GetValueOrDefault(output)?.FirstOrDefault() ?? "";
+        private static Dictionary<string,List<string>> DatadisksByUnlockedItem = new();
+        private static Dictionary<string,Dictionary<string,List<string>>> DatadiskVariants = new();
         private static bool? IsProductionItemUnlocked(string id) => null;
         private static readonly List<string> BrowserLines = new();
         private static class BrowserLine
@@ -83,19 +88,30 @@ namespace ItemIntelligence
             public static string Normal(string a, string b) => a+"="+b;
             public static string FullNote(string value) => value;
             public static string Item(string a, string b) => Normal(a,b);
-            public static string RecipeHeader(string a,string b,string chip,int status) => Normal(a,b)+"#"+status;
+            public static string RecipeHeader(string a,string b,string chip,int status,string unlock) => Normal(a,b)+"#"+status;
+            public static string RecipeChipSource(string chip,string variant,string id) => chip+"->"+variant+"#"+id;
+            public static string Header(string a,string b) => Normal(a,b);
+            public static string Accent(string a,string b) => Normal(a,b);
+            public static string FullSection(string a) => a;
+            public static string ItemAction(string a,string b) => Normal(a,b);
+            public static string SelectedRecipeItem(string a,string b) => "*"+Normal(a,b);
+            public static string StationAction(string a,string b,string id,string owner,int r) => "station/"+a+"="+b+"#"+id+"#"+owner;
+            public static string CollapsibleSection(string a,string b,string key) => Normal(a,b)+"#"+key;
+            public static string ScavengerMissionRow(string a,string b,string p,string t,string left,string id,int state) => a+"="+b+"="+p;
+            public static string ScavengerMissionHeader(params string[] labels) => labels[0];
         }
         private static string _compatAssemblySha256 = "fixture";
         private static class Game11
         {
-            public enum Feature { Recipes, TradeAccess }
+            public enum Feature { Recipes, TradeAccess, StationLinks, GiftStack }
             public static bool Allows(string sha, Feature f) => sha == "fixture";
         }
         private sealed class AugmentationRecord {}
         private sealed class ImplantRecord {}
-        private sealed class CompositeItemRecord
+        private sealed class CompositeItemRecord : BasePickupItemRecord
         {
             public List<object> Records = new();
+            public object PrimaryRecord => Records.FirstOrDefault();
             public T GetRecord<T>() where T:class => Records.OfType<T>().FirstOrDefault();
         }
         private static readonly Dictionary<string,object> ItemRecordsById = new();
@@ -128,12 +144,14 @@ namespace ItemIntelligence
             public static int GetPerkParameterSumInt(CreatureData p, string name) => p.Perks.GetValueOrDefault(name);
         }
         private sealed class ItemStorage { public List<BasePickupItem> Items = new(); }
-        private sealed record BasePickupItem(string Id, int StackCount);
+        private sealed record BasePickupItem(string Id, int StackCount, string UnlockId="");
         private static class ItemProductionSystem { public static string GetCustomId(string id) => id + "_custom"; }
         private static class MagnumCargoSystem { public static List<ItemStorage> GetAvailableCargoStorages(MagnumCargo cargo) => cargo.ShipCargo; }
         private static MagnumCargo cargo = new();
         private static Creatures party = null;
-        private static object ResolveStateModule(Type t) => t == typeof(MagnumCargo) ? cargo : party;
+        private static object ResolveStateModule(Type t) => t == typeof(MagnumCargo) ? cargo :
+            t == typeof(Stations) ? _stationsState : t == typeof(SpaceObjects) ? space :
+            t == typeof(Difficulty) ? difficulty : t == typeof(MagnumProgression) ? ship : party;
         private static MagnumProgression ship = new();
         private static object _magnumProgression = ship;
 
@@ -142,7 +160,7 @@ namespace ItemIntelligence
             public readonly List<Station> Values = new();
             public Station Get(string id, bool log) => Values.FirstOrDefault(x => x.Id == id);
         }
-        private sealed record Station(string Id, string OwnerFactionId, List<string> CurrentReceipts);
+        private sealed record Station(string Id, string OwnerFactionId, List<string> CurrentReceipts, string SpaceObjectId = "");
         private sealed class Factions
         {
             public Dictionary<string,Faction> values = new();
@@ -158,7 +176,7 @@ namespace ItemIntelligence
         }
         private sealed class FactionRecord { public bool CanBeTraded = true; }
         private sealed class SpaceTime {}
-        private sealed class Missions {}
+
         private enum StationStatus { Peaceful, LockedAfterCapture, Mission }
         private static class StationSystem
         {
@@ -268,7 +286,7 @@ namespace ItemIntelligence
                 if(gates.Item1) cargo.UnlockedProductionItems.Add(a.OutputItemId);
                 ship.HasAugmentationsDepartment=gates.Item2;
                 BrowserLines.Clear(); AddRecipeDetails(a,1,false);
-                Check(BrowserLines.Contains("ui.recipe_needs=ui.recipe_blueprint")!=gates.Item1,"blueprint "+a.OutputItemId);
+                Check(BrowserLines.Contains("ui.recipe_not_learned")!=gates.Item1 && !BrowserLines.Contains("ui.recipe_needs=ui.recipe_not_learned"),"blueprint "+a.OutputItemId);
                 Check(BrowserLines.Contains("ui.recipe_needs=augmentstation_department")!=gates.Item2,"department "+a.OutputItemId);
             }
             var pills=CraftedFromRecipes["pills_sorbent"].Single(x=>x.Kind=="Production");
@@ -296,17 +314,18 @@ namespace ItemIntelligence
             var stations=(Stations)_stationsState;
             stations.Values.Add(new("control","AnCom",new List<string>{"mining_water"}));
             var water=StationProductionByOutputItem["water_container"].Single(x=>x.ReceiptId=="mining_water");
-            Check(water.SelectedQuantity==18 && water.BaseHours==168 && !water.RelatedItems.Any(),"mining");
+            Check(water.Outputs[water.SelectedId]==18 && water.BaseHours==168 && !water.Inputs.Any(),"mining");
             BrowserLines.Clear(); AddBrowserStationProductionRelations(new(){water},true);
             Check(BrowserLines.Contains("ui.recipe_stations=1") && BrowserLines.Contains("ui.recipe_no_inputs"),"water UI");
             stations.Values[0].CurrentReceipts.Clear();
+            Check(RefreshRecipeStations(),"detect live change");
             BrowserLines.Clear(); AddBrowserStationProductionRelations(new(){water},true);
             Check(BrowserLines.Contains("ui.recipe_stations=0"),"live CurrentReceipts");
             Check(StationProductionByOutputItem.Count==82,"station outputs "+StationProductionByOutputItem.Count);
             Check(StationProductionByOutputItem["medical_kit_1"].Count==2 && CraftedFromRecipes["medical_kit_1"].Count==3,"control");
             foreach (var pair in Data.BarterReceipts)
             foreach (var item in ExtractItemQuantities(GetMember(pair.Value,"OutputItems")))
-                Check(StationProductionByOutputItem[item.Key].Any(x=>x.ReceiptId==pair.Key&&x.SelectedQuantity==item.Value),"station "+pair.Key);
+                Check(StationProductionByOutputItem[item.Key].Any(x=>x.ReceiptId==pair.Key&&x.Outputs[x.SelectedId]==item.Value),"station "+pair.Key);
             Check(!IsEmptyRecipeInput(null)&&!IsEmptyRecipeInput(new object())&&IsEmptyRecipeInput(new List<object>()),"empty vs unknown");
             Check(CountRecipeStock(null,"oil",true)==null,"unknown stock");
             var stores=new List<ItemStorage>{new ItemStorage{Items=new(){new("oil",1),new("oil_custom",3)}}};
@@ -421,7 +440,7 @@ namespace ItemIntelligence
         public static string Run(string folder)
         {
             root=folder;
-            LoadTables(); Recipes(); Rewards(); Trade();
+            LoadTables(); Recipes(); Rewards(); Trade(); RecipeAndLootCases();
             return "Campaign adapters PASS ("+assertions+" assertions, 118 workbench, 538 Magnum, 93 gated, 854 faction routes, "+_lootSpecialSourceLinks+" including general pools).";
         }
     }

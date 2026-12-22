@@ -728,8 +728,9 @@ foreach ($token in @('MissionTechByStationType','EnabledFactionTech','mission.Is
 if ($browserPresentationText.IndexOf('if (ShowMagnumUses) { EnsureBrowserFactionColumnsUi(); BuildBrowserMagnum(itemId); }',[StringComparison]::Ordinal) -lt 0) {
     throw 'current regression: Magnum must materialize the shared quantity/state columns before its first render.'
 }
-foreach ($token in @('100%" + Ui("ui.roll")','chance + Ui("ui.roll")')) {
-    if ($disassemblyText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current disassembly per-roll token missing: $token" }
+$yieldText = Read-Utf8Strict -Path (Join-Path $sourceDir 'ModMain.DisassemblyYield.cs')
+foreach ($token in @('100%" + Ui("ui.roll")','chance + Ui("ui.roll")','factory.GetMaxStackSize(ammo)','Game11.Feature.GiftStack','return FormatDisassemblyRolls(rolls, chancePercent, possible)')) {
+    if ($yieldText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "current disassembly per-roll token missing: $token" }
 }
 if ($tradeText.IndexOf('object storage = GetMember(station, "InternalStorage");',[StringComparison]::Ordinal) -lt 0) {
     throw 'current Trade live-stock truthfulness token missing.'

@@ -420,7 +420,7 @@ ui.back_to	НАЗАД К
 compat.module	Модуль
 compat.reason	Причина:
 
-ui.chip_unlock_chance_note	Шанс на один чип; открытые предметы остаются в пуле. Один результат может открыть несколько рецептов сразу; их шансы не складываются.
+ui.chip_unlock_chance_note	Шанс на один чип. Уже изученные рецепты тоже могут попасться. Если чип открывает несколько рецептов сразу, их шансы не складываются.
 ui.chip_summary_unlocked	открыто
 ui.chip_summary_locked	не открыто
 ui.chip_summary_unknown	неизвестно
@@ -528,12 +528,12 @@ ui.per_roll	ЗА БРОСОК
 ui.final_chance	ИТОГО
 ui.mode_damage_per_ap_default	Базовый урон/ОД
 loot.note.unknown_container_rolls	? = число бросков точно не определено; общий шанс не рассчитывается.
-ui.station_production_produced_from	ПРОИЗВОДСТВО СТАНЦИЙ — ИЗ ЧЕГО
-ui.station_production_used_to_produce	ПРОИЗВОДСТВО СТАНЦИЙ — ДЛЯ ЧЕГО
+ui.station_production_produced_from	Производится из
+ui.station_production_used_to_produce	Используется для
 ui.station_production_note	Время производства зависит от условий на станции.
-ui.station_production_output	ПРОДУКТ
-ui.station_production_input	МАТЕРИАЛ
-ui.station_production_recipe	РЕЦЕПТ СТАНЦИИ
+ui.station_production_output	Результат
+ui.station_production_input	Материалы
+ui.station_production_recipe	Вариант
 ui.no_active_faction_reward_in_current_save	Предмет есть только в пулах наград фракций, недоступных в этом сейве.
 loot.note.enemy_bonus_separate	«Мародёр» и «Запасливость» не меняют шанс экипировки врага; они добавляют отдельные броски с трупа.
 ui.mode_critical_damage_per_ap_default	Базовый крит. урон/ОД
@@ -717,9 +717,17 @@ catalog.weapon_type	Тип оружия
 catalog.weapon_throwing	Метательное оружие
 ui.recipe_duration	Базовое время производства
 ui.recipe_no_inputs	Материалы не требуются
-ui.recipe_stations	Станций с этим рецептом
+ui.recipe_stations	Станции с рецептом
 ui.recipe_needs	Требуется
-ui.recipe_blueprint	Схема
+ui.recipe_not_learned	Рецепт не изучен
+ui.recipe_source	Источник рецепта
+ui.full_stack	1 полный стак
+ui.grant_packs	упаковки патронов
+ui.on_enemy	при появлении
+ui.mission_attack	Атака
+ui.mission_defend	Оборона
+loot.note.issued	Враг может израсходовать выданные предметы. Боеприпасы указаны в упаковках.
+ui.station_consumption	Станция расходует материалы без выпуска предметов.
 ui.recipe_queue_full	Очередь производства заполнена
 ui.recipe_shortage	Не хватает
 ui.trade_access	Доступ к станции

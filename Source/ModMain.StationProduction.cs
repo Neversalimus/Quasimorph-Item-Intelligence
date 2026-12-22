@@ -17,22 +17,23 @@ namespace ItemIntelligence
         private sealed class StationProductionRelation
         {
             public readonly string ReceiptId;
-            public readonly int SelectedQuantity;
-            public readonly Dictionary<string, int> RelatedItems;
-
+            public readonly string SelectedId;
+            public readonly Dictionary<string, int> Inputs;
+            public readonly Dictionary<string, int> Outputs;
             public readonly float? BaseHours;
             public readonly bool InputsKnown;
 
-            public StationProductionRelation(string receiptId, int selectedQuantity,
-                Dictionary<string, int> relatedItems, float? baseHours, bool inputsKnown)
+            // Both indexes share the same immutable recipe sides. Selecting one
+            // outcome must not drop the other products of the same run.
+            public StationProductionRelation(string receiptId, string selectedId,
+                Dictionary<string, int> inputs, Dictionary<string, int> outputs, float? baseHours, bool inputsKnown)
             {
+                ReceiptId = receiptId;
+                SelectedId = selectedId;
+                Inputs = inputs;
+                Outputs = outputs;
                 BaseHours = baseHours;
                 InputsKnown = inputsKnown;
-                ReceiptId = receiptId;
-                SelectedQuantity = selectedQuantity;
-                RelatedItems = relatedItems == null
-                    ? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-                    : new Dictionary<string, int>(relatedItems, StringComparer.OrdinalIgnoreCase);
             }
         }
 
@@ -61,52 +62,47 @@ namespace ItemIntelligence
                 return string.Compare(a.ReceiptId, b.ReceiptId, StringComparison.OrdinalIgnoreCase);
             });
 
-            string selectedVerb = selectedItemIsOutput
-                ? Ui("ui.station_production_output")
-                : Ui("ui.station_production_input");
-            string relatedVerb = selectedItemIsOutput
-                ? Ui("ui.station_production_input")
-                : Ui("ui.station_production_output");
-
             for (int i = 0; i < unique.Count; i++)
             {
-                StationProductionRelation relation = unique[i];
-                int selectedQuantity = Math.Max(1, relation.SelectedQuantity);
+                StationProductionRelation recipe = unique[i];
+                string label = Ui("ui.recipe_duration");
                 if (unique.Count > 1)
-                {
-                    BrowserLines.Add(BrowserLine.Normal(
-                        Ui("ui.station_production_recipe") + " " + (i + 1).ToString(CultureInfo.InvariantCulture),
-                        selectedVerb + "  x" + selectedQuantity.ToString(CultureInfo.InvariantCulture)));
-                }
-                else if (!selectedItemIsOutput || selectedQuantity > 1 || relation.RelatedItems.Count == 0)
-                {
-                    BrowserLines.Add(BrowserLine.Normal(
-                        Ui("ui.this_item"),
-                        selectedVerb + "  x" + selectedQuantity.ToString(CultureInfo.InvariantCulture)));
-                }
+                    label = Ui("ui.station_production_recipe") + " " + (i + 1).ToString(GetUiNumberCulture()) + "   /   " + label;
+                string time = recipe.BaseHours.HasValue
+                    ? recipe.BaseHours.Value.ToString("0.##", GetUiNumberCulture()) + " " + Ui("ui.unit_hour_short")
+                    : Ui("ui.state_unknown");
+                BrowserLines.Add(BrowserLine.Accent(label, time));
+                AddStationRecipeItems(recipe.Inputs, selectedItemIsOutput ? null : recipe.SelectedId,
+                    Ui("ui.station_production_input"), recipe.InputsKnown);
+                if (recipe.Outputs.Count == 0) BrowserLines.Add(BrowserLine.FullNote(Ui("ui.station_consumption")));
+                else AddStationRecipeItems(recipe.Outputs, selectedItemIsOutput ? recipe.SelectedId : null,
+                    Ui("ui.station_production_output"), false);
+                AddCurrentRecipeStations(recipe.ReceiptId);
+            }
+        }
 
-                if (selectedItemIsOutput && relation.RelatedItems.Count == 0)
-                    AddEmptyInputLine(relation.InputsKnown);
-                AddRecipeDuration(relation.BaseHours);
-                AddCurrentRecipeStations(relation.ReceiptId);
-                List<KeyValuePair<string, int>> related =
-                    new List<KeyValuePair<string, int>>(relation.RelatedItems);
-                related.Sort(delegate(KeyValuePair<string, int> a, KeyValuePair<string, int> b)
-                {
-                    int localized = string.Compare(
-                        LocalizeItem(a.Key), LocalizeItem(b.Key), StringComparison.OrdinalIgnoreCase);
-                    if (localized != 0) return localized;
-                    return string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
-                });
-
-                for (int r = 0; r < related.Count; r++)
-                {
-                    KeyValuePair<string, int> item = related[r];
-                    if (string.IsNullOrEmpty(item.Key)) continue;
-                    BrowserLines.Add(BrowserLine.Item(
-                        item.Key,
-                        relatedVerb + "  x" + Math.Max(1, item.Value).ToString(CultureInfo.InvariantCulture)));
-                }
+        private static void AddStationRecipeItems(Dictionary<string, int> side, string selected, string label, bool emptyKnown)
+        {
+            if (side.Count == 0)
+            {
+                AddEmptyInputLine(emptyKnown);
+                return;
+            }
+            BrowserLines.Add(BrowserLine.Header(label, string.Empty));
+            List<KeyValuePair<string, int>> items = new List<KeyValuePair<string, int>>(side);
+            items.Sort(delegate(KeyValuePair<string, int> a, KeyValuePair<string, int> b)
+            {
+                int priority = (b.Key == selected).CompareTo(a.Key == selected);
+                if (priority != 0) return priority;
+                int order = string.Compare(LocalizeItem(a.Key), LocalizeItem(b.Key), StringComparison.CurrentCultureIgnoreCase);
+                return order != 0 ? order : string.CompareOrdinal(a.Key, b.Key);
+            });
+            foreach (KeyValuePair<string, int> item in items)
+            {
+                string quantity = "x" + item.Value.ToString(GetUiNumberCulture());
+                BrowserLines.Add(item.Key == selected
+                    ? BrowserLine.SelectedRecipeItem(item.Key, quantity)
+                    : BrowserLine.ItemAction(item.Key, quantity));
             }
         }
     }

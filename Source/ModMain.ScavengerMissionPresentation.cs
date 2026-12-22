@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using MGSC;
 
 namespace ItemIntelligence
 {
@@ -8,6 +9,8 @@ namespace ItemIntelligence
     {
         private sealed class ScavengerMissionChanceRow
         {
+            public Mission Original;
+            public string Direction;
             public string Station;
             public string SpaceObjectId;
             public string Opponent;
@@ -41,10 +44,12 @@ namespace ItemIntelligence
                 return string.Compare(a.Opponent, b.Opponent, StringComparison.CurrentCultureIgnoreCase);
             });
 
+            var missions = new HashSet<Mission>();
             int minRolls = int.MaxValue;
             int maxRolls = 0;
             for (int i = 0; i < rows.Count; i++)
             {
+                missions.Add(rows[i].Original);
                 minRolls = Math.Min(minRolls, rows[i].Rolls);
                 maxRolls = Math.Max(maxRolls, rows[i].Rolls);
             }
@@ -54,7 +59,7 @@ namespace ItemIntelligence
 
             BrowserLines.Add(BrowserLine.FullSection(Ui("ui.scavenger_mission_rewards")));
             BrowserLines.Add(BrowserLine.FullNote(
-                Ui("ui.scavenger_current_missions") + rows.Count.ToString(CultureInfo.InvariantCulture) +
+                Ui("ui.scavenger_current_missions") + missions.Count.ToString(CultureInfo.InvariantCulture) +
                 "   /   " + Ui("ui.scavenger_best_chance") + FormatScavengerPercent(rows[0].ChancePercent) +
                 "   /   " + Ui("ui.rolls") + ": " + rolls));
             BrowserLines.Add(BrowserLine.ScavengerMissionHeader(
@@ -64,7 +69,7 @@ namespace ItemIntelligence
             {
                 ScavengerMissionChanceRow row = rows[i];
                 BrowserLines.Add(BrowserLine.ScavengerMissionRow(
-                    row.Station,
+                    row.Station + "\n" + row.Direction,
                     row.Opponent,
                     FormatScavengerPercent(row.ChancePercent),
                     FirstNonEmpty(row.TravelText, "—"),

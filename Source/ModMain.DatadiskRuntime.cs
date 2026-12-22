@@ -2,48 +2,42 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using MGSC;
 
 namespace ItemIntelligence
 {
     /// <summary>Production datadisk pool parsing and exact unlock probability ownership.</summary>
     public static partial class ModMain
     {
-        private static void AnalyzeDatadiskGraph(string datadiskItemId, List<object> graph)
+        private static void AnalyzeDatadiskGraph(string datadiskItemId, object record)
         {
-            if (string.IsNullOrEmpty(datadiskItemId) || graph == null) return;
+            if (string.IsNullOrEmpty(datadiskItemId) || record == null) return;
+            // ItemsCollection inserts '*' records first. PickupItem.Record<T>() and
+            // Component<T>() read the first matching entry, never a union of pools.
+            CompositeItemRecord composite = record as CompositeItemRecord;
+            DatadiskRecord node = composite == null ? record as DatadiskRecord : composite.GetRecord<DatadiskRecord>();
+            if (node == null) return;
+            object rawUnlockType = GetMember(node, "UnlockType");
+            if (rawUnlockType == null) return;
+            int unlockType;
+            try { unlockType = Convert.ToInt32(rawUnlockType, CultureInfo.InvariantCulture); }
+            catch { return; }
+            if (unlockType != 0) return;
 
-            for (int i = 0; i < graph.Count; i++)
+            List<string> rawPool = ExtractRawStringIds(GetMember(node, "UnlockIds"));
+            if (rawPool.Count == 0) return;
+            ProductionDatadiskItemIds.Add(datadiskItemId);
+            SetCanonicalDatadiskUnlockPool(datadiskItemId, rawPool);
+            var variants = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            DatadiskVariants[datadiskItemId] = variants;
+            for (int n = 0; n < rawPool.Count; n++)
             {
-                object node = graph[i];
-                if (node == null || !string.Equals(
-                    node.GetType().FullName,
-                    "MGSC.DatadiskRecord",
-                    StringComparison.Ordinal))
-                    continue;
-
-                // Current-build IL proves DatadiskUnlockType ordinal 0 is the production-item path:
-                // UnlockDatadisk writes DatadiskComponent.UnlockId directly to MagnumCargo.UnlockedProductionItems.
-                object rawUnlockType = GetMember(node, "UnlockType");
-                if (rawUnlockType == null) continue;
-                int unlockType;
-                try { unlockType = Convert.ToInt32(rawUnlockType, CultureInfo.InvariantCulture); }
-                catch { continue; }
-                if (unlockType != 0) continue;
-
-                List<string> rawPool = ExtractRawStringIds(GetMember(node, "UnlockIds"));
-                if (rawPool.Count == 0) continue;
-
-                ProductionDatadiskItemIds.Add(datadiskItemId);
-                SetCanonicalDatadiskUnlockPool(datadiskItemId, rawPool);
-
-                for (int n = 0; n < rawPool.Count; n++)
+                if (string.IsNullOrEmpty(rawPool[n])) continue;
+                foreach (string outputItemId in GetDatadiskUnlockOutputs(rawPool[n]))
                 {
-                    if (string.IsNullOrEmpty(rawPool[n])) continue;
-                    foreach (string outputItemId in GetDatadiskUnlockOutputs(rawPool[n]))
-                    {
-                        AddUniqueString(DatadisksByUnlockedItem, outputItemId, datadiskItemId);
-                        AddUniqueString(ItemsUnlockedByDatadisk, datadiskItemId, outputItemId);
-                    }
+                    AddUniqueString(DatadisksByUnlockedItem, outputItemId, datadiskItemId);
+                    AddUniqueString(ItemsUnlockedByDatadisk, datadiskItemId, outputItemId);
+                    AddUniqueString(variants, outputItemId, rawPool[n]);
                 }
             }
         }

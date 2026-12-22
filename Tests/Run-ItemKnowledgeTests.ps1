@@ -1,6 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot))
+param([string]$SourceRoot = (Split-Path -Parent $PSScriptRoot),[string]$TableRoot = '')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 foreach ($name in @('Microsoft.CodeAnalysis.dll','Microsoft.CodeAnalysis.CSharp.dll')) { Add-Type -Path (Join-Path $PSHOME $name) }
@@ -31,11 +31,12 @@ foreach ($name in @('BrowserAdvancedSearchQuery','BrowserTechConstraint','Browse
     'ScoreBrowserSearchMatch','BrowserAdvancedSearchMatches')) {
     $members += Get-KnowledgeMember 'ModMain.BrowserAdvancedSearch.cs' $name
 }
-foreach ($name in @('GetPrimaryDatadiskForItem','GetDatadiskStatus')) { $members += Get-KnowledgeMember 'ModMain.ProductionUnlockRuntime.cs' $name }
+$members += Get-KnowledgeMember 'ModMain.BrowserUI.cs' 'CreateBrowserTooltipPreviewItem'
+foreach ($name in @('GetPrimaryDatadiskForItem','GetDatadiskStatus','GetFamilyDatadiskStatus')) { $members += Get-KnowledgeMember 'ModMain.ProductionUnlockRuntime.cs' $name }
 $code = "using System; using System.Collections; using System.Collections.Generic; using System.Globalization; using System.Reflection; using System.Text; using MGSC;`n" +
     ($pieces -join "`n") + "`nnamespace ItemIntelligence { public static partial class ModMain {`n" + ($members -join "`n") + "`n} }`n" +
     [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'ItemKnowledgeCases.cs'))
-# Only the fixture namespace changes; the exact DatadiskRecord type check remains exercised.
+# Keep the same GetRecord<T>() ordering as the live composite.
 $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $identity)).
     Replace('namespace MGSC', ('namespace ' + $identity + '.MGSC')).
     Replace('using MGSC;', ('using ' + $identity + '.MGSC;')).
@@ -43,5 +44,9 @@ $code = $code.Replace('namespace ItemIntelligence', ('namespace ' + $identity)).
 Add-Type -TypeDefinition $code -WarningAction Stop
 $owner = ($identity + '.ModMain') -as [type]
 $counts = $owner::RunItemKnowledgeCases()
+if ($TableRoot) {
+    $n=$owner::VerifyDiskTable([IO.File]::ReadAllLines((Join-Path $TableRoot 'config_items.txt')))
+    Write-Host "Vanilla disk tables: PASS ($n disks, raw pool membership, weighted odds, first component)."
+}
 Write-Host "Production chip unlock graph: PASS ($($counts[0]) assertions; whole armor sets, default payloads, weighted/shared outcomes and reset)." -ForegroundColor Green
 Write-Host "Production weapon search: PASS ($($counts[1]) assertions; real query parser/matcher, translated classes/perks and catalog filtering)." -ForegroundColor Green

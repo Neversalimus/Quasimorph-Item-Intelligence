@@ -26,12 +26,14 @@ namespace ItemIntelligence
         private sealed class DisassemblySource
         {
             public readonly string ItemId;
+            public readonly string OutputId;
             public readonly int RollCount;
             public readonly float ChancePercent;
             public readonly bool Possible;
 
-            public DisassemblySource(string itemId, int rollCount, float chancePercent, bool possible)
+            public DisassemblySource(string itemId, string outputId, int rollCount, float chancePercent, bool possible)
             {
+                OutputId = outputId;
                 ItemId = itemId ?? string.Empty;
                 RollCount = Math.Max(1, rollCount);
                 ChancePercent = chancePercent;
@@ -230,6 +232,7 @@ namespace ItemIntelligence
 
                 DisassemblyOutput output =
                     new DisassemblyOutput(outputId, 0, count, GetDirectDisassemblyChancePercent(itemId), true);
+                output.SourceId = itemId;
                 output.RollCount = count;
                 MergeCanonicalDisassemblyOutput(outputs, output);
             }
@@ -285,7 +288,7 @@ namespace ItemIntelligence
                 // One canonical source row per source item. The forward index already
                 // merged duplicate ItemQuantity rows for this output before we get here.
                 sources.Add(new DisassemblySource(
-                    sourceItemId,
+                    sourceItemId, output.ItemId,
                     Math.Max(1, output.RollCount > 0 ? output.RollCount : output.MaxCount),
                     output.ChancePercent,
                     output.Possible));
@@ -363,6 +366,8 @@ namespace ItemIntelligence
                 DisassemblySource source = sources[i];
                 if (source == null) continue;
                 if (!string.Equals(source.ItemId, sourceItemId, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.Equals(source.OutputId, output.ItemId, StringComparison.Ordinal) ||
+                    !string.Equals(output.SourceId, source.ItemId, StringComparison.Ordinal)) continue;
                 if (source.RollCount != expectedRolls) continue;
                 if (!SameDisassemblyChance(source.ChancePercent, output.ChancePercent)) continue;
                 if (source.Possible != output.Possible) continue;
@@ -426,35 +431,13 @@ namespace ItemIntelligence
         {
             if (output == null) return string.Empty;
             int rolls = Math.Max(1, output.RollCount > 0 ? output.RollCount : output.MaxCount);
-            return FormatDisassemblyRolls(rolls, output.ChancePercent, output.Possible);
+            return FormatDisassemblyYield(output.SourceId, output.ItemId, rolls, output.ChancePercent, output.Possible);
         }
 
         private static string FormatDisassemblySource(DisassemblySource source, bool ru)
         {
             if (source == null) return string.Empty;
-            return FormatDisassemblyRolls(source.RollCount, source.ChancePercent, source.Possible);
-        }
-
-        private static string FormatDisassemblyRolls(int rolls, float chancePercent, bool possible)
-        {
-            rolls = Math.Max(1, rolls);
-            if (chancePercent < 0f && possible && _disassemblyRollChancePercent >= 0f)
-                chancePercent = _disassemblyRollChancePercent;
-
-            if (chancePercent >= 99.999f)
-                return "x" + rolls.ToString(CultureInfo.InvariantCulture) + "  /  100%" + Ui("ui.roll");
-
-            if (chancePercent >= 0f)
-            {
-                string chance = FormatPercentValue(chancePercent);
-                if (rolls <= 1)
-                    return "x1  |  " + chance + Ui("ui.roll");
-
-                return "0-" + rolls.ToString(CultureInfo.InvariantCulture) + "  /  " + chance + Ui("ui.roll");
-            }
-
-            // Unknown means unknown: never show a bare chance label without a number.
-            return "0-" + rolls.ToString(CultureInfo.InvariantCulture) + "  /  ?";
+            return FormatDisassemblyYield(source.ItemId, source.OutputId, source.RollCount, source.ChancePercent, source.Possible);
         }
     }
 }

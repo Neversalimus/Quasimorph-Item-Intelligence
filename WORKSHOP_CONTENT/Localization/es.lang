@@ -419,7 +419,7 @@ ui.chip_unlocks	DESBLOQUEA
 ui.back_to	VOLVER A
 compat.module	Módulo
 compat.reason	Motivo:
-ui.chip_unlock_chance_note	Probabilidad por chip; los objetos ya desbloqueados siguen en el sorteo. Algunas recetas se desbloquean juntas y sus probabilidades se solapan.
+ui.chip_unlock_chance_note	Probabilidad por chip. Pueden salir recetas conocidas. Un chip puede desbloquear varias recetas a la vez. No sumes sus probabilidades.
 ui.chip_summary_unlocked	desbloqueado
 ui.chip_summary_locked	bloqueado
 ui.chip_summary_unknown	desconocido
@@ -522,12 +522,12 @@ ui.per_roll	POR TIRADA
 ui.final_chance	FINAL
 ui.mode_damage_per_ap_default	Daño base/PA
 loot.note.unknown_container_rolls	? = no se conoce el número exacto de tiradas; no se calcula la probabilidad total.
-ui.station_production_produced_from	PRODUCCIÓN DE ESTACIÓN — FABRICADO A PARTIR DE
-ui.station_production_used_to_produce	PRODUCCIÓN DE ESTACIÓN — USADO PARA PRODUCIR
+ui.station_production_produced_from	Se produce con
+ui.station_production_used_to_produce	Se usa para fabricar
 ui.station_production_note	El tiempo de producción depende de las condiciones de la estación.
-ui.station_production_output	PRODUCTO
-ui.station_production_input	INGREDIENTE
-ui.station_production_recipe	RECETA DE ESTACIÓN
+ui.station_production_output	Productos
+ui.station_production_input	Materiales
+ui.station_production_recipe	Variante
 ui.no_active_faction_reward_in_current_save	Este objeto solo figura en reservas de recompensas de facciones no disponibles en esta partida.
 loot.note.enemy_bonus_separate	Merodeador y Frugal no cambian la probabilidad del equipo enemigo; añaden tiradas independientes de botín de cadáveres.
 ui.mode_critical_damage_per_ap_default	Daño crítico base/PA
@@ -707,7 +707,15 @@ ui.recipe_duration	Tiempo base de producción
 ui.recipe_no_inputs	No requiere materiales
 ui.recipe_stations	Estaciones con esta receta
 ui.recipe_needs	Requiere
-ui.recipe_blueprint	Plano
+ui.recipe_not_learned	Receta sin aprender
+ui.recipe_source	Origen de la receta
+ui.full_stack	1 pila completa
+ui.grant_packs	paquetes de munición
+ui.on_enemy	al aparecer
+ui.mission_attack	Ataque
+ui.mission_defend	Defensa
+loot.note.issued	Los enemigos pueden gastar los objetos que reciben. La munición se cuenta en paquetes.
+ui.station_consumption	La estación consume los materiales sin producir objetos.
 ui.recipe_queue_full	Cola de producción llena
 ui.recipe_shortage	Cantidad pendiente
 ui.trade_access	Acceso a la estación

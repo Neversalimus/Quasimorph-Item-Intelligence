@@ -10,6 +10,19 @@ $localizationPaths = @(
 )
 
 $explanationLimit = 150
+# The two short blocks are rendered by AddTradePriceNote and measured by
+# ReadabilityCases on every shipped locale. Enforce the 90-character limit on
+# each block, including translations that spell out the stock caveat.
+foreach ($lang in Get-ChildItem -LiteralPath (Join-Path $root 'WORKSHOP_CONTENT/Localization') -Filter '*.lang') {
+    $entry = @(Get-Content -LiteralPath $lang.FullName -Encoding UTF8 | Where-Object { $_.StartsWith("ui.trade_repricing_note`t") })
+    if ($entry.Count -ne 1) { throw "Missing or duplicate price explanation in $lang" }
+    $note = $entry[0].Split("`t",2)[1]
+    if ($note.Length -le 90) { continue }
+    $at = $note.LastIndexOf('. ',89,[StringComparison]::Ordinal)
+    if ($note.Length -gt $explanationLimit -or $at -lt 0 -or ($note.Length - $at - 2) -gt 90) {
+        throw "Trade explanation must fit two sentence blocks of at most 90 characters in $lang"
+    }
+}
 $tradeDenseLimit = 90
 
 function Test-QiiExplanationKey([string]$key) {
@@ -45,9 +58,8 @@ foreach ($path in $localizationPaths) {
             throw "user-facing explanation too long: $key = $($value.Length)/$explanationLimit chars ($path)"
         }
 
-        if (($key -eq 'ui.trade_repricing_note' -or $key -eq 'ui.trade_previous_note') -and
-            $value.Length -gt $tradeDenseLimit) {
-            throw "dense Trade explanation too long: $key = $($value.Length)/$tradeDenseLimit chars ($path)"
+        if ($key -eq 'ui.trade_previous_note' -and $value.Length -gt $tradeDenseLimit) {
+            throw "dense Trade explanation too long: $key ($path)"
         }
     }
 

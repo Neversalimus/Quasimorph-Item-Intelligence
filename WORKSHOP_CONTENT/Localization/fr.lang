@@ -419,7 +419,7 @@ ui.chip_unlocks	DÉBLOQUE
 ui.back_to	RETOUR À
 compat.module	Module
 compat.reason	Raison :
-ui.chip_unlock_chance_note	Probabilité par puce ; les objets déjà débloqués restent dans le tirage. Certains plans se débloquent ensemble : leurs probabilités se recoupent.
+ui.chip_unlock_chance_note	Probabilité par puce. Les recettes connues restent en jeu. Une puce peut en débloquer plusieurs à la fois. Les probabilités ne s’additionnent pas.
 ui.chip_summary_unlocked	débloqué
 ui.chip_summary_locked	verrouillé
 ui.chip_summary_unknown	inconnu
@@ -522,12 +522,12 @@ ui.per_roll	PAR TIRAGE
 ui.final_chance	FINALE
 ui.mode_damage_per_ap_default	Dégâts de base/PA
 loot.note.unknown_container_rolls	? = le nombre exact de tirages est inconnu ; la probabilité totale n’est pas calculée.
-ui.station_production_produced_from	PRODUCTION DE STATION — PRODUIT À PARTIR DE
-ui.station_production_used_to_produce	PRODUCTION DE STATION — UTILISÉ POUR PRODUIRE
+ui.station_production_produced_from	Fabriqué à partir de
+ui.station_production_used_to_produce	Sert à fabriquer
 ui.station_production_note	Le temps de production dépend des conditions de la station.
-ui.station_production_output	PRODUIT
-ui.station_production_input	INGRÉDIENT
-ui.station_production_recipe	RECETTE DE STATION
+ui.station_production_output	Produits
+ui.station_production_input	Matériaux
+ui.station_production_recipe	Variante
 ui.no_active_faction_reward_in_current_save	Cet objet figure uniquement dans les réserves de récompenses de factions indisponibles dans cette partie.
 loot.note.enemy_bonus_separate	Maraude et Économe ne modifient pas la probabilité d’équipement ennemi ; ils ajoutent des tirages distincts de butin de cadavres.
 ui.mode_critical_damage_per_ap_default	Dégâts crit. de base/PA
@@ -705,9 +705,17 @@ catalog.weapon_type	Type d’arme
 catalog.weapon_throwing	Armes de jet
 ui.recipe_duration	Temps de production de base
 ui.recipe_no_inputs	Aucun matériau requis
-ui.recipe_stations	Stations utilisant cette recette
+ui.recipe_stations	Stations disposant de cette recette
 ui.recipe_needs	Prérequis
-ui.recipe_blueprint	Plan
+ui.recipe_not_learned	Recette non apprise
+ui.recipe_source	Source de la recette
+ui.full_stack	1 pile complète
+ui.grant_packs	boîtes de munitions
+ui.on_enemy	au départ
+ui.mission_attack	Attaque
+ui.mission_defend	Défense
+loot.note.issued	Les ennemis peuvent utiliser les objets reçus. Les munitions sont comptées en boîtes.
+ui.station_consumption	La station consomme les matériaux sans fabriquer d’objets.
 ui.recipe_queue_full	File de production pleine
 ui.recipe_shortage	Quantité manquante
 ui.trade_access	Accès à la station

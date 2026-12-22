@@ -21,7 +21,7 @@ namespace ItemIntelligence
     /// </summary>
     public static partial class ModMain
     {
-        public const string Version = "1.8.0.2";
+        public const string Version = "1.8.0.3";
         // Ordinary Item Intelligence remains a read-only knowledge browser. The only
         // save-affecting exception is one explicit item-spawn click inside MCM Modder Mode;
         // economy, story variables and faction progression are never mutated.
@@ -3617,6 +3617,7 @@ namespace ItemIntelligence
 
         private sealed class DisassemblyOutput
         {
+            public string SourceId;
             public readonly string ItemId;
             public int MinCount;
             public int MaxCount;
@@ -3781,6 +3782,7 @@ namespace ItemIntelligence
     public sealed class BrowserItemTooltipBinding : MonoBehaviour
     {
         public string ItemId = string.Empty;
+        public string UnlockId = string.Empty;
         public string PreparedItemId = string.Empty;
         public BasePickupItem PreviewItem;
     }

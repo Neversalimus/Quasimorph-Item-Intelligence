@@ -15,6 +15,7 @@ namespace UnityEngine
         public override bool Equals(object obj) { return obj is Color && r == ((Color)obj).r && g == ((Color)obj).g && b == ((Color)obj).b && a == ((Color)obj).a; }
         public override int GetHashCode() { return r.GetHashCode() ^ g.GetHashCode() ^ b.GetHashCode() ^ a.GetHashCode(); }
     }
+    public class RectTransform { public Vector2 anchoredPosition, sizeDelta; }
     public struct Vector2 { public float x, y; public Vector2(float a, float b) { x = a; y = b; } }
     public class GameObject { public bool activeSelf; public void SetActive(bool value) { activeSelf = value; } }
 }
@@ -29,7 +30,10 @@ namespace TMPro
     public enum FontStyles { Normal, Bold, Italic }
     public class TMP_Text : Graphic
     {
-        public float fontSize;
+        public float fontSize, fontSizeMax, fontSizeMin;
+        public string text = "";
+        public GameObject gameObject = new GameObject { activeSelf=true };
+        public RectTransform rectTransform = new RectTransform { sizeDelta=new Vector2(194,37) };
         public bool enableWordWrapping, enableAutoSizing, ThrowOnMeasure;
         public FontStyles fontStyle;
         public Vector2 GetPreferredValues(string text, float width, float height)
@@ -38,7 +42,9 @@ namespace TMPro
             float units = 0f;
             TextElementEnumerator elements = StringInfo.GetTextElementEnumerator(text);
             while (elements.MoveNext()) units += elements.GetTextElement()[0] >= 0x3000 ? 1f : 0.55f;
-            return new Vector2(units * fontSize * (fontStyle == FontStyles.Bold ? 1.2f : 1f), fontSize * 1.4f);
+            float run=units * fontSize * (fontStyle == FontStyles.Bold ? 1.2f : 1f);
+            float lines=enableWordWrapping ? Math.Max(text.Split('\n').Length,(float)Math.Ceiling(run/width)) : 1f;
+            return new Vector2(enableWordWrapping ? Math.Min(width,run):run, fontSize * 1.4f * lines);
         }
     }
 }
@@ -46,6 +52,14 @@ namespace ItemIntelligence
 {
     public static partial class ModMain
     {
+        private struct BrowserRowRenderContext
+        {
+            public BrowserLine Line;
+            public TMP_Text Left, Right, FactionReward, FactionUnlock, FactionCurrent, FactionState;
+            public RectTransform LeftRt, RightRt;
+        }
+        private static void SetBrowserRectPositionIfChanged(RectTransform r,float x,float y) {r.anchoredPosition=new Vector2(x,y);}
+        private static void SetBrowserRectSizeIfChanged(RectTransform r,float x,float y) {r.sizeDelta=new Vector2(x,y);}
         private const string Version = "fixture";
         private const float BrowserFullNoteWidth = 698f;
         private static BrowserViewportGeometry _browserViewport;
@@ -70,6 +84,63 @@ namespace ItemIntelligence
             return property == null ? null : property.GetValue(value, null);
         }
         private sealed class WrappedBool { public bool Value { get; set; } }
+
+        private static void RunRecipeLayoutCases(string localization)
+        {
+            string[] ranks={"Scholar 3","Высшее образование 3","Gelehrter 3","Scholar 3",
+                "学者 3","Erudito 3","Scholar 3","Scholar 3","学者 3","학자 3","Scholar 3"};
+            int n=0;
+            foreach(string lang in new[]{"en","ru","de","pl","zh-Hans","es","pt-BR","fr","ja","ko","tr"})
+            {
+                var values=new Dictionary<string,string>();
+                foreach(string line in File.ReadAllLines(Path.Combine(localization,lang+".lang")))
+                {
+                    int tab=line.IndexOf('\t');
+                    if(tab>0) values[line.Substring(0,tab)]=line.Substring(tab+1);
+                }
+                // perk.scholar.name, from the 1.1 localization export, plus the required rank.
+                string rank=ranks[n++];
+                foreach(int width in new[]{800,1280,1920,3440})
+                foreach(bool wide in new[]{false,true})
+                foreach(bool glyphs in new[]{false,true})
+                {
+                    int height=width==800?600:width==1280?800:width==1920?1080:1440;
+                    _browserViewport=CalculateBrowserViewport(width,height,wide,150,false);
+                    ShowInterfaceIcons=glyphs;
+                    foreach(string key in new[]{"ui.recipe_needs","ui.recipe_source","ui.recipe_stations",
+                        "ui.recipe_duration","ui.recipe_not_learned","ui.trade_proxy","ui.recipe_queue_full","ui.grant_packs"})
+                    {
+                        bool chip=key=="ui.recipe_source";
+                        string value=key=="ui.recipe_needs"?rank:values[key];
+                        TMP_Text left=new TMP_Text {fontSize=18f,fontStyle=FontStyles.Bold,
+                            text=chip?new string('W',42):values["ui.recipe_needs"]};
+                        TMP_Text right=new TMP_Text {fontSize=16f,text=value};
+                        var context=new BrowserRowRenderContext { Left=left, Right=right, LeftRt=left.rectTransform,
+                            RightRt=right.rectTransform,Line=chip?BrowserLine.RecipeChipSource("low_chip",value,"stationary_turret"):
+                                BrowserLine.Normal(left.text,value) };
+                        float x=BrowserColumnCoordinate(chip?36f:10f,_browserViewport.Width);
+                        context.LeftRt.anchoredPosition=new Vector2(x,0);
+                        FitBrowserRowText(ref context);
+                        CheckReadability(context.LeftRt.anchoredPosition.x==x &&
+                            x+context.LeftRt.sizeDelta.x+9f<=context.RightRt.anchoredPosition.x,"hit area "+lang);
+                        CheckReadability(context.RightRt.anchoredPosition.x+context.RightRt.sizeDelta.x<=
+                            BrowserColumnCoordinate(chip&&glyphs?660f:688f,_browserViewport.Width)+.01f,"action gutter "+lang);
+                        CheckReadability(right.text==value && context.RightRt.sizeDelta.y==37f,"full value "+lang);
+                        if(key=="ui.recipe_needs")
+                            CheckReadability(!right.enableWordWrapping && context.RightRt.sizeDelta.x>=
+                                right.GetPreferredValues(rank,4096f,4096f).x,"unabridged rank "+lang);
+                        if(chip) CheckReadability(context.Line.Action.Payload=="low_chip" &&
+                            context.Line.ChipUnlockId=="stationary_turret","source chip binding");
+                    }
+                    var table=new TMP_Text {fontSize=14.5f,text="IbsaPrison\n"+values["ui.mission_defend"]};
+                    FitBrowserCell(table,BrowserRunWidth(table));
+                    CheckReadability(table.enableWordWrapping && table.enableAutoSizing,"two-line table cell "+lang);
+                    table.text="x2";
+                    FitBrowserCell(table,BrowserRunWidth(table));
+                    CheckReadability(!table.enableWordWrapping && !table.enableAutoSizing,"pooled text reset");
+                }
+            }
+        }
 
         public static int RunReadabilityCases(string fixture, string localization)
         {
@@ -177,6 +248,19 @@ namespace ItemIntelligence
                 int separator = entry.IndexOf('\t');
                 if (separator < 0 || !entry.Substring(0, separator).Contains("note")) continue;
                 string value = entry.Substring(separator + 1);
+                if (entry.StartsWith("ui.trade_repricing_note\t") || entry.StartsWith("ui.trade_previous_note\t"))
+                {
+                    BrowserLines.Clear();
+                    AddTradePriceNote(value);
+                    var parts = new List<string>();
+                    foreach (var row in BrowserLines)
+                    {
+                        CheckReadability(row.RowKind == BrowserRowKind.FullNote && row.Left.Length <= 90,
+                            "short trade paragraphs: " + language);
+                        parts.Add(row.Left);
+                    }
+                    CheckReadability(string.Join(" ", parts.ToArray()) == value, "trade meaning retained: " + language);
+                }
                 for (int mode = 0; mode < 2; mode++)
                 for (int profile = 0; profile < 2; profile++)
                 {
@@ -190,6 +274,7 @@ namespace ItemIntelligence
                         CheckReadability(measure.GetPreferredValues(row, 4096f, 0f).x <= limit, "note fits declared width: " + language);
                 }
             }
+            RunRecipeLayoutCases(localization);
             return readabilityChecks;
         }
     }

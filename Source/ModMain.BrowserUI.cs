@@ -270,7 +270,7 @@ namespace ItemIntelligence
 
             try
             {
-                BasePickupItem previewItem = CreateBrowserTooltipPreviewItem(itemId);
+                BasePickupItem previewItem = CreateBrowserTooltipPreviewItem(itemId, binding.UnlockId);
                 BasePickupItemRecord record = ResolveBrowserPreviewRecord(itemId, previewItem);
                 if (previewItem != null && record != null)
                 {
@@ -332,7 +332,7 @@ namespace ItemIntelligence
         }
 
         private static void SetBrowserItemTooltipTarget(
-            Image image, string itemId, bool enabled, bool navigationTarget = false)
+            Image image, string itemId, bool enabled, bool navigationTarget = false, string unlockId = "")
         {
             if (image == null || image.gameObject == null) return;
 
@@ -347,7 +347,8 @@ namespace ItemIntelligence
             {
                 string nextId = active ? itemId : string.Empty;
                 if (!string.IsNullOrEmpty(binding.PreparedItemId) &&
-                    !string.Equals(binding.PreparedItemId, nextId, StringComparison.OrdinalIgnoreCase))
+                    (!string.Equals(binding.PreparedItemId, nextId, StringComparison.OrdinalIgnoreCase) ||
+                     binding.UnlockId != unlockId))
                 {
                     try
                     {
@@ -365,6 +366,7 @@ namespace ItemIntelligence
                 }
 
                 binding.ItemId = nextId;
+                binding.UnlockId = active ? unlockId : string.Empty;
                 if (!active)
                 {
                     binding.PreparedItemId = string.Empty;
@@ -372,6 +374,8 @@ namespace ItemIntelligence
                 }
             }
         }
+
+        private static float _nextStationCheck;
 
         private static void EnsureInspectorDriver()
         {
@@ -497,6 +501,12 @@ namespace ItemIntelligence
             // exp2 source-view presentation restoration must run even if the browser
             // itself is disabled while a test Starmap transition is active.
             TickStarmapSourceViewVisualSuspension();
+            try { TickRecipeStationFocus(); }
+            catch (Exception ex)
+            {
+                _recipeFocus = null;
+                VerboseLog("[ItemIntelligence][StarmapNav] " + ex.Message);
+            }
 
             if (!EnableItemIntelligence || !InspectorEnabled)
             {
@@ -532,6 +542,12 @@ namespace ItemIntelligence
                 if (!_inspectorOpen) return;
 
                 TickOverviewShipCargo();
+                if (_watchRecipeStations && !_browserCatalogOpen && BrowserNavigation.Tab == (int)BrowserTabId.Recipes &&
+                    Time.unscaledTime >= _nextStationCheck)
+                {
+                    _nextStationCheck = Time.unscaledTime + 0.75f;
+                    if (RefreshRecipeStations()) RenderBrowser(_inspectorItemId);
+                }
                 TickBrowserViewport();
                 TickBrowserSearchIndexWarmup();
 
@@ -924,19 +940,33 @@ namespace ItemIntelligence
             return null;
         }
 
-        private static BasePickupItem CreateBrowserTooltipPreviewItem(string itemId)
+        private static BasePickupItem CreateBrowserTooltipPreviewItem(string itemId, string unlockId = "")
         {
             if (string.IsNullOrEmpty(itemId)) return null;
 
             try
             {
+                // The factory rolls a random UnlockId even with randomization disabled.
+                // A generic disk has no rolled item. Show its record only.
+                CompositeItemRecord composite = Data.Items.GetRecord(itemId, true) as CompositeItemRecord;
+                DatadiskRecord disk = composite == null ? null : composite.GetRecord<DatadiskRecord>();
+                if (disk != null)
+                {
+                    if (string.IsNullOrEmpty(unlockId) || (int)disk.UnlockType != 0 ||
+                        !Game11.Allows(_compatAssemblySha256, Game11.Feature.ChipPreview) ||
+                        disk.UnlockIds == null || !disk.UnlockIds.Contains(unlockId)) return null;
+                    ItemRecord primary = composite.PrimaryRecord as ItemRecord;
+                    if (primary == null) return null;
+                    PickupItem preview = new PickupItem(itemId, primary.InventoryWidthSize, primary.Weight);
+                    foreach (BasePickupItemRecord part in composite.Records)
+                        preview.Add(part, part == composite.PrimaryRecord);
+                    DatadiskComponent component = new DatadiskComponent();
+                    component.SetUnlockId(unlockId);
+                    preview.Add(component);
+                    return preview;
+                }
                 ItemFactory factory = SingletonMonoBehaviour<ItemFactory>.Instance;
                 if (factory == null) return null;
-
-                // CreateForInventory creates a detached data object. It does not place the
-                // item in cargo, inventory or on the floor. randomize=false keeps the
-                // preview stable while still supplying every runtime component required by
-                // TooltipFactory.BuildItemTooltip(BasePickupItem).
                 return factory.CreateForInventory(itemId, false, false);
             }
             catch { return null; }
@@ -966,7 +996,8 @@ namespace ItemIntelligence
 
             HideBrowserPreviewTooltip();
 
-            BasePickupItem liveItem = _browserPreviewLiveItem;
+            string unlockId = BrowserNavigation.RecipeUnlockId;
+            BasePickupItem liveItem = string.IsNullOrEmpty(unlockId) ? _browserPreviewLiveItem : null;
             if (liveItem != null && !string.Equals(liveItem.Id, itemId, StringComparison.OrdinalIgnoreCase))
                 liveItem = null;
 
@@ -989,7 +1020,7 @@ namespace ItemIntelligence
             {
                 try
                 {
-                    BasePickupItem previewItem = CreateBrowserTooltipPreviewItem(itemId);
+                    BasePickupItem previewItem = CreateBrowserTooltipPreviewItem(itemId, unlockId);
                     BasePickupItemRecord previewRecord = ResolveBrowserPreviewRecord(itemId, previewItem);
                     if (previewItem != null && previewRecord != null)
                     {
@@ -1323,7 +1354,8 @@ namespace ItemIntelligence
 
             // Chip icons point to an unlock pool. Keeping Recipes selected there
             // would show a blank recipe list instead of the linked results.
-            if (chipIcon) NavigateBrowserToItem(targetItemId, true, "Chip icon");
+            if (line.Left == line.ChipItemId && !string.IsNullOrEmpty(line.ChipUnlockId)) chipIcon = true;
+            if (chipIcon) NavigateBrowserToItem(targetItemId, true, "Chip icon", line.ChipUnlockId);
             else NavigateBrowserToItem(targetItemId, false, "Item icon");
         }
 
@@ -1376,7 +1408,9 @@ namespace ItemIntelligence
 
                 case BrowserActionKind.OpenItem:
                     if (!string.IsNullOrEmpty(action.Payload) && IsKnownItemId(action.Payload))
-                        NavigateBrowserToItem(action.Payload, false, "Related item");
+                        NavigateBrowserToItem(action.Payload, line.Left == line.ChipItemId &&
+                            !string.IsNullOrEmpty(line.ChipUnlockId), "Related item",
+                            action.Payload == line.ChipItemId ? line.ChipUnlockId : string.Empty);
                     return;
 
                 case BrowserActionKind.FactionTechnology:
@@ -1384,7 +1418,9 @@ namespace ItemIntelligence
                     return;
 
                 case BrowserActionKind.OpenStarmap:
-                    BeginStarmapNavigation(action.Payload);
+                    // A capture or save switch can land between periodic refreshes.
+                    if (_watchRecipeStations && RefreshRecipeStations()) RenderBrowser(_inspectorItemId);
+                    else BeginStarmapNavigation(action.Payload, action.StationId, action.ReceiptId);
                     return;
             }
         }

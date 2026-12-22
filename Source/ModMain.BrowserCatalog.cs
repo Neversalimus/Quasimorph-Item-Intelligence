@@ -151,7 +151,7 @@ namespace ItemIntelligence
             BrowserNavigation.Push(_inspectorItemId);
         }
 
-        private static bool NavigateBrowserToItem(string itemId, bool resetToOverview, string source)
+        private static bool NavigateBrowserToItem(string itemId, bool resetToOverview, string source, string recipeUnlockId = "")
         {
             if (!_inspectorOpen || string.IsNullOrEmpty(itemId) || !IsKnownItemId(itemId))
                 return false;
@@ -165,7 +165,7 @@ namespace ItemIntelligence
             HideBrowserPreviewTooltip();
             _inspectorItemId = itemId;
             BrowserNavigation.StartItem(resetToOverview || (changed && wasLandingContext)
-                ? (int)ResolveAdaptiveEntryTab(itemId) : BrowserNavigation.Tab);
+                ? (int)ResolveAdaptiveEntryTab(itemId) : BrowserNavigation.Tab, recipeUnlockId);
             _secretDataSelectedFactionId = string.Empty;
             _marketScanActive = false;
             _marketScanComplete = false;

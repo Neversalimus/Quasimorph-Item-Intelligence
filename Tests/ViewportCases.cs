@@ -12,7 +12,7 @@ namespace ItemIntelligence
         public static int RunViewportCases()
         {
             _viewportAssertions = 0;
-            int[,] resolutions = { {800,600}, {1024,768}, {1280,720}, {1366,768},
+            int[,] resolutions = { {800,600}, {1024,768}, {1280,800}, {1280,720}, {1366,768},
                 {1600,900}, {1920,1080}, {1920,1200}, {2560,1440}, {3440,1440},
                 {3840,2160}, {5120,1440}, {1080,1920} };
             for (int r = 0; r < resolutions.GetLength(0); r++)
@@ -41,6 +41,18 @@ namespace ItemIntelligence
                 CheckViewport(109f + 8f * 35f + 8f <= g.Height - 52f, "search does not cover zoom controls");
                 CheckViewport(BrowserColumnCoordinate(698f, g.Width) <= g.Width - 28f,
                     "full note stays inside row");
+                foreach (int indent in new[]{10,36,56,79})
+                foreach (int edge in new[]{660,688})
+                foreach (int left in new[]{80,168,360,540,770})
+                foreach (int right in new[]{0,18,195,264,333,450,618})
+                {
+                    float available=BrowserColumnCoordinate(edge,g.Width)-BrowserColumnCoordinate(indent,g.Width)-10f;
+                    float value=BrowserValueWidth(available,left,right,BrowserColumnCoordinate(194,g.Width));
+                    CheckViewport(value>=0 && value<=available && (right!=0 || value==0),"value bounded by icons");
+                    if(left+right<=available)
+                        CheckViewport(value>=right-.01f && available-value>=left-.01f,"both measured lines fit");
+                    else CheckViewport(Math.Abs(value*left-(available-value)*right)<0.2f,"proportional wrapping");
+                }
                 if (zoom < 200)
                 {
                     BrowserViewportGeometry next = CalculateBrowserViewport(resolutions[r,0], resolutions[r,1],

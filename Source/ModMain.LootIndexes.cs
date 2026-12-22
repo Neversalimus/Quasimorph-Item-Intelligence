@@ -882,22 +882,11 @@ namespace ItemIntelligence
                 _lootMobWorkWhitelist = GetMember(_lootMobWorkRecord, "ItemCategoriesWhitelist");
                 _lootMobWorkContexts = BuildEnemyLootContexts(_lootMobWorkId, _lootMobWorkRecord);
 
-                List<string> granted = ExtractStringIds(GetMember(_lootMobWorkRecord, "GrantedItems"));
-                Dictionary<string, int> grantedCounts =
-                    new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < granted.Count; i++)
-                {
-                    string itemId = granted[i];
-                    if (string.IsNullOrEmpty(itemId) || !KnownItemIds.Contains(itemId)) continue;
-                    int count;
-                    grantedCounts.TryGetValue(itemId, out count);
-                    grantedCounts[itemId] = count + 1;
-                }
-                foreach (KeyValuePair<string, int> pair in grantedCounts)
-                    AddLootEnemySource(pair.Key, new LootEnemySource(
-                        _lootMobWorkId, 100f, 100f, "Granted", string.Empty,
-                        pair.Value, pair.Value,
-                        GetEarliestEnemyContextTech(_lootMobWorkContexts)));
+                // CreatureSystem.GenerateEquipment calls AddItem for each occurrence.
+                // Only the later per-weapon ammo calculation depends on equipped slots.
+                Dictionary<string, int> grantedCounts = CountGrantedItems(
+                    GetMember(_lootMobWorkRecord, "GrantedItems") as IEnumerable<string>);
+                IndexGrantedItems(_lootMobWorkId, grantedCounts, GetEarliestEnemyContextTech(_lootMobWorkContexts));
 
                 ReadEnemyAmmoRange(_lootMobWorkRecord as MobClassRecord,
                     out _lootMobWorkAmmoMin, out _lootMobWorkAmmoMax);

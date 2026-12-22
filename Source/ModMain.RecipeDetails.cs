@@ -43,22 +43,6 @@ namespace ItemIntelligence
             BrowserLines.Add(BrowserLine.FullNote(known ? Ui("ui.recipe_no_inputs") : Ui("ui.state_unknown")));
         }
 
-        private static void AddCurrentRecipeStations(string receiptId)
-        {
-            Stations stations = _stationsState as Stations;
-            int count = 0;
-            bool known = stations != null && stations.Values != null && stations.Values.Count > 0;
-            if (known)
-            {
-                foreach (Station station in stations.Values)
-                {
-                    if (station == null || station.CurrentReceipts == null) { known = false; break; }
-                    if (station.CurrentReceipts.Contains(receiptId)) count++;
-                }
-            }
-            BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe_stations"),
-                known ? count.ToString(GetUiNumberCulture()) : Ui("ui.state_unknown")));
-        }
 
         private static string RecipeLocation(RecipeDef recipe, bool ru)
         {
@@ -86,6 +70,30 @@ namespace ItemIntelligence
             BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe_needs"), value));
         }
 
+        private static void AddRecipeChipSources(string output, bool? learned)
+        {
+            List<string> chips;
+            bool found = false;
+            if (DatadisksByUnlockedItem.TryGetValue(output, out chips))
+            {
+                foreach (string chip in chips)
+                {
+                    Dictionary<string, List<string>> byOutput;
+                    List<string> variants;
+                    if (!DatadiskVariants.TryGetValue(chip, out byOutput) ||
+                        !byOutput.TryGetValue(output, out variants)) continue;
+                    foreach (string unlock in variants)
+                    {
+                        if (!found) BrowserLines.Add(BrowserLine.Header(Ui("ui.recipe_source"), string.Empty));
+                        found = true;
+                        BrowserLines.Add(BrowserLine.RecipeChipSource(chip, LocalizeItem(unlock), unlock));
+                    }
+                }
+            }
+            if (!found && learned != true)
+                BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe_source"), Ui("ui.state_unknown")));
+        }
+
         private static void AddRecipeDetails(RecipeDef recipe, int number, bool ru)
         {
             bool production = recipe.Kind == "Production";
@@ -100,19 +108,20 @@ namespace ItemIntelligence
                 if (live) cargo = ResolveStateModule(typeof(MagnumCargo)) as MagnumCargo;
                 learned = cargo != null && cargo.UnlockedProductionItems != null
                     ? (bool?)cargo.UnlockedProductionItems.Contains(recipe.OutputItemId)
-                    : IsProductionItemUnlocked(recipe.OutputItemId);
+                    : (bool?)null;
             }
             int status = string.IsNullOrEmpty(chip) ? 0 : (!learned.HasValue ? 2 : (learned.Value ? 1 : -1));
             BrowserLines.Add(BrowserLine.RecipeHeader(Ui("ui.recipe") + number.ToString(CultureInfo.InvariantCulture),
-                RecipeLocation(recipe, ru), chip, status));
+                RecipeLocation(recipe, ru), chip, status, RecipeChipUnlockId(chip, recipe.OutputItemId)));
 
             if (production)
             {
                 AddRecipeDuration(recipe.BaseHours);
-                if (learned == false) AddRecipeRequirement(Ui("ui.recipe_blueprint"));
+                if (learned == false) BrowserLines.Add(BrowserLine.FullNote(Ui("ui.recipe_not_learned")));
                 else if (!learned.HasValue)
-                    BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe_blueprint"), Ui("ui.state_unknown")));
-                MagnumProgression ship = live ? _magnumProgression as MagnumProgression : null;
+                    BrowserLines.Add(BrowserLine.Normal(Ui("ui.recipe").Trim(), Ui("ui.state_unknown")));
+                AddRecipeChipSources(recipe.OutputItemId, learned);
+                MagnumProgression ship = live ? ResolveStateModule(typeof(MagnumProgression)) as MagnumProgression : null;
                 if (recipe.NeedsAugmentics)
                 {
                     string name = LocalizeMagnumPerk("augmentstation_department");

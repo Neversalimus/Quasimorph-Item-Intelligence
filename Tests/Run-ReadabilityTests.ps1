@@ -25,7 +25,7 @@ function Read-Members([string]$file, [string]$kind, [string[]]$names) {
     }
 }
 $whole = foreach ($file in @('BrowserReadability','BrowserRowRenderCache','BrowserTextLayout',
-    'BrowserViewportMath','BrowserModels','LocalizationTextLayout')) {
+    'BrowserViewportMath','BrowserModels','LocalizationTextLayout','BrowserResponsiveRows')) {
     $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText(
         [IO.File]::ReadAllText((Join-Path $SourceRoot ('Source/ModMain.' + $file + '.cs'))))
     $tree.GetRoot().Members | ForEach-Object ToFullString
@@ -46,7 +46,9 @@ $members = @(
         'BrowserLines','BrowserNavigation','_browserHelpText','_inspectorOpen','_inspectorItemId')
     Read-Members 'BrowserUiDirtySuppression' 'MethodDeclarationSyntax' @('SetBrowserFontSizeIfChanged',
         'SetBrowserGraphicColorIfChanged','SetBrowserFontStyleIfChanged','SetBrowserActiveIfChanged',
-        'SetBrowserInteractableIfChanged','SetBrowserRaycastTargetIfChanged')
+        'SetBrowserInteractableIfChanged','SetBrowserRaycastTargetIfChanged',
+        'SetBrowserAutoSizingIfChanged','SetBrowserWordWrappingIfChanged',
+        'SetBrowserFontSizeMaxIfChanged','SetBrowserFontSizeMinIfChanged')
     Read-Members 'LocalizationInternational' 'MethodDeclarationSyntax' @('ContainsHanScript','ContainsKanaScript','ContainsHangulScript')
     Read-Members 'InterfaceIcons' 'MethodDeclarationSyntax' @('GetBrowserInterfaceTabFontSize')
 ) -join "`n"

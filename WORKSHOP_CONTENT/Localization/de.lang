@@ -421,7 +421,7 @@ ui.chip_unlocks	SCHALTET FREI
 ui.back_to	ZURÜCK ZU
 compat.module	Modul
 compat.reason	Grund:
-ui.chip_unlock_chance_note	Chance pro Chip; bereits freigeschaltete Gegenstände bleiben im Pool. Manche Rezepte werden gemeinsam freigeschaltet, ihre Chancen überschneiden sich.
+ui.chip_unlock_chance_note	Chance pro Chip. Bekannte Rezepte können erneut erscheinen. Ein Chip kann mehrere Rezepte freischalten. Die Chancen lassen sich nicht addieren.
 ui.chip_summary_unlocked	freigeschaltet
 ui.chip_summary_locked	gesperrt
 ui.chip_summary_unknown	unbekannt
@@ -524,12 +524,12 @@ ui.per_roll	PRO WURF
 ui.final_chance	GESAMT
 ui.mode_damage_per_ap_default	Basisschaden/AP
 loot.note.unknown_container_rolls	? = Die Wurfzahl ist nicht exakt bekannt; die Gesamtchance wird nicht berechnet.
-ui.station_production_produced_from	STATIONSPRODUKTION — HERGESTELLT AUS
-ui.station_production_used_to_produce	STATIONSPRODUKTION — VERWENDET FÜR
+ui.station_production_produced_from	Hergestellt aus
+ui.station_production_used_to_produce	Verwendet für
 ui.station_production_note	Die Produktionszeit hängt von den Bedingungen auf der Station ab.
-ui.station_production_output	PRODUKT
-ui.station_production_input	MATERIAL
-ui.station_production_recipe	STATIONSREZEPT
+ui.station_production_output	Produkte
+ui.station_production_input	Materialien
+ui.station_production_recipe	Variante
 ui.no_active_faction_reward_in_current_save	Dieser Gegenstand ist nur in Belohnungspools von Fraktionen enthalten, die in diesem Spielstand nicht verfügbar sind.
 loot.note.enemy_bonus_separate	Plünderer und Gedeihen verändern die Chance auf Gegnerausrüstung nicht; sie fügen separate Leichenbeute-Würfe hinzu.
 ui.mode_critical_damage_per_ap_default	Krit. Basisschaden/AP
@@ -711,7 +711,15 @@ ui.recipe_duration	Grunddauer
 ui.recipe_no_inputs	Kein Material erforderlich
 ui.recipe_stations	Stationen mit diesem Rezept
 ui.recipe_needs	Benötigt
-ui.recipe_blueprint	Bauplan
+ui.recipe_not_learned	Rezept nicht erlernt
+ui.recipe_source	Rezeptquelle
+ui.full_stack	1 voller Stapel
+ui.grant_packs	Munitionspakete
+ui.on_enemy	zu Beginn
+ui.mission_attack	Angriff
+ui.mission_defend	Verteidigung
+loot.note.issued	Gegner können ihre Gegenstände verbrauchen. Munition wird in Packungen gezählt.
+ui.station_consumption	Die Station verbraucht die Materialien, ohne Gegenstände herzustellen.
 ui.recipe_queue_full	Produktionswarteschlange voll
 ui.recipe_shortage	Fehlende Menge
 ui.trade_access	Stationszugang

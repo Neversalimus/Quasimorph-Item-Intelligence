@@ -7,6 +7,42 @@ namespace ItemIntelligence
 {
     public static partial class ModMain
     {
+        private sealed class ScavengerSide
+        {
+            public Mission Original, Selected;
+            public bool Defense { get { return !ReferenceEquals(Original, Selected); } }
+        }
+
+        private static List<ScavengerSide> ScavengerSides(Missions missions)
+        {
+            var result = new List<ScavengerSide>();
+            if (missions == null || missions.Values == null) return result;
+            var seen = new HashSet<Mission>();
+            var swapped = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Mission original in missions.Values)
+            {
+                if (original == null || original.IsStoryMission || original.IsBlocked ||
+                    string.IsNullOrEmpty(original.StationId) || !seen.Add(original)) continue;
+                Mission primary = string.IsNullOrEmpty(original.StoryId)
+                    ? missions.Get(original.StationId, false)
+                    : missions.Get(original.StationId, original.StoryId, false);
+                if (!ReferenceEquals(primary, original)) continue;
+                result.Add(new ScavengerSide { Original = original, Selected = original });
+                // PrepareRaidScreen uses Get(station, true), not every entry of Reversed.
+                if (missions.Reversed == null || original.ProcMissionType == ProceduralMissionType.CEOElimination ||
+                    original.ProcMissionType == ProceduralMissionType.BramfaturaInvasion) continue;
+                Mission alternative = missions.Get(original.StationId, true);
+                if (alternative == null || alternative.IsStoryMission || alternative.IsBlocked ||
+                    alternative.ProcMissionType == ProceduralMissionType.CEOElimination ||
+                    alternative.ProcMissionType == ProceduralMissionType.BramfaturaInvasion ||
+                    alternative.VictimFactionId != original.BeneficiaryFactionId ||
+                    alternative.BeneficiaryFactionId != original.VictimFactionId ||
+                    !swapped.Add(original.StationId)) continue;
+                result.Add(new ScavengerSide { Original = original, Selected = alternative });
+            }
+            return result;
+        }
+
         private static void BuildBrowserScavengerMissionRewards(string itemId)
         {
             CompositeItemRecord inspectedComposite;
@@ -32,20 +68,13 @@ namespace ItemIntelligence
             bool? inBramfatura = GetBoolMember(_tradeTravelMetadata, "IsInBramfatura");
             if (!inBramfatura.HasValue || inBramfatura.Value) return;
 
-            object missionsState = ResolveTradeMissionsState();
-            if (missionsState == null) return;
-
-            Stations stations = _stationsState as Stations;
-            if (stations == null) stations = ResolveStateModule(typeof(Stations)) as Stations;
-            Factions factions = _factionsState as Factions;
-            if (factions == null) factions = ResolveStateModule(typeof(Factions)) as Factions;
+            Missions missions = ResolveStateModule(typeof(Missions)) as Missions;
+            Stations stations = ResolveStateModule(typeof(Stations)) as Stations;
+            Factions factions = ResolveStateModule(typeof(Factions)) as Factions;
             if (stations == null || factions == null || Data.Items == null || Data.StationTypes == null)
                 return;
-
-            object values = GetMember(missionsState, "Values");
-            if (values == null) return;
-            List<DataEntry> entries = EnumerateData(values);
-            if (entries == null || entries.Count == 0) return;
+            List<ScavengerSide> entries = ScavengerSides(missions);
+            if (entries.Count == 0) return;
 
             List<ScavengerMissionChanceRow> rows = new List<ScavengerMissionChanceRow>();
             Dictionary<string, ScavengerPoolStats> poolStatsCache =
@@ -58,9 +87,10 @@ namespace ItemIntelligence
             int skippedWhitelistUnresolved = 0;
             for (int i = 0; i < entries.Count; i++)
             {
-                Mission mission = entries[i] == null ? null : entries[i].Value as Mission;
-                if (mission == null || mission.IsStoryMission || mission.IsBlocked) continue;
-                if (IsScavengerMissionExpiredAtSnapshot(mission)) { skippedExpired++; continue; }
+                ScavengerSide side = entries[i];
+                Mission mission = side.Selected;
+                // MissionSystem.Update removes both choices when Values expires.
+                if (IsScavengerMissionExpiredAtSnapshot(side.Original)) { skippedExpired++; continue; }
                 if (string.IsNullOrEmpty(mission.StationId) || string.IsNullOrEmpty(mission.VictimFactionId)) continue;
 
                 // ProcMissionType 12 may call ProxyCorpDepartment.CaptureFaction before
@@ -112,12 +142,14 @@ namespace ItemIntelligence
                 ScavengerMissionChanceRow row = new ScavengerMissionChanceRow
                 {
                     Station = FirstNonEmpty(GetStringMember(station, "Name"), LocalizeStation(mission.StationId), mission.StationId),
+                    Original = side.Original,
+                    Direction = side.Defense ? Ui("ui.mission_defend") : Ui("ui.mission_attack"),
                     Opponent = ResolveFactionDisplayName(victim.Id),
                     ChancePercent = chance,
                     Rolls = totalRolls,
                     TechLevel = currentTech
                 };
-                PopulateScavengerMissionTiming(row, mission, station);
+                PopulateScavengerMissionTiming(row, side.Original, station);
                 rows.Add(row);
             }
 

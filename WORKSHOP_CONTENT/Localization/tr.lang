@@ -419,7 +419,7 @@ ui.chip_unlocks	AÇILANLAR
 ui.back_to	GERİ:
 compat.module	Modül
 compat.reason	Neden:
-ui.chip_unlock_chance_note	Olasılık tek çip içindir; açılmış eşyalar da havuzda kalır. Bazı tarifler birlikte açıldığı için olasılıkları örtüşür.
+ui.chip_unlock_chance_note	Her çip için olasılık ayrı hesaplanır. Bilinen tarifler de çıkabilir. Bir çip birden fazla tarifi açabildiğinden olasılıklar toplanmaz.
 ui.chip_summary_unlocked	açık
 ui.chip_summary_locked	kilitli
 ui.chip_summary_unknown	bilinmiyor
@@ -522,12 +522,12 @@ ui.per_roll	ÇEKİLİŞ BAŞINA
 ui.final_chance	SONUÇ
 ui.mode_damage_per_ap_default	Temel hasar/EP
 loot.note.unknown_container_rolls	? = çekiliş sayısı kesin bilinmediğinden toplam olasılık hesaplanmaz.
-ui.station_production_produced_from	İSTASYON ÜRETİMİ — MALZEMELER
-ui.station_production_used_to_produce	İSTASYON ÜRETİMİ — KULLANIM
+ui.station_production_produced_from	Üretim malzemeleri
+ui.station_production_used_to_produce	Kullanıldığı tarifler
 ui.station_production_note	Üretim süresi istasyonun koşullarına bağlıdır.
-ui.station_production_output	ÜRÜN
-ui.station_production_input	MALZEME
-ui.station_production_recipe	İSTASYON TARİFİ
+ui.station_production_output	Ürünler
+ui.station_production_input	Malzemeler
+ui.station_production_recipe	Seçenek
 ui.no_active_faction_reward_in_current_save	Bu eşya yalnızca bu kayıtta mevcut olmayan fırkaların ödül havuzlarında bulunur.
 loot.note.enemy_bonus_separate	Yağmacı ve Tasarruf düşman ekipmanı olasılığını değiştirmez; ayrı ceset ganimeti çekilişleri ekler.
 ui.mode_critical_damage_per_ap_default	Temel kritik hasar/EP
@@ -705,9 +705,17 @@ catalog.weapon_type	Silah türü
 catalog.weapon_throwing	Fırlatma silahları
 ui.recipe_duration	Temel üretim süresi
 ui.recipe_no_inputs	Malzeme gerekmez
-ui.recipe_stations	Bu tarifi kullanan istasyon sayısı
+ui.recipe_stations	Bu tarife sahip istasyonlar
 ui.recipe_needs	Gereken
-ui.recipe_blueprint	Plan
+ui.recipe_not_learned	Tarif öğrenilmedi
+ui.recipe_source	Tarifin kaynağı
+ui.full_stack	1 tam yığın
+ui.grant_packs	cephane paketleri
+ui.on_enemy	başlangıçta
+ui.mission_attack	Saldırı
+ui.mission_defend	Savunma
+loot.note.issued	Düşman kendisine verilen eşyaları tüketebilir. Cephane miktarı paket cinsindendir.
+ui.station_consumption	İstasyon malzemeleri tüketir, eşya üretmez.
 ui.recipe_queue_full	Üretim kuyruğu dolu
 ui.recipe_shortage	Eksik
 ui.trade_access	İstasyona erişim

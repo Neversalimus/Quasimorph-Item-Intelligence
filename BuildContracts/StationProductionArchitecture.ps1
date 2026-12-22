@@ -23,13 +23,13 @@ foreach ($token in @(
     'StationProductionByInputItem','StationProductionByOutputItem','class StationProductionRelation',
     'ResetStationProductionIndexState','AddBrowserStationProductionRelations',
     'unique.Sort(delegate(StationProductionRelation a, StationProductionRelation b)',
-    'new List<KeyValuePair<string, int>>(relation.RelatedItems)')) {
+    'AddStationRecipeItems(recipe.Inputs', 'AddStationRecipeItems(recipe.Outputs', 'AddCurrentRecipeStations(recipe.ReceiptId)')) {
     if ($stationProductionText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Station production owner token missing: $token" }
 }
 foreach ($token in @(
     'RunCompatibilityIndexStage(', '"StationProduction"', '"Recipes"', 'BuildStationProductionIndex();',
     'GetStaticMember(typeof(Data), "BarterReceipts")', 'GetMember(record, "InputItems")', 'GetMember(record, "OutputItems")',
-    'new StationProductionRelation(id, input.Value, outputs, hours, true)', 'new StationProductionRelation(id, output.Value, inputs, hours, inputsKnown)')) {
+    'new StationProductionRelation(id, input.Key, inputs, outputs, hours, true)', 'new StationProductionRelation(id, output.Key, inputs, outputs, hours, inputsKnown)')) {
     if ($coreIndexesText.IndexOf($token,[StringComparison]::Ordinal) -lt 0) { throw "Station production index contract missing: $token" }
 }
 foreach ($token in @(
