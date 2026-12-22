@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0.1
+
+Fix overlapping dropdowns when using a controller in New Game → Customise → Operator or Options. Item Intelligence now preserves Quasimorph's own controller navigation when entering menus and closing search. No configuration or save changes are required.
+
 ## 1.8.0.0
 
 Item Intelligence 1.8.0.0 for Quasimorph 1.1 (Artificial Idiot, Steam build 27476752).

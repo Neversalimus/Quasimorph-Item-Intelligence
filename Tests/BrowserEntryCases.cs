@@ -16,10 +16,26 @@ namespace UnityEngine
         public static bool GetKeyDown(KeyCode key) { Queries++; return key == Pressed; }
     }
 }
+namespace UnityEngine.EventSystems
+{
+    public sealed class EventSystem
+    {
+        public static EventSystem current;
+        public int Writes;
+        private bool enabled;
+        public EventSystem(bool initial) { enabled = initial; }
+        public bool sendNavigationEvents
+        {
+            get { return enabled; }
+            set { Writes++; enabled = value; }
+        }
+    }
+}
 namespace ItemIntelligence
 {
     public static partial class ModMain
     {
+        private static UnityEngine.EventSystems.EventSystem _browserNavigationOwner;
         private static bool _indexesBuilt, _inspectorOpen, EnableItemIntelligence, InspectorEnabled;
         private static bool _compatCore, _compatInputGuard, _compatSearchCatalog, _itemPointerScope;
         private static int _priceBlockFrame, _inspectorHotkeyCaptureFrame;
@@ -124,6 +140,36 @@ namespace ItemIntelligence
                 Check(!ShouldBootstrapInspectorFromHotkey() && !ShouldCaptureInspectorHotkeyOpeningFrame() && indexBuilds == 0,
                     "disabled setting preserves input and avoids scan: " + setting);
             }
+            // Vanilla 1.1 uses game navigation and leaves Unity Submit disabled.
+            var vanilla = new UnityEngine.EventSystems.EventSystem(false);
+            UnityEngine.EventSystems.EventSystem.current = vanilla;
+            UpdateBrowserSearchNavigation(false);
+            Check(!vanilla.sendNavigationEvents && vanilla.Writes == 0, "menu entry without F2 preserves vanilla controller navigation");
+            UpdateBrowserSearchNavigation(true);
+            UpdateBrowserSearchNavigation(false);
+            Check(vanilla.Writes == 0, "search does not enable Unity Submit when it was disabled");
+
+            var enabled = new UnityEngine.EventSystems.EventSystem(true);
+            UnityEngine.EventSystems.EventSystem.current = enabled;
+            UpdateBrowserSearchNavigation(false);
+            Check(enabled.Writes == 0, "idle browser leaves enabled navigation alone");
+            UpdateBrowserSearchNavigation(true);
+            UpdateBrowserSearchNavigation(true);
+            Check(!enabled.sendNavigationEvents && enabled.Writes == 1, "search pauses navigation once");
+            UpdateBrowserSearchNavigation(false);
+            UpdateBrowserSearchNavigation(false);
+            Check(enabled.sendNavigationEvents && enabled.Writes == 2, "blur and close restore once");
+
+            UpdateBrowserSearchNavigation(true);
+            UnityEngine.EventSystems.EventSystem.current = vanilla;
+            UpdateBrowserSearchNavigation(true);
+            UpdateBrowserSearchNavigation(false);
+            Check(enabled.sendNavigationEvents && vanilla.Writes == 0, "scene switch restores only the captured system");
+            UnityEngine.EventSystems.EventSystem.current = enabled;
+            UpdateBrowserSearchNavigation(true);
+            UnityEngine.EventSystems.EventSystem.current = null;
+            UpdateBrowserSearchNavigation(false);
+            Check(enabled.sendNavigationEvents && _browserNavigationOwner == null, "loss of current system releases capture");
             return checks;
         }
     }

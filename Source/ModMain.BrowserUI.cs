@@ -545,6 +545,8 @@ namespace ItemIntelligence
                     return;
                 }
 
+                bool searchFocused = !_browserCatalogOpen && _browserSearchInput != null && _browserSearchInput.isFocused;
+                UpdateBrowserSearchNavigation(searchFocused);
                 if (_browserCatalogOpen)
                 {
                     if (Input.GetKeyDown(KeyCode.PageUp)) ScrollBrowserCatalogRows(-(BrowserCatalogVisibleRows - 1));
@@ -562,7 +564,7 @@ namespace ItemIntelligence
 
                 // Text input owns letters, digits, arrows and wheel while focused.
                 // The configured hotkey/Esc above still close the browser normally.
-                if (_browserSearchInput != null && _browserSearchInput.isFocused)
+                if (searchFocused)
                 {
                     if (!_browserSearchCaptureLogged)
                     {
@@ -573,10 +575,6 @@ namespace ItemIntelligence
                         if (!string.IsNullOrEmpty(_browserSearchInput.text))
                             RefreshBrowserSearchSuggestions(_browserSearchInput.text);
                     }
-
-                    if (UnityEngine.EventSystems.EventSystem.current != null)
-                        UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = false;
-
 
                     // Search keeps the fixed eight-row pool but scrolls through matches
                     // by row, so the dropdown behaves like a normal virtualized list.
@@ -590,15 +588,7 @@ namespace ItemIntelligence
                     TickMarketScanCompatibilitySafe();
                     return;
                 }
-                else
-                {
-                    if (_browserSearchCaptureLogged)
-                        _browserSearchCaptureLogged = false;
-
-
-                    if (UnityEngine.EventSystems.EventSystem.current != null)
-                        UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = true;
-                }
+                _browserSearchCaptureLogged = false;
 
                 if (Input.GetKeyDown(KeyCode.Alpha1)) SetBrowserTab((int)BrowserTabId.Overview);
                 else if (Input.GetKeyDown(KeyCode.Alpha2)) SetBrowserTab((int)BrowserTabId.Magnum);
@@ -775,8 +765,29 @@ namespace ItemIntelligence
             }
         }
 
+        // Quasimorph drives controller navigation itself. Enabling Unity navigation
+        // on menu entry sends Submit to the previous TMP dropdown as well.
+        // Restore only the EventSystem whose enabled flag our search field changed.
+        private static void UpdateBrowserSearchNavigation(bool focused)
+        {
+            UnityEngine.EventSystems.EventSystem current = focused ? UnityEngine.EventSystems.EventSystem.current : null;
+            if (!object.ReferenceEquals(_browserNavigationOwner, current))
+            {
+                if (_browserNavigationOwner != null)
+                    _browserNavigationOwner.sendNavigationEvents = true;
+                _browserNavigationOwner = null;
+            }
+
+            if (current != null && current.sendNavigationEvents)
+            {
+                _browserNavigationOwner = current;
+                current.sendNavigationEvents = false;
+            }
+        }
+
         private static void CloseInspector()
         {
+            UpdateBrowserSearchNavigation(false);
             ResetOverviewShipCargo();
             ClearBrowserNativeTooltipMoreTarget(null);
             _inspectorOpen = false;
@@ -795,9 +806,6 @@ namespace ItemIntelligence
 
             try
             {
-                if (UnityEngine.EventSystems.EventSystem.current != null)
-                    UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = true;
-
                 _browserSearchCaptureLogged = false;
 
                 if (_browserSearchInput != null)

@@ -96,6 +96,7 @@ namespace ItemIntelligence
         private static int _browserSearchLastResultCount;
         private static bool _browserSearchSuppressEvents;
         private static bool _browserSearchCaptureLogged;
+        private static UnityEngine.EventSystems.EventSystem _browserNavigationOwner;
 
         // v1.6.1 item catalog. This reuses the already-localized global item index and
         // adds a lightweight cached category byte per item. The catalog is an overlay,
