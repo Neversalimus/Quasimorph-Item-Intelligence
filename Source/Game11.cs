@@ -12,28 +12,77 @@ namespace ItemIntelligence
     // still goes through the individual readers and their circuit breakers.
     internal static class Game11
     {
-        internal const string Sha = "DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E";
+        internal const string Sha624 = "DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E";
+        internal const string Sha625 = "7C7E0A28AEC38A75F314EEF820001E8D0E1504B7F96AC48F90ADDAE3803F9EFC";
         internal enum Feature { Trade, Cargo, Modifiers, Containers, Scavengers, StartingPools, Body, Upgrades, NpcAmmo, TooltipMore, Recipes, TradeAccess, GiftStack, ChipPreview, StationLinks }
-        private static readonly Dictionary<Feature, bool> Results = new Dictionary<Feature, bool>();
+
+        // The hash identifies the on-disk game build. Only features reviewed
+        // for that build may probe the live API. Adding an enum member never
+        // opts it into any build. Keep failed probes local to that profile.
+        private sealed class Profile
+        {
+            internal readonly string Fingerprint, Version;
+            private readonly Dictionary<Feature, Lazy<bool>> checks = new Dictionary<Feature, Lazy<bool>>();
+
+            internal Profile(string fingerprint, string version, params Feature[] reviewed)
+            {
+                Fingerprint = fingerprint;
+                Version = version;
+                foreach (Feature feature in reviewed)
+                {
+                    Feature key = feature;
+                    checks.Add(key, new Lazy<bool>(delegate
+                    {
+                        try { return Check(key); }
+                        catch (Exception) { return false; }
+                    }));
+                }
+            }
+
+            internal bool Allows(Feature feature)
+            {
+                Lazy<bool> check;
+                return checks.TryGetValue(feature, out check) && check.Value;
+            }
+        }
+
+        private static readonly Profile[] Profiles = {
+            new Profile(Sha624, "1.1.624s.294610b",
+                Feature.Trade, Feature.Cargo, Feature.Modifiers, Feature.Containers,
+                Feature.Scavengers, Feature.StartingPools, Feature.Body, Feature.Upgrades,
+                Feature.NpcAmmo, Feature.TooltipMore, Feature.Recipes, Feature.TradeAccess,
+                Feature.GiftStack, Feature.ChipPreview, Feature.StationLinks),
+            new Profile(Sha625, "1.1.625s.8c7ca4c",
+                Feature.Trade, Feature.Cargo, Feature.Modifiers, Feature.Containers,
+                Feature.Scavengers, Feature.StartingPools, Feature.Body, Feature.Upgrades,
+                Feature.NpcAmmo, Feature.TooltipMore, Feature.Recipes, Feature.TradeAccess,
+                Feature.GiftStack, Feature.ChipPreview, Feature.StationLinks)
+        };
+
+        private static Profile FindProfile(string sha)
+        {
+            if (sha == null || sha.Length != 64) return null;
+            foreach (Profile profile in Profiles)
+                if (string.Equals(sha, profile.Fingerprint, StringComparison.OrdinalIgnoreCase)) return profile;
+            return null;
+        }
+
+        internal static bool HasProfile(string sha) { return FindProfile(sha) != null; }
 
         internal static bool Allows(string sha, Feature feature)
         {
-            if (!string.Equals(sha, Sha, StringComparison.OrdinalIgnoreCase)) return false;
-            bool ok;
-            if (Results.TryGetValue(feature, out ok)) return ok;
-            try { ok = Check(feature); }
-            catch (Exception) { ok = false; }
-            Results.Add(feature, ok);
-            return ok;
+            Profile profile = FindProfile(sha);
+            return profile != null && profile.Allows(feature);
         }
 
         internal static string Summary(string sha)
         {
-            if (!string.Equals(sha, Sha, StringComparison.OrdinalIgnoreCase)) return "not applicable";
+            Profile profile = FindProfile(sha);
+            if (profile == null) return "not applicable";
             List<string> text = new List<string>();
             foreach (Feature feature in Enum.GetValues(typeof(Feature)))
-                text.Add(feature + "=" + (Allows(sha, feature) ? "OK" : "BLOCKED"));
-            return string.Join(", ", text.ToArray());
+                text.Add(feature + "=" + (profile.Allows(feature) ? "OK" : "BLOCKED"));
+            return profile.Version + " " + string.Join(", ", text.ToArray());
         }
 
         private static bool Check(Feature feature)
@@ -49,7 +98,9 @@ namespace ItemIntelligence
                     return Member(typeof(DatadiskComponent), "UnlockId", typeof(string)) &&
                         Method(typeof(DatadiskComponent), "SetUnlockId", typeof(void), false, typeof(string));
                 case Feature.StationLinks:
-                    return Member(typeof(Station), "Id", typeof(string)) &&
+                    return Method(typeof(StarmapScreen), "SelectDestination", typeof(void), false, typeof(string)) &&
+                        Method(typeof(SpaceObjects), "Get", typeof(SpaceObject), false, typeof(string)) &&
+                        Member(typeof(Station), "Id", typeof(string)) &&
                         Member(typeof(Station), "SpaceObjectId", typeof(string)) &&
                         Member(typeof(Station), "OwnerFactionId", typeof(string)) &&
                         Member(typeof(Station), "CurrentReceipts", typeof(List<string>)) &&
@@ -78,7 +129,13 @@ namespace ItemIntelligence
                         Method(typeof(PerkSystem), "GetPerkParameterSumInt", typeof(int), true,
                             typeof(CreatureData), typeof(string), typeof(WeaponClass), typeof(WeaponSubClass));
                 case Feature.TradeAccess:
-                    return Member(typeof(GlobalSettings), "TradeMinReputationToBuy", typeof(int)) &&
+                    return Member(typeof(Station), "OwnerFactionId", typeof(string)) &&
+                        Method(typeof(Stations), "Get", typeof(Station), false, typeof(string), typeof(bool)) &&
+                        Method(typeof(Factions), "Get", typeof(Faction), false, typeof(string), typeof(bool)) &&
+                        Member(typeof(Faction), "PlayerTradePoints", typeof(int)) &&
+                        Member(typeof(MagnumProgression), "HasTradeShuttleDepartment", typeof(bool)) &&
+                        Member(typeof(ProxyCorpDepartment), "ProxyFactionId", typeof(string)) &&
+                        Member(typeof(GlobalSettings), "TradeMinReputationToBuy", typeof(int)) &&
                         Member(typeof(GlobalSettings), "TradeMinReputationToSell", typeof(int)) &&
                         Member(typeof(GlobalSettings), "TradeMinReputationToExchange", typeof(int)) &&
                         Member(typeof(FactionRecord), "CanBeTraded", typeof(bool)) &&
@@ -128,7 +185,15 @@ namespace ItemIntelligence
                             typeof(RaidMetadata), typeof(MapObstacles), typeof(ItemsPrices), typeof(DebugData), typeof(int),
                             typeof(int).MakeByRefType(), typeof(List<ItemClass>), typeof(int).MakeByRefType(), typeof(float));
                 case Feature.Scavengers:
-                    return Member(typeof(Missions), "Values", typeof(List<Mission>)) &&
+                    return Member(typeof(Mission), "StationId", typeof(string)) &&
+                        Member(typeof(Mission), "VictimFactionId", typeof(string)) &&
+                        Member(typeof(Mission), "BeneficiaryFactionId", typeof(string)) &&
+                        Member(typeof(Faction), "CurrentTechLevel", typeof(int)) &&
+                        Member(typeof(MagnumProgression), "HasPurgeBrigadeDepartment", typeof(bool)) &&
+                        Member(typeof(MagnumProgression), "PurgeBrigadeResourcesBonus", typeof(float)) &&
+                        Member(typeof(MagnumProgression), "PurgeBrigadeArmorWeaponBonus", typeof(float)) &&
+                        Member(typeof(TravelMetadata), "IsInBramfatura", typeof(bool)) &&
+                        Member(typeof(Missions), "Values", typeof(List<Mission>)) &&
                         Member(typeof(Missions), "Reversed", typeof(List<Mission>)) &&
                         Method(typeof(Missions), "Get", typeof(Mission), false, typeof(string), typeof(bool)) &&
                         Method(typeof(Missions), "Get", typeof(Mission), false, typeof(string), typeof(string), typeof(bool)) &&

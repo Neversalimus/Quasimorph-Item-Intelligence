@@ -23,7 +23,7 @@ namespace ItemIntelligence
                     ammoId = string.Empty;
                     return -1;
                 }
-                if (!string.Equals(_compatAssemblySha256, Game11.Sha, StringComparison.OrdinalIgnoreCase))
+                if (!Game11.HasProfile(_compatAssemblySha256))
                     return IsCurrentSourceFamilyAssembly() ? 1 : -1;
 #if QII_UNITY_6000_6
                 if (!Game11.Allows(_compatAssemblySha256, Game11.Feature.NpcAmmo) ||

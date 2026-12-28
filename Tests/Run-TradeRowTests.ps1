@@ -41,7 +41,7 @@ public static string Get(string key,Lang language) => Singleton<Localization>.In
 "@
 if ($GameLocalizationSource) {
     if ((Get-FileHash -LiteralPath $GameLocalizationSource).Hash -ne '03DFDBAD657CF06FBBC5DF9B4A97EE61111FEBC2A31A4A12517ABB2BBF9B8A8F') {
-        throw 'Expected the verified Quasimorph 1.1.624s.294610b localization export.'
+        throw 'Expected the shared Quasimorph 1.1.624s / 1.1.625s localization reader.'
     }
     $gameTree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText(
         [IO.File]::ReadAllText((Resolve-Path -LiteralPath $GameLocalizationSource).Path))

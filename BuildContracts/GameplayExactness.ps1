@@ -237,7 +237,7 @@ if ($ruLocalizationText.IndexOf('ШАНС ≥1',[StringComparison]::Ordinal) -ge
     $enLocalizationText.IndexOf('≥1 CHANCE',[StringComparison]::Ordinal) -ge 0) {
     throw 'current font-safety regression: unsupported Scavengers heading glyph returned.'
 }
-if ($runtimeText.IndexOf('public const string Version = "1.8.0.4";',[StringComparison]::Ordinal) -lt 0 -or
+if ($runtimeText.IndexOf('public const string Version = "1.8.0.5";',[StringComparison]::Ordinal) -lt 0 -or
     $runtimeText.IndexOf('Quasimorph11Stable',[StringComparison]::Ordinal) -lt 0) {
     throw 'current runtime version/marker contract missing.'
 }

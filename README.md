@@ -4,7 +4,7 @@
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3780078201) · [Quasimorph 1.0.4 archive](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) · [Changelog](CHANGELOG.md)
 
-This branch targets **Item Intelligence 1.8.0.4** on **Quasimorph 1.1.624s.294610b**, Steam build 27476752. See the [release notes](Release/Notes-v1.8.0.4.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
+This branch targets **Item Intelligence 1.8.0.5** on **Quasimorph 1.1.625s.8c7ca4c** (Steam build 27669197) and **1.1.624s.294610b** (build 27476752). See the [release notes](Release/Notes-v1.8.0.5.md). Use the [previous release](https://github.com/Neversalimus/Quasimorph-Item-Intelligence/releases/tag/v1.7.43.5) on 1.0.4. Changes to Unity, TextMeshPro and the game's data model require separate binaries.
 
 The catalog accepts translated weapon classes, built-in perks and combined filters such as `weapon:AssaultRifle perk:suppressor`. Press F2 over a chip to see its result in the preview tooltip. To browse possible results, open the chip type from the catalog or select a chip icon in Recipes. Esc closes the browser without triggering Back in the underlying screen.
 

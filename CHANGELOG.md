@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0.5 (candidate)
+
+- Restore trade estimates and restrictions, live recipe and station links, chip previews and loot details on Quasimorph 1.1.625s.
+- Keep support for 1.1.624s.
+
 ## 1.8.0.4
 
 For Quasimorph 1.1.624s.294610b (Steam build 27476752).

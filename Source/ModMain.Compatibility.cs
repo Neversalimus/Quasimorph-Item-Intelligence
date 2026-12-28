@@ -176,7 +176,7 @@ namespace ItemIntelligence
                     "InputGuard",
                     "Modal input/drag contract changed.");
 
-            if (string.Equals(_compatAssemblySha256, Game11.Sha, StringComparison.OrdinalIgnoreCase))
+            if (Game11.HasProfile(_compatAssemblySha256))
                 VerboseLog("[ItemIntelligence] 1.1 API contracts " + Game11.Summary(_compatAssemblySha256));
             LogCompatibilitySummary("static");
             WriteCompatibilityReport();

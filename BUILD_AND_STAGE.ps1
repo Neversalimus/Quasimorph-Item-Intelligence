@@ -11,7 +11,7 @@ Set-StrictMode -Version 2.0
 
 $DevWorkshopId = '3781927679'
 $PublicWorkshopId = '3780078201'
-$ExpectedReleaseVersion = '1.8.0.4'
+$ExpectedReleaseVersion = '1.8.0.5'
 
 function Resolve-GameRoot {
     param([string]$ExplicitRoot)
@@ -172,8 +172,11 @@ $gameAssemblyPath = Join-Path $managed 'Assembly-CSharp.dll'
 $gameAssemblyHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $gameAssemblyPath).Hash
 Write-Host ('Game Assembly-CSharp SHA256: ' + $gameAssemblyHash) -ForegroundColor DarkGray
 
-if ($Mode -eq 'RELEASE' -and $gameAssemblyHash -ne 'DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E') {
-    throw 'Release 1.8.0.4 requires Quasimorph 1.1.624s.294610b. For 1.0.4 use v1.7.43.5.'
+if ($Mode -eq 'RELEASE' -and $gameAssemblyHash -notin @(
+    "DB6DF02425391BD55A5E07376A2847066822175BA32906FF6A8880F8AECC707E",
+    "7C7E0A28AEC38A75F314EEF820001E8D0E1504B7F96AC48F90ADDAE3803F9EFC"
+)) {
+    throw 'Release 1.8.0.5 requires Quasimorph 1.1.624s.294610b or 1.1.625s.8c7ca4c. For 1.0.4 use v1.7.43.5.'
 }
 $referenceNames = @(
     'Assembly-CSharp.dll','0Harmony.dll','UnityEngine.dll','UnityEngine.CoreModule.dll','UnityEngine.UI.dll',
