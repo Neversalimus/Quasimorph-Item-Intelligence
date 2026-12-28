@@ -117,6 +117,12 @@ namespace ItemIntelligence
                 Verify(GetLanguageSignature() == languages[i, 0], "exact game metadata " + languages[i, 0]);
                 Verify(UiText.FileName == languages[i, 1], "Auto file " + languages[i, 0]);
                 Verify(UiText.ActiveCount == 732, "complete language " + languages[i, 0]);
+                foreach (string key in UiText.EnglishKeys)
+                {
+                    Verify(Ui(key) == NormalizeGameText(UiText.GetActiveValue(key)), "active value " + key);
+                    string format = Ui(key).Replace("{KEY}", "F2");
+                    string.Format(CultureInfo.InvariantCulture, format, new object[] { 2, 3, 4, 5, 6 });
+                }
                 string heading=Ui("ui.station_production_used_to_produce");
                 string[] recipeWords={"recipes","рецепт","rezept","przepis","配方","receta","receita","recette","レシピ","제작법","tarif"};
                 Verify(heading.IndexOf(recipeWords[i], StringComparison.OrdinalIgnoreCase)>=0,
@@ -130,12 +136,6 @@ namespace ItemIntelligence
                 Verify(!string.IsNullOrEmpty(Ui("ui.recipe_not_learned")) &&
                     Ui("ui.recipe_not_learned") != Ui("ui.recipe_source") &&
                     Ui("ui.recipe_not_learned") != Ui("ui.state_unknown"),"condition and source are distinct");
-                foreach (string key in UiText.EnglishKeys)
-                {
-                    Verify(Ui(key) == NormalizeGameText(UiText.GetActiveValue(key)), "active value " + key);
-                    string format = Ui(key).Replace("{KEY}", "F2");
-                    string.Format(CultureInfo.InvariantCulture, format, new object[] { 2, 3, 4, 5, 6 });
-                }
                 Verify(UiText.MissingCount == 0, "no fallback for shipped language");
             }
             GameLanguage("Russian");
