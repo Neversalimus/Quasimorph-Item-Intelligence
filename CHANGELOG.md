@@ -1,9 +1,12 @@
 # Changelog
 
-## 1.8.0.5 (candidate)
+## 1.8.0.5
 
-- Restore trade estimates and restrictions, live recipe and station links, chip previews and loot details on Quasimorph 1.1.625s.
-- Keep support for 1.1.624s.
+For Quasimorph 1.1.625s.8c7ca4c (Steam build 27669197). Also supports 1.1.624s.
+
+- Restored price estimates and trade restrictions after the game update.
+- Restored station recipes, map links, chip previews and loot details, including ammunition issued to enemies.
+- On unsupported builds, the mod hides details it can’t verify.
 
 ## 1.8.0.4
 

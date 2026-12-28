@@ -176,7 +176,6 @@ namespace ItemIntelligence
             Data.ArmorSets.Records.Add(new ArmorSetRecord { Items = new List<string> { "helmet", "unrelated" } });
             _chipUnlockChanceContractVerified = true;
             Chip("armor_chip", 0, "chest", "chest", "standalone");
-            Check(RecipeChipUnlockId("armor_chip", "boots") == "chest", "set points to the rolled piece");
             Put("stationary_turret", new object()); Put("rwa_military_pistol_1", new object());
             var first = new DatadiskRecord { UnlockType = 0, UnlockIds = new List<string> { "stationary_turret" } };
             for (int n=1;n<57;n++) first.UnlockIds.Add("other_"+n);
@@ -198,6 +197,7 @@ namespace ItemIntelligence
                 Check(GetPrimaryDatadiskForItem(id) == "armor_chip", "all set pieces link to the chip: " + id);
                 Chance("armor_chip", id, 2, 3);
             }
+            Check(RecipeChipUnlockId("armor_chip", "boots") == "chest", "set points to the rolled piece");
             Check(!DatadisksByUnlockedItem.ContainsKey("missing"), "unknown set members excluded");
             Check(GetDatadiskUnlockOutputs("chest").Count == 4, "set members deduplicated");
             Check(!GetDatadiskUnlockOutputs("helmet").Contains("unrelated"), "first matching set follows vanilla");
